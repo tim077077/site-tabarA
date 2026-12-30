@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050a14">
+<title>ABISUL</title>
+<style>
+@font-face{font-family:Px;src:url(f.woff2) format('woff2');font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}
+@font-face{font-family:Px;src:url(fx.woff2) format('woff2');font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+2C60-2C7F,U+A720-A7FF}
+
+:root{
+  /* ---- the water column ------------------------------------------ */
+  --abis:#050a14; --adanc:#0a1526; --larg:#101d33; --linie:#1b2c47;
+  --val:#1b4a6b; --val2:#2f6f93;
+  --cer:#bfe4f5; --cer2:#8dcbe6; --nor:#f2fbff;
+  /* ---- the two lights -------------------------------------------- */
+  --cyan:#4de3ff; --roz:#ff5d8f;
+  --spuma:#e8f1ff; --scrum:#7d93b8; --sare:#dbe5f5;
+  /* ---- the ladder ------------------------------------------------ */
+  --t-plankton:#d7e1f2; --t-tooclever:#ff9f43; --t-schooler:#7deaff;
+  --t-rare:#ff7bac; --t-deepcut:#bfa7ff; --t-krillion:#ffd166;
+  --t-miss:#3d4f6e; --miss:#3d4f6e;
+  /* ---- motion ---------------------------------------------------- */
+  --out:cubic-bezier(.22,1,.36,1); --snap:cubic-bezier(.34,1.56,.64,1);
+  --io:cubic-bezier(.65,0,.35,1);
+  /* ---- type: one voice, like theirs ------------------------------ */
+  --px:"Jersey 10",Px,ui-monospace,monospace;
+  --s0:13px; --s1:16px; --s2:21px; --s3:28px; --s4:38px; --s5:54px;
+  --tr1:.04em; --tr2:.09em; --tr3:.17em;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:var(--abis);color:var(--spuma);font-family:var(--px);
+  font-size:var(--s2);line-height:1.18;overflow-x:hidden;
+  -webkit-font-smoothing:none;font-smooth:never}
+
+/* the scene: one small canvas, blown up, so every edge is a real pixel */
+#scena{position:fixed;inset:0;width:100%;height:100%;z-index:-2;
+  image-rendering:pixelated;image-rendering:crisp-edges;display:block}
+#vinieta{position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(130% 90% at 50% 18%,transparent 42%,#050a1455 78%,#050a14bb 100%)}
+
+.wrap{position:relative;min-height:100%;display:flex;flex-direction:column;
+  gap:13px;padding:max(14px,env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));
+  max-width:560px;margin:0 auto}
+.wrap.host{max-width:1340px;padding:22px 26px}
+
+/* ---- the logo: one word, three offset copies -------------------- */
+.logo{position:relative;display:inline-block;font-size:var(--s5);line-height:.9;
+  letter-spacing:var(--tr2);color:var(--spuma);animation:palpai 7s steps(1,end) infinite}
+.logo:before,.logo:after{content:attr(data-w);position:absolute;left:0;top:0;
+  width:100%;pointer-events:none}
+.logo:before{color:var(--cyan);transform:translate(-3px,-2px);mix-blend-mode:screen}
+.logo:after{color:var(--roz);transform:translate(3px,2px);mix-blend-mode:screen}
+@keyframes palpai{0%,93%,95.5%,100%{opacity:1}93.6%{opacity:.7}94.4%{opacity:.94}95%{opacity:.62}}
+.sub{color:var(--cyan);letter-spacing:var(--tr3);font-size:var(--s1);text-transform:uppercase;text-shadow:1px 1px 0 var(--abis),-1px 1px 0 var(--abis),1px -1px 0 var(--abis),-1px -1px 0 var(--abis)}
+.sub2{color:var(--scrum);letter-spacing:var(--tr2);font-size:var(--s1)}
+
+/* ---- surfaces: thin rules, never rounded ------------------------ */
+.card{background:#071020f0;border:2px solid var(--linie);padding:15px 16px;
+  box-shadow:inset 0 1px 0 #ffffff0f}
+.card.lit{border-color:var(--cyan);box-shadow:0 0 0 1px #4de3ff33,0 0 24px #4de3ff1f}
+label{display:block;color:var(--scrum);letter-spacing:var(--tr3);
+  font-size:var(--s0);text-transform:uppercase;margin-bottom:7px}
+.rule{height:2px;background:var(--linie);margin:13px 0}
+.hint{color:var(--scrum);font-size:var(--s1);letter-spacing:var(--tr1);line-height:1.3}
+#pJoin{flex:1;display:flex;flex-direction:column;justify-content:center;gap:13px}
+.muted{color:var(--scrum)}
+.hide{display:none!important}
+
+/* ---- controls: outlined, cyan, square --------------------------- */
+button,input{font-family:var(--px);font-size:var(--s2);border-radius:0}
+input{width:100%;background:#050a14;border:2px solid var(--linie);color:var(--spuma);
+  padding:12px 13px;letter-spacing:var(--tr2);text-transform:uppercase}
+input:focus{outline:none;border-color:var(--cyan)}
+input::placeholder{color:#3d4f6e}
+button{display:block;width:100%;cursor:pointer;padding:14px;background:#050a1499;
+  border:2px solid var(--cyan);color:var(--cyan);letter-spacing:var(--tr3);
+  text-transform:uppercase;transition:background .12s,color .12s}
+button:hover:not(:disabled){background:var(--cyan);color:#050a14}
+button:active:not(:disabled){transform:translateY(2px)}
+button:disabled{opacity:.34;cursor:default;border-color:var(--linie);color:var(--scrum)}
+button.go{animation:gata 2.6s ease-in-out infinite}
+@keyframes gata{0%,100%{box-shadow:0 0 0 0 #4de3ff00}50%{box-shadow:0 0 22px 0 #4de3ff40}}
+.chip{display:inline-block;width:auto;padding:7px 12px;font-size:var(--s1);
+  border-width:2px;border-color:var(--linie);color:var(--scrum);background:transparent}
+.chip.sel{border-color:var(--cyan);color:var(--cyan)}
+
+/* ---- the answer list -------------------------------------------- */
+.sug{border:2px solid var(--linie);border-top:0;max-height:38vh;overflow-y:auto;background:#050a14f2}
+.sug div{padding:11px 13px;cursor:pointer;border-bottom:1px solid #121f35;letter-spacing:var(--tr1)}
+.sug div:hover,.sug div.on{background:var(--cyan);color:#050a14}
+
+/* ---- the timer --------------------------------------------------- */
+.timer{height:9px;background:#0a1526;border:2px solid var(--linie);overflow:hidden}
+.timer i{display:block;height:100%;background:var(--cyan);transition:width .25s linear}
+.timer.crit i{background:var(--roz);animation:bate .45s steps(2,end) infinite}
+@keyframes bate{0%,100%{opacity:1}50%{opacity:.45}}
+
+/* ---- the verdict: slam, ring, settle ---------------------------- */
+.tier{font-size:clamp(38px,11vw,70px);letter-spacing:var(--tr2);line-height:.98;
+  text-transform:uppercase;text-wrap:balance}
+.tier.lovit{animation:lovit .62s var(--snap) both}
+@keyframes lovit{0%{transform:scale(1.55);filter:brightness(2.4)}
+  46%{transform:scale(.93);filter:brightness(1)}70%{transform:scale(1.03)}100%{transform:scale(1)}}
+.inel{position:absolute;left:50%;top:50%;width:150px;height:150px;margin:-75px 0 0 -75px;
+  border:3px solid currentColor;pointer-events:none;animation:inel .8s var(--out) forwards}
+@keyframes inel{0%,27%{opacity:0;transform:scale(.25)}34%{opacity:.95;transform:scale(.6)}
+  75%,100%{opacity:0;transform:scale(2.4)}}
+.nr{font-size:var(--s4);color:var(--t-krillion);font-variant-numeric:tabular-nums}
+.scris{animation:scris .5s steps(14,end) both}
+@keyframes scris{0%{clip-path:inset(0 100% 0 0)}100%{clip-path:inset(0)}}
+.urca{animation:urca .45s var(--out) both}
+@keyframes urca{0%{opacity:0;transform:translateY(26px)}100%{opacity:1;transform:translateY(0)}}
+.scutura{animation:scutura .5s var(--io) both}
+@keyframes scutura{0%,100%{transform:translate(0)}12%{transform:translate(-9px,4px)}
+  30%{transform:translate(8px,-5px)}52%{transform:translate(-6px,3px)}76%{transform:translate(3px,-2px)}}
+
+/* ---- rows ------------------------------------------------------- */
+.tr{display:flex;align-items:baseline;gap:11px;padding:7px 0;border-bottom:1px solid #121f35}
+.tr .lab{flex:0 0 31%;letter-spacing:var(--tr1)}
+.tr .nm{flex:1;color:var(--sare);font-size:var(--s1);min-width:0;overflow-wrap:anywhere}
+.tr .n{color:var(--t-krillion);font-variant-numeric:tabular-nums;white-space:nowrap}
+table{width:100%;border-collapse:collapse}
+td{padding:9px 7px;border-bottom:1px solid #121f35}
+tr.top td{color:var(--t-krillion)}
+.who{display:flex;flex-wrap:wrap;gap:7px;align-content:flex-start}
+.who span{border:2px solid var(--linie);padding:5px 11px;font-size:var(--s1);color:var(--sare)}
+.who span.nou{border-color:var(--cyan);color:var(--cyan);animation:urca .4s var(--out) both}
+
+/* ---- player chrome ---------------------------------------------- */
+#pGame{flex:1;display:flex;flex-direction:column;gap:11px;min-height:0}
+#pStage{flex:0 1 auto;margin:auto 0;max-height:100%;overflow-y:auto}
+.hud{display:flex;align-items:flex-end;gap:10px}
+.hud .nm{flex:1;color:var(--cyan);font-size:var(--s1);letter-spacing:var(--tr2)}
+.hud .rk{display:block;color:var(--scrum);font-size:var(--s0);letter-spacing:var(--tr2)}
+.hud .dp{text-align:right;line-height:1}
+.hud .dp b{font-size:var(--s3);color:var(--t-krillion);font-weight:400;font-variant-numeric:tabular-nums}
+.hud .dp i{font-style:normal;color:var(--scrum);font-size:var(--s0);letter-spacing:var(--tr2)}
+#sonda{position:fixed;right:0;top:0;bottom:0;width:14px;z-index:5;pointer-events:none;
+  background:linear-gradient(180deg,#ffffff12,transparent 60%)}
+#sonda u{position:absolute;left:0;right:0;height:3px;background:var(--cyan);
+  box-shadow:0 0 9px var(--cyan);transition:top .7s steps(10)}
+
+/* ---- host: a projector ------------------------------------------ */
+.host .logo{font-size:clamp(44px,5.6vw,88px)}
+.host .cod{font-size:clamp(76px,12vw,186px);line-height:.88;color:var(--t-krillion);
+  letter-spacing:.07em;text-shadow:0 0 34px #ffd16655}
+.host .big{font-size:clamp(30px,3.6vw,60px);line-height:1.1}
+.lobbygrid{display:grid;grid-template-columns:1.05fr .95fr;gap:22px;flex:1;min-height:0}
+.lobbygrid .card{display:flex;flex-direction:column}
+.joinurl{color:var(--cyan);font-size:clamp(17px,1.7vw,26px);word-break:break-all;
+  letter-spacing:var(--tr1)}
+.hoststage{flex:1;display:flex;flex-direction:column;gap:14px;min-height:0}
+.topline{display:flex;align-items:flex-start;gap:20px}
+.topline .l{flex:1}.topline .r{text-align:right;max-width:26ch;color:var(--scrum)}
+.gol{color:var(--scrum);font-size:var(--s1);letter-spacing:var(--tr1)}
+#hQr{background:var(--spuma);padding:11px;display:block;width:min(300px,34vh);
+  margin:16px auto;aspect-ratio:1}
+#hQr:empty{background:transparent;padding:0}
+#hQr svg{display:block;width:100%;height:auto;image-rendering:pixelated}
+#hQr:empty:before{content:'';display:block;width:100%;height:100%;
+  border:3px dashed var(--linie);background:#050a14bb}
+
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+
+</head>
+<body>
+
+<canvas id="scena"></canvas><div id="vinieta"></div>
+<script>
+/* ---------------------------------------------------------------------------
+   Transport: Supabase Realtime over a raw WebSocket. No SDK, no CDN.
+
+   Two channels per room, and the traffic goes opposite ways on each:
+     <code>:st  host broadcasts state  -> every phone SUBSCRIBES (websocket)
+     <code>:in  phones send answers    -> only the host subscribes; phones
+                                         speak over HTTP and never join it
+   A phone that joined :in in order to broadcast on it would also receive it,
+   so 70 phones means 70x69 answer frames a round and every phone able to read
+   everyone else's answer. See post() below: that is why sending is a POST.
+
+   The host is authoritative and re-broadcasts state on a heartbeat, so a phone
+   that locks, drops or joins late resyncs within a couple of seconds instead
+   of being stuck for the rest of the night.
+--------------------------------------------------------------------------- */
+const SB = {
+  ref: 'itttrepotdzvifseqvak',
+  key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml0dHRyZXBvdGR6dmlmc2VxdmFrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY5NTUwNzMsImV4cCI6MjEwMjUzMTA3M30.5iCQGKJym_uMJWxMC6Oqj1csx7Tn1oM5Lf7OSOyJ-iY'
+};
+
+function Chan(topic, onMsg, onUp) {
+  const self = {
+    ws: null, ref: 0, joined: false, dead: false, tries: 0,
+    send(event, payload) {
+      if (!self.joined || self.ws.readyState !== 1) return false;
+      try {
+        self.ws.send(JSON.stringify({
+          topic: 'realtime:' + topic, event: 'broadcast',
+          payload: { type: 'broadcast', event, payload }, ref: String(++self.ref)
+        }));
+        return true;
+      } catch (e) { return false; }
+    },
+    close() { self.dead = true; try { self.ws && self.ws.close(); } catch (e) {} }
+  };
+
+  function open() {
+    if (self.dead) return;
+    const url = `wss://${SB.ref}.supabase.co/realtime/v1/websocket?apikey=${SB.key}&vsn=1.0.0`;
+    let hb = null;
+    const ws = self.ws = new WebSocket(url);
+
+    ws.onopen = () => {
+      self.ref = 0;
+      ws.send(JSON.stringify({
+        topic: 'realtime:' + topic, event: 'phx_join',
+        payload: { config: { broadcast: { self: false, ack: false }, presence: { key: '' } } },
+        ref: String(++self.ref)
+      }));
+      // Supabase closes an idle socket; 25s keeps it warm with one tiny frame
+      hb = setInterval(() => {
+        if (ws.readyState === 1)
+          ws.send(JSON.stringify({ topic: 'phoenix', event: 'heartbeat', payload: {}, ref: String(++self.ref) }));
+      }, 25000);
+    };
+
+    ws.onmessage = (m) => {
+      let d; try { d = JSON.parse(m.data); } catch (e) { return; }
+      if (d.event === 'phx_reply' && d.topic === 'realtime:' + topic) {
+        if (d.payload && d.payload.status === 'ok' && !self.joined) {
+          self.joined = true; self.tries = 0; onUp && onUp(true);
+        }
+        return;
+      }
+      if (d.event === 'broadcast' && d.payload)
+        onMsg(d.payload.event, d.payload.payload);
+    };
+
+    const bounce = () => {
+      clearInterval(hb);
+      if (self.dead) return;
+      self.joined = false; onUp && onUp(false);
+      // back off, but never past 6s: a party cannot wait out an exponential curve
+      const wait = Math.min(6000, 600 * Math.pow(1.6, Math.min(self.tries++, 6)));
+      setTimeout(open, wait + Math.random() * 400);
+    };
+    ws.onclose = bounce;
+    ws.onerror = () => { try { ws.close(); } catch (e) {} };
+  }
+  open();
+  return self;
+}
+
+/* A player SENDS over HTTP, not over the socket.
+
+   To broadcast on a Phoenix topic you must first join it — and joining means
+   you also receive it. With 70 phones on the inbound channel that is 70x69
+   = 4.830 answer frames a round landing on phones that have no use for them,
+   and worse: every phone can read what everyone else answered, which in a
+   scored game is a cheat channel. Supabase's REST broadcast endpoint takes a
+   message without a subscription, so a phone can speak without listening.
+   One POST, 202 back, and only the host (the sole subscriber) hears it. */
+async function post(topic, event, payload) {
+  const body = JSON.stringify({ messages: [{ topic, event, payload }] });
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const r = await fetch(`https://${SB.ref}.supabase.co/realtime/v1/api/broadcast`, {
+        method: 'POST',
+        headers: { apikey: SB.key, Authorization: 'Bearer ' + SB.key, 'Content-Type': 'application/json' },
+        body: body, keepalive: true
+      });
+      if (r.ok) return true;
+    } catch (e) {}
+    await new Promise(r => setTimeout(r, 400));
+  }
+  return false;
+}
+
+const norm = (s) => (s || '').normalize('NFD').toLowerCase()
+  .replace(/[\u0300-\u036f]/g, '').replace(/ş/g, 's').replace(/ţ/g, 't')
+  .replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+
+const $ = (s) => document.querySelector(s);
+const el = (t, c, x) => { const n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; };
+
+</script>
+<div class="wrap">
+
+  <div id="pJoin">
+    <h1 class="logo" data-w="ABISUL">ABISUL</h1>
+    <div class="sub">scufundarea de revelion</div>
+    <div class="rule"></div>
+    <div class="card">
+      <label>codul camerei</label>
+      <input type="text" id="pCode" inputmode="latin" autocomplete="off" autocapitalize="characters"
+             spellcheck="false" maxlength="5" placeholder="-----">
+      <div style="height:12px"></div>
+      <label>numele tău</label>
+      <input type="text" id="pName" autocomplete="off" spellcheck="false" maxlength="14" placeholder="cum îți zic prietenii">
+      <div style="height:14px"></div>
+      <button class="go" id="pGo">INTRĂ ÎN APĂ</button>
+      <div style="height:8px"></div>
+      <div class="muted" id="pErr"></div>
+    </div>
+    <div class="hint">răspunsurile rare te duc mai adânc.<br>cele evidente abia te clatină.</div>
+  </div>
+
+  <div id="pGame" class="hide">
+    <div class="hud">
+      <div class="nm"><span id="pWho">—</span><br><span class="rk" id="pRank"></span></div>
+      <div class="dp"><b id="pDepth">0</b> <i>metri</i></div>
+    </div>
+    <div class="timer" id="pTimerBox"><i id="pTimer" style="width:100%"></i></div>
+
+    <div class="card" id="pStage">
+      <div class="muted" id="pRound">—</div>
+      <div style="height:6px"></div>
+      <div class="big" id="pPrompt">se pregătește…</div>
+      <div id="pBody"></div>
+    </div>
+
+    <div class="muted" id="pNote"></div>
+  </div>
+  <div id="sonda" class="hide"><u id="sondaMe" style="top:0"></u></div>
+
+</div>
+<script>
+(function () {
+  const S = { id: null, name: '', code: '', chSt: null,
+              depth: 0, rid: null, sent: null, stake: null, list: [], phase: 'lobby' };
+
+  // a stable id, so a phone that reloads mid-game keeps its score
+  try {
+    S.id = localStorage.getItem('adanc.id');
+    if (!S.id) { S.id = 'p' + Math.random().toString(36).slice(2, 9); localStorage.setItem('adanc.id', S.id); }
+    S.name = localStorage.getItem('adanc.name') || '';
+  } catch (e) { S.id = 'p' + Math.random().toString(36).slice(2, 9); }
+
+  const qs = new URLSearchParams(location.search);
+  if (qs.get('r')) $('#pCode').value = qs.get('r').toUpperCase();
+  if (S.name) $('#pName').value = S.name;
+
+  $('#pCode').addEventListener('input', e => e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''));
+
+  $('#pGo').onclick = () => {
+    const code = $('#pCode').value.trim().toUpperCase();
+    const name = $('#pName').value.trim().slice(0, 14);
+    if (code.length < 4) return err('codul are 4-5 caractere');
+    if (!name) return err('scrie un nume');
+    S.code = code; S.name = name;
+    try { localStorage.setItem('adanc.name', name); } catch (e) {}
+    err('mă conectez…');
+    S.chSt = Chan('adanc:' + code + ':st', onState, up => {
+      if (up) { err(''); $('#pJoin').classList.add('hide'); $('#pGame').classList.remove('hide'); hello(); }
+      else err('conexiune pierdută — reîncerc…');
+    });
+    $('#pWho').textContent = name;
+  };
+  function err(m) { $('#pErr').textContent = m; }
+
+  // announce, and keep announcing until the host acknowledges by listing us
+  let helloTimer = null, acked = false;
+  function hello() {
+    if (!S.code) return;
+    post('adanc:' + S.code + ':in', 'j', { id: S.id, name: S.name });
+    clearTimeout(helloTimer);
+    if (!acked) helloTimer = setTimeout(hello, 1800);
+  }
+
+  function onState(ev, p) {
+    if (ev === 'st') return render(p);
+    if (ev === 'rv') return reveal(p);
+  }
+
+  let endsAt = 0, tick = null;
+  function render(p) {
+    if (p.seen && p.seen.indexOf(S.id) >= 0) { acked = true; clearTimeout(helloTimer); }
+    const me = (p.scores || {})[S.id];
+    if (me != null) {
+      S.depth = me;
+      $('#pDepth').textContent = me.toLocaleString('ro-RO');
+      $('#sonda').classList.remove('hide');
+      $('#sondaMe').style.top = Math.min(97, me / 12000 * 100) + '%';
+      const all = Object.values(p.scores || {}).sort((a, b) => b - a);
+      const rank = all.indexOf(me) + 1;
+      $('#pRank').textContent = all.length > 1 ? 'locul ' + rank + ' din ' + all.length : '';
+    }
+    S.phase = p.ph;
+
+    if (p.ph === 'lobby') {
+      $('#pRound').textContent = 'runda ' + (p.n || 0) + ' / ' + (p.total || '?');
+      $('#pPrompt').textContent = 'așteaptă gazda…';
+      $('#pBody').innerHTML = ''; stopTick(); return;
+    }
+    if (p.ph === 'end') {
+      $('#pPrompt').textContent = 'gata. ai ajuns la ' + S.depth.toLocaleString('ro-RO') + ' m.';
+      $('#pBody').innerHTML = ''; stopTick(); return;
+    }
+
+    const r = p.r || {};
+    $('#pRound').textContent = 'runda ' + p.n + ' / ' + p.total + ' · ' + label(r.type);
+    if ($('#pPrompt').textContent !== (r.prompt || '')) { $('#pPrompt').textContent = r.prompt || ''; $('#pPrompt').classList.remove('scris'); void $('#pPrompt').offsetWidth; $('#pPrompt').classList.add('scris'); }
+
+    const fresh = (r.id !== S.rid) || (p.ph !== lastPh);
+    S.rid = r.id; lastPh = p.ph;
+    if (fresh) {
+      S.sent = null;
+      S.list = r.list || [];
+      buildBody(p.ph, r);
+    }
+    if (p.t) { endsAt = p.t; startTick(r.seconds || 60); } else stopTick();
+  }
+  let lastPh = null;
+
+  const label = t => ({ rar: 'RAR', lumea: 'LUMEA', scara: 'SCARA', pariu: 'PARIU' })[t] || '';
+
+  function buildBody(ph, r) {
+    const b = $('#pBody'); b.innerHTML = ''; $('#pNote').textContent = '';
+
+    if (ph === 'wager') {
+      b.appendChild(el('div', 'rule'));
+      b.appendChild(el('label', '', 'cât pariezi din cei ' + S.depth.toLocaleString('ro-RO') + ' m?'));
+      const g = el('div', 'grid'); g.style.gridTemplateColumns = 'repeat(2,1fr)';
+      [[0, 'NIMIC'], [25, '25%'], [50, '50%'], [100, 'TOT']].forEach(([pc, txt]) => {
+        const btn = el('button', 'opt', txt + (pc ? ' · ' + Math.round(S.depth * pc / 100) + ' m' : ''));
+        btn.onclick = () => {
+          [...g.children].forEach(c => c.classList.remove('sel'));
+          btn.classList.add('sel');
+          S.stake = Math.round(S.depth * pc / 100);
+          post('adanc:' + S.code + ':in', 'w', { id: S.id, rid: r.id, stake: S.stake });
+          $('#pNote').textContent = 'pariu trimis: ' + S.stake + ' m';
+        };
+        g.appendChild(btn);
+      });
+      b.appendChild(g);
+      return;
+    }
+
+    if (ph !== 'play') return;
+
+    if (r.type === 'pariu') {
+      b.appendChild(el('div', 'rule'));
+      const g = el('div', 'grid');
+      (r.options || []).forEach((o, i) => {
+        const btn = el('button', 'opt', String.fromCharCode(65 + i) + '.  ' + o);
+        btn.onclick = () => { if (S.sent != null) return;
+          [...g.children].forEach(c => c.classList.remove('sel')); btn.classList.add('sel');
+          submit(i, o); };
+        g.appendChild(btn);
+      });
+      b.appendChild(g); return;
+    }
+
+    if (r.type === 'scara') {
+      b.appendChild(el('div', 'rule'));
+      b.appendChild(el('label', '', 'de câte ori?'));
+      const inp = el('input'); inp.type = 'number'; inp.step = 'any'; inp.min = '0';
+      inp.inputMode = 'decimal'; inp.placeholder = 'ex. 12.5';
+      b.appendChild(inp);
+      b.appendChild(el('div', '', '')).style.height = '10px';
+      const g = el('div', 'grid'); g.style.gridTemplateColumns = 'repeat(5,1fr)';
+      [2, 5, 10, 50, 100].forEach(v => {
+        const q = el('button', 'opt', '×' + v); q.style.textAlign = 'center';
+        q.onclick = () => { inp.value = v; }; g.appendChild(q);
+      });
+      b.appendChild(g);
+      b.appendChild(el('div', '', '')).style.height = '10px';
+      const go = el('button', 'go', 'TRIMITE');
+      go.onclick = () => {
+        const v = parseFloat(String(inp.value).replace(',', '.'));
+        if (!isFinite(v) || v <= 0) { $('#pNote').textContent = 'scrie un număr mai mare ca 0'; return; }
+        submit(v, '×' + (Math.round(v * 100) / 100).toLocaleString('ro-RO'));
+      };
+      b.appendChild(go); return;
+    }
+
+    // rar + lumea: type it, pick from what matches. The full list is never dumped.
+    b.appendChild(el('div', 'rule'));
+    const inp = el('input'); inp.type = 'text'; inp.autocomplete = 'off';
+    inp.spellcheck = false; inp.placeholder = 'scrie răspunsul…';
+    b.appendChild(inp);
+    const sug = el('div', 'sug'); sug.style.display = 'none'; b.appendChild(sug);
+    const go = el('button', 'go', 'TRIMITE'); go.disabled = true;
+    b.appendChild(el('div', '', '')).style.height = '10px';
+    b.appendChild(go);
+
+    let picked = null;
+    const paint = () => {
+      const q = norm(inp.value);
+      sug.innerHTML = '';
+      if (q.length < 2) { sug.style.display = 'none'; return; }
+      const starts = [], has = [];
+      for (const item of S.list) {
+        const n = norm(item);
+        if (n.startsWith(q)) starts.push(item);
+        else if (n.includes(q)) has.push(item);
+        if (starts.length > 14) break;
+      }
+      const hits = starts.concat(has).slice(0, 14);
+      if (!hits.length) { sug.style.display = 'none'; return; }
+      sug.style.display = '';
+      hits.forEach(h => {
+        const d = el('div', '', h);
+        d.onclick = () => { picked = h; inp.value = h; sug.style.display = 'none'; go.disabled = false; };
+        sug.appendChild(d);
+      });
+    };
+    inp.addEventListener('input', () => { picked = null; go.disabled = true; paint(); });
+    go.onclick = () => { if (picked) submit(picked, picked); };
+  }
+
+  function submit(val, shown) {
+    if (S.sent != null) return;
+    S.sent = val;
+    post('adanc:' + S.code + ':in', 'a', { id: S.id, rid: S.rid, ans: val });
+    $('#pBody').innerHTML = '';
+    const d = el('div'); d.appendChild(el('div', 'rule'));
+    d.appendChild(el('div', 'big', shown));
+    d.appendChild(el('div', 'muted', 'trimis. nu se mai schimbă.'));
+    $('#pBody').appendChild(d);
+    // re-send once: a dropped frame on a phone should not cost the round
+    setTimeout(() => { if (S.sent === val) post('adanc:' + S.code + ':in', 'a', { id: S.id, rid: S.rid, ans: val }); }, 1200);
+  }
+
+  function reveal(p) {
+    stopTick();
+    $('#pTimer').style.width = '0%'; $('#pTimerBox').className = 'timer';
+    const mine = (p.me || {})[S.id];
+    const b = $('#pBody'); b.innerHTML = '';
+    b.appendChild(el('div', 'rule'));
+    if (!mine) {
+      const t = el('div', 'tier lovit scutura', '⬛ RATAT'); t.style.color = 'var(--miss)';
+      b.appendChild(t);
+      b.appendChild(el('div', 'muted urca', 'n-ai trimis nimic'));
+    } else {
+      const holder = el('div'); holder.style.position = 'relative';
+      const t = el('div', 'tier lovit' + (mine.gem ? ' foil' : ''), (mine.emoji || '') + ' ' + (mine.tier || ''));
+      if (!mine.gem) t.style.color = mine.color || 'var(--spuma)';
+      holder.appendChild(t);
+      if (mine.gain > 0) {
+        const ring = el('div', 'inel');
+        ring.style.borderColor = mine.color || 'var(--t-krillion)';
+        holder.appendChild(ring);
+        setTimeout(() => ring.remove(), 900);
+      }
+      b.appendChild(holder);
+      const num = el('div', 'depthnum');
+      b.appendChild(num);
+      countTo(num, mine.gain);
+      if (mine.why) b.appendChild(el('div', 'muted urca', mine.why));
+      if (navigator.vibrate) { try { navigator.vibrate(mine.gain > 600 ? [18, 50, 30] : mine.gain > 0 ? 18 : 6); } catch (e) {} }
+    }
+    if (p.answer) $('#pNote').textContent = p.answer;
+  }
+
+  function countTo(node, target) {
+    const sign = target < 0 ? '-' : '+', abs = Math.abs(target);
+    if (!abs) { node.textContent = '+0 m'; return; }
+    const steps = 14; let i = 0;
+    const go = () => {
+      i++;
+      const v = Math.round(abs * (i / steps));
+      node.textContent = sign + v.toLocaleString('ro-RO') + ' m';
+      if (i < steps) setTimeout(go, 34);
+    };
+    go();
+  }
+
+  function startTick(total) {
+    stopTick();
+    const box = $('#pTimerBox'), bar = $('#pTimer');
+    tick = setInterval(() => {
+      const left = Math.max(0, endsAt - Date.now());
+      const pc = Math.max(0, Math.min(100, left / (total * 1000) * 100));
+      bar.style.width = pc + '%';
+      box.className = 'timer' + (pc < 18 ? ' crit' : pc < 40 ? ' warn' : '');
+      if (left <= 0) stopTick();
+    }, 220);
+  }
+  function stopTick() { if (tick) clearInterval(tick); tick = null; }
+})();
+</script></body></html>
+<script>
+/* ============================================================
+   THE SCENE
+   One small canvas — about 200 pixels across — blown up by the
+   browser with image-rendering:pixelated. Everything below is
+   drawn in whole pixels at that size, so every edge on screen is
+   a real pixel edge and not a resampled one. Sky and clouds at
+   the top, a cutter bobbing on the horizon, then the water going
+   down through five bands to the abyss.
+   ============================================================ */
+(function () {
+  const cv = document.getElementById('scena');
+  if (!cv) return;
+  const g = cv.getContext('2d', { alpha: false });
+
+  const SKY  = ['#cfeaf7', '#bfe4f5', '#a9d9ef', '#8dcbe6'];
+  const SEA  = ['#2f6f93', '#255b7c', '#1b4a6b', '#143852', '#0d2538', '#0a1526', '#050a14'];
+  const NOR  = '#f2fbff', NOR2 = '#d8eefb';
+  const LEMN = '#0d2033', ROZ = '#ff5d8f', CYAN = '#4de3ff';
+
+  let W = 0, H = 0, HOR = 0, seed = 1;
+  const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+
+  let clouds = [], bubbles = [], fish = [], rays = [];
+
+  function layout() {
+    const vw = innerWidth, vh = innerHeight;
+    W = 210;
+    H = Math.max(120, Math.round(W * vh / vw));
+    cv.width = W; cv.height = H;
+    HOR = Math.round(H * (vh > vw ? 0.165 : 0.125));   // the waterline
+
+    seed = 7;
+    clouds = [];
+    for (let i = 0; i < 5; i++) {
+      clouds.push({ x: rnd() * W, y: 4 + rnd() * (HOR - 22), w: 22 + rnd() * 30,
+                    h: 5 + Math.round(rnd() * 4), v: 0.035 + rnd() * 0.05 });
+    }
+    bubbles = [];
+    for (let i = 0; i < 26; i++) {
+      bubbles.push({ x: rnd() * W, y: HOR + rnd() * (H - HOR), r: rnd() < 0.72 ? 1 : 2,
+                     v: 0.1 + rnd() * 0.22, w: rnd() * 6.28 });
+    }
+    fish = [];
+    for (let i = 0; i < 7; i++) {
+      const deep = HOR + 14 + rnd() * (H - HOR - 20);
+      fish.push({ x: rnd() * W, y: deep, d: rnd() < 0.5 ? 1 : -1,
+                  v: 0.12 + rnd() * 0.2, w: rnd() * 6.28, big: rnd() < 0.3 });
+    }
+    rays = [];
+    for (let i = 0; i < 4; i++) rays.push({ x: rnd() * W, w: 9 + rnd() * 16, p: rnd() * 6.28 });
+  }
+
+  /* a pixel sprite from ascii — one char, one pixel */
+  function sprite(ctx, art, x, y, map) {
+    for (let r = 0; r < art.length; r++) {
+      const row = art[r];
+      for (let c = 0; c < row.length; c++) {
+        const col = map[row[c]];
+        if (col) { ctx.fillStyle = col; ctx.fillRect(x + c, y + r, 1, 1); }
+      }
+    }
+  }
+
+  const BOAT = [
+    '....#.....',
+    '....#.....',
+    '...PP.....',
+    '...PP.....',
+    '....#.....',
+    '....#.....',
+    '.#######..',
+    '##########',
+    '.########.'
+  ];
+  const BOATMAP = { '#': LEMN, 'P': ROZ };
+
+  const PESTE  = ['.##.', '####', '.##.'];
+  const PESTE2 = ['..##.', '.####', '######', '.####', '..##.'];
+
+  function draw(t) {
+    /* ---- sky: hard bands, no smooth gradient ---------------------- */
+    const band = Math.max(1, Math.floor(HOR / SKY.length));
+    for (let i = 0; i < SKY.length; i++) {
+      g.fillStyle = SKY[i];
+      g.fillRect(0, i * band, W, i === SKY.length - 1 ? HOR - i * band : band);
+    }
+    /* a low sun, squared off */
+    g.fillStyle = '#fff6d8';
+    g.fillRect(W - 46, 6, 13, 13);
+    g.fillStyle = '#ffffff55';
+    g.fillRect(W - 49, 9, 19, 7); g.fillRect(W - 43, 3, 7, 19);
+
+    /* ---- clouds --------------------------------------------------- */
+    for (const c of clouds) {
+      c.x += c.v; if (c.x > W + 40) c.x = -c.w - 10;
+      const x = Math.round(c.x), y = Math.round(c.y), w = Math.round(c.w), h = c.h;
+      g.fillStyle = NOR;
+      g.fillRect(x, y, w, h);
+      g.fillRect(x + Math.round(w * .2), y - 2, Math.round(w * .34), 2);
+      g.fillRect(x + Math.round(w * .55), y - 3, Math.round(w * .22), 3);
+      g.fillStyle = NOR2;
+      g.fillRect(x, y + h, w - 3, 1);
+    }
+
+    /* ---- the waterline, a square wave that travels ---------------- */
+    const ph = t * 0.0011;
+    const top = [];
+    for (let x = 0; x < W; x++) {
+      const a = Math.sin(x * 0.19 + ph * 2.2) + Math.sin(x * 0.07 - ph * 1.4) * 0.7;
+      top[x] = HOR + Math.round(a * 1.6);
+    }
+
+    /* the boat rides the wave it sits on */
+    const bx = Math.round(W * (W / H > 1 ? 0.5 : 0.66));
+    const bob = Math.round(Math.sin(t * 0.0014) * 1.4);
+    sprite(g, BOAT, bx, top[bx] - 9 + bob, BOATMAP);
+
+    /* ---- water: bands down to the abyss --------------------------- */
+    const deep = H - HOR;
+    for (let i = 0; i < SEA.length; i++) {
+      const y0 = HOR + Math.round(deep * Math.pow(i / SEA.length, 1.35));
+      const y1 = HOR + Math.round(deep * Math.pow((i + 1) / SEA.length, 1.35));
+      g.fillStyle = SEA[i];
+      g.fillRect(0, y0, W, Math.max(1, y1 - y0));
+    }
+    /* cut the wave crests back out of the sky */
+    for (let x = 0; x < W; x++) {
+      const y = top[x];
+      if (y < HOR) { g.fillStyle = SEA[0]; g.fillRect(x, y, 1, HOR - y); }
+      else { g.fillStyle = SKY[SKY.length - 1]; g.fillRect(x, HOR, 1, y - HOR); }
+      g.fillStyle = '#ffffff40'; g.fillRect(x, y, 1, 1);
+    }
+
+    /* ---- shafts of light ------------------------------------------ */
+    g.globalAlpha = 0.07;
+    for (const r of rays) {
+      const dx = Math.sin(t * 0.00032 + r.p) * 7;
+      g.fillStyle = '#eaffff';
+      const h = Math.round(deep * 0.62);
+      for (let i = 0; i < h; i += 2) {
+        const w = Math.max(1, Math.round(r.w * (1 - i / h)));
+        g.fillRect(Math.round(r.x + dx + i * 0.12), HOR + i, w, 2);
+      }
+    }
+    g.globalAlpha = 1;
+
+    /* ---- fish ------------------------------------------------------ */
+    for (const f of fish) {
+      f.x += f.v * f.d;
+      if (f.x > W + 8) f.x = -8; if (f.x < -8) f.x = W + 8;
+      const y = Math.round(f.y + Math.sin(t * 0.0013 + f.w) * 1.6);
+      const dim = Math.min(1, (H - y) / (deep * 0.9));
+      g.globalAlpha = 0.3 + dim * 0.45;
+      sprite(g, f.big ? PESTE2 : PESTE, Math.round(f.x), y, { '#': '#9fd8ee' });
+      g.globalAlpha = 1;
+    }
+
+    /* ---- bubbles --------------------------------------------------- */
+    for (const b of bubbles) {
+      b.y -= b.v;
+      if (b.y < HOR) { b.y = H + 2; b.x = rnd() * W; }
+      const x = Math.round(b.x + Math.sin(t * 0.0018 + b.w) * 2);
+      g.fillStyle = '#bfeaff5c';
+      g.fillRect(x, Math.round(b.y), b.r, b.r);
+    }
+  }
+
+  let last = 0;
+  function loop(t) {
+    if (t - last > 70) { last = t; draw(t); }   /* 14fps: it is pixel art */
+    requestAnimationFrame(loop);
+  }
+  layout(); requestAnimationFrame(loop);
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(layout, 160); });
+})();
+
+</script>
