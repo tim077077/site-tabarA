@@ -983,6 +983,7 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
     if (fresh) {
       S.sent = null;
       S.list = r.list || [];
+      S.alias = r.alias || {};
       buildBody(p.ph, r);
     }
     // p.t is milliseconds remaining, measured by the host. Turning it into a
@@ -1298,14 +1299,24 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
       const q = norm(inp.value);
       sug.innerHTML = '';
       if (q.length < 2) { sug.style.display = 'none'; return; }
-      const starts = [], has = [];
+      /* Krillion's own matcher, read out of its bundle, keeps two buckets:
+         what you typed inside the displayed name first, then inside the
+         canonical name or one of its aliases. Ours splits the first bucket
+         again, because a name that STARTS with what you typed is almost
+         always the one you meant. An alias never adds an answer to the
+         list -- it is another way of reaching one already in it. */
+      const starts = [], has = [], via = [];
       for (const item of S.list) {
         const n = norm(item);
         if (n.startsWith(q)) starts.push(item);
         else if (n.includes(q)) has.push(item);
+        else {
+          const alts = S.alias[item];
+          if (alts && alts.some(a => norm(a).includes(q))) via.push(item);
+        }
         if (starts.length > 14) break;
       }
-      const hits = starts.concat(has).slice(0, 14);
+      const hits = starts.concat(has, via).slice(0, 14);
       if (!hits.length) { sug.style.display = 'none'; return; }
       sug.style.display = '';
       hits.forEach(h => {
