@@ -411,7 +411,10 @@ const el = (t, c, x) => { const n = document.createElement(t); if (c) n.classNam
       S.list = r.list || [];
       buildBody(p.ph, r);
     }
-    if (p.t) { endsAt = p.t; startTick(r.seconds || 60); } else stopTick();
+    // p.t is milliseconds remaining, measured by the host. Turning it into a
+    // local deadline here means the bar is right whatever this phone thinks
+    // the time is; the host's 3s heartbeat re-syncs it as the round runs.
+    if (p.t) { endsAt = Date.now() + p.t; startTick((p.tt || 60000) / 1000); } else stopTick();
   }
   let lastPh = null;
 
