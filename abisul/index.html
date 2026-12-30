@@ -21,6 +21,16 @@
   --t-plankton:#d7e1f2; --t-tooclever:#ff9f43; --t-schooler:#7deaff;
   --t-rare:#ff7bac; --t-deepcut:#bfa7ff; --t-krillion:#ffd166;
   --t-miss:#3d4f6e; --miss:#3d4f6e;
+  /* ---- the ones that used to be written in by hand ---------------- */
+  --fund:#050a14;        /* what an input or an unpressed button sits on */
+  --hair:#121f35;        /* the faintest divider there is               */
+  --umbra:#050a14bb;     /* the vignette at the corners of the screen   */
+  --pe:#050a14;          /* text standing ON the accent colour          */
+  --sters:#3d4f6e;       /* a placeholder, barely there                 */
+  --fisa:#071020f0;      /* the card the round is printed on            */
+  --stral:#4de3ff33;     /* the glow when a card is live                */
+  --stral2:#4de3ff1f;    /* the wider, fainter half of that glow        */
+  --lustru:var(--lustru);    /* the sheen along the top edge of a card      */
   /* ---- motion ---------------------------------------------------- */
   --out:cubic-bezier(.22,1,.36,1); --snap:cubic-bezier(.34,1.56,.64,1);
   --io:cubic-bezier(.65,0,.35,1);
@@ -29,6 +39,68 @@
   --s0:13px; --s1:16px; --s2:21px; --s3:28px; --s4:38px; --s5:54px;
   --tr1:.04em; --tr2:.09em; --tr3:.17em;
 }
+
+/* ============================================================
+   FOUR GAMES, FOUR WORLDS
+
+   Each kind of round gets its own light. The deep-sea palette above
+   belongs to the rarity rounds and stays the default; the others take
+   over when their round comes up, and the page crossfades between them.
+
+   Only colour moves. Every size, weight and rhythm stays put, so the
+   game still feels like one thing wearing four coats rather than four
+   games glued together.
+   ============================================================ */
+
+/* THE CHART — a paper world, ink and a red pin. Dark text on light
+   paper, which is the one place the whole scheme turns over. */
+html[data-tema="lumea"]{
+  --abis:#ddceb0; --adanc:#f0e7d3; --larg:#e4d8be; --linie:#b49c72;
+  --val:#9db3a6; --val2:#b9c9ba;
+  --cer:#4a5a6e; --cer2:#6d7f93; --nor:#fffaf0;
+  --cyan:#1f4b6b; --roz:#a8321f;
+  --spuma:#24303f; --scrum:#7a6a4e; --sare:#3b4654;
+  --fund:#f6eeda; --hair:#cdbb98; --umbra:#8a714422;
+  --pe:#f6eeda; --sters:#a8946f;
+
+  --fisa:#f6eedaf2; --stral:#1f4b6b2e; --stral2:#1f4b6b14; --lustru:#ffffff55;
+}
+
+/* THE SHEET — magnitudle's own: warm off-white, near-black, one red.
+   Taken from their stylesheet rather than guessed. */
+html[data-tema="scara"]{
+  --abis:#ebe7e0; --adanc:#fdfbfa; --larg:#f2efe9; --linie:#dfd6c9;
+  --val:#c9c2b6; --val2:#ded7cb;
+  --cer:#3b3c4a; --cer2:#5d5e6c; --nor:#ffffff;
+  --cyan:#cc272e; --roz:#f14d4c;
+  --spuma:#0e0f23; --scrum:#6b6b78; --sare:#2a2b38;
+  --fund:#ffffff; --hair:#e6e0d6; --umbra:#8a807022;
+  --pe:#ffffff; --sters:#a9a49b;
+
+  --fisa:#fffefcf7; --stral:#cc272e26; --stral2:#cc272e12; --lustru:#ffffff80;
+}
+
+/* THE TABLE — felt and gold. Nothing else in the game is green, which
+   is the point: you can tell a wager is coming from across the room. */
+html[data-tema="pariu"]{
+  --abis:#07150e; --adanc:#0e2619; --larg:#143624; --linie:#235a3b;
+  --val:#1b4a31; --val2:#2a6b47;
+  --cer:#cfe8d8; --cer2:#a7cdb7; --nor:#eef7f1;
+  --cyan:#e8c96a; --roz:#d9534f;
+  --spuma:#f4f0e2; --scrum:#86a894; --sare:#dfe9df;
+  --fund:#07150e; --hair:#1a4530; --umbra:#03100abb;
+  --pe:#07150e; --sters:#4e7a60;
+
+  --fisa:#0b2014f0; --stral:#e8c96a33; --stral2:#e8c96a1a; --lustru:#ffffff10;
+}
+
+/* The swap itself. Colour cannot be transitioned through a custom
+   property, so the page is washed over instead: a sheet of the new
+   background fades in and out across the change. */
+#spalare{position:fixed;inset:0;z-index:40;pointer-events:none;opacity:0;
+  background:var(--abis);transition:opacity .20s var(--io)}
+#spalare.on{opacity:1}
+
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{background:var(--abis);color:var(--spuma);font-family:var(--px);
@@ -39,7 +111,7 @@ body{background:var(--abis);color:var(--spuma);font-family:var(--px);
 #scena{position:fixed;inset:0;width:100%;height:100%;z-index:-2;
   image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 #vinieta{position:fixed;inset:0;z-index:-1;pointer-events:none;
-  background:radial-gradient(130% 90% at 50% 18%,transparent 42%,#050a1455 78%,#050a14bb 100%)}
+  background:radial-gradient(130% 90% at 50% 18%,transparent 42%,var(--umbra) 78%,var(--umbra) 100%)}
 
 .wrap{position:relative;min-height:100%;display:flex;flex-direction:column;
   gap:13px;padding:max(14px,env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));
@@ -58,9 +130,9 @@ body{background:var(--abis);color:var(--spuma);font-family:var(--px);
 .sub2{color:var(--scrum);letter-spacing:var(--tr2);font-size:var(--s1)}
 
 /* ---- surfaces: thin rules, never rounded ------------------------ */
-.card{background:#071020f0;border:2px solid var(--linie);padding:15px 16px;
-  box-shadow:inset 0 1px 0 #ffffff0f}
-.card.lit{border-color:var(--cyan);box-shadow:0 0 0 1px #4de3ff33,0 0 24px #4de3ff1f}
+.card{background:var(--fisa);border:2px solid var(--linie);padding:15px 16px;
+  box-shadow:inset 0 1px 0 var(--lustru)}
+.card.lit{border-color:var(--cyan);box-shadow:0 0 0 1px var(--stral),0 0 24px var(--stral2)}
 label{display:block;color:var(--scrum);letter-spacing:var(--tr3);
   font-size:var(--s0);text-transform:uppercase;margin-bottom:7px}
 .rule{height:2px;background:var(--linie);margin:13px 0}
@@ -71,14 +143,14 @@ label{display:block;color:var(--scrum);letter-spacing:var(--tr3);
 
 /* ---- controls: outlined, cyan, square --------------------------- */
 button,input{font-family:var(--px);font-size:var(--s2);border-radius:0}
-input{width:100%;background:#050a14;border:2px solid var(--linie);color:var(--spuma);
+input{width:100%;background:var(--fund);border:2px solid var(--linie);color:var(--spuma);
   padding:12px 13px;letter-spacing:var(--tr2);text-transform:uppercase}
 input:focus{outline:none;border-color:var(--cyan)}
-input::placeholder{color:#3d4f6e}
-button{display:block;width:100%;cursor:pointer;padding:14px;background:#050a1499;
+input::placeholder{color:var(--sters)}
+button{display:block;width:100%;cursor:pointer;padding:14px;background:var(--fund);
   border:2px solid var(--cyan);color:var(--cyan);letter-spacing:var(--tr3);
   text-transform:uppercase;transition:background .12s,color .12s}
-button:hover:not(:disabled){background:var(--cyan);color:#050a14}
+button:hover:not(:disabled){background:var(--cyan);color:var(--pe)}
 button:active:not(:disabled){transform:translateY(2px)}
 button:disabled{opacity:.34;cursor:default;border-color:var(--linie);color:var(--scrum)}
 button.go{animation:gata 2.6s ease-in-out infinite}
@@ -88,12 +160,12 @@ button.go{animation:gata 2.6s ease-in-out infinite}
 .chip.sel{border-color:var(--cyan);color:var(--cyan)}
 
 /* ---- the answer list -------------------------------------------- */
-.sug{border:2px solid var(--linie);border-top:0;max-height:38vh;overflow-y:auto;background:#050a14f2}
-.sug div{padding:11px 13px;cursor:pointer;border-bottom:1px solid #121f35;letter-spacing:var(--tr1)}
-.sug div:hover,.sug div.on{background:var(--cyan);color:#050a14}
+.sug{border:2px solid var(--linie);border-top:0;max-height:38vh;overflow-y:auto;background:var(--fund)}
+.sug div{padding:11px 13px;cursor:pointer;border-bottom:1px solid var(--hair);letter-spacing:var(--tr1)}
+.sug div:hover,.sug div.on{background:var(--cyan);color:var(--pe)}
 
 /* ---- the timer --------------------------------------------------- */
-.timer{height:9px;background:#0a1526;border:2px solid var(--linie);overflow:hidden}
+.timer{height:9px;background:var(--fund);border:2px solid var(--linie);overflow:hidden}
 .timer i{display:block;height:100%;background:var(--cyan);transition:width .25s linear}
 .timer.crit i{background:var(--roz);animation:bate .45s steps(2,end) infinite}
 @keyframes bate{0%,100%{opacity:1}50%{opacity:.45}}
@@ -118,12 +190,12 @@ button.go{animation:gata 2.6s ease-in-out infinite}
   30%{transform:translate(8px,-5px)}52%{transform:translate(-6px,3px)}76%{transform:translate(3px,-2px)}}
 
 /* ---- rows ------------------------------------------------------- */
-.tr{display:flex;align-items:baseline;gap:11px;padding:7px 0;border-bottom:1px solid #121f35}
+.tr{display:flex;align-items:baseline;gap:11px;padding:7px 0;border-bottom:1px solid var(--hair)}
 .tr .lab{flex:0 0 31%;letter-spacing:var(--tr1)}
 .tr .nm{flex:1;color:var(--sare);font-size:var(--s1);min-width:0;overflow-wrap:anywhere}
 .tr .n{color:var(--t-krillion);font-variant-numeric:tabular-nums;white-space:nowrap}
 table{width:100%;border-collapse:collapse}
-td{padding:9px 7px;border-bottom:1px solid #121f35}
+td{padding:9px 7px;border-bottom:1px solid var(--hair)}
 tr.top td{color:var(--t-krillion)}
 .who{display:flex;flex-wrap:wrap;gap:7px;align-content:flex-start}
 .who span{border:2px solid var(--linie);padding:5px 11px;font-size:var(--s1);color:var(--sare)}
@@ -161,9 +233,9 @@ tr.top td{color:var(--t-krillion)}
 #hQr:empty{background:transparent;padding:0}
 #hQr svg{display:block;width:100%;height:auto;image-rendering:pixelated}
 #hQr:empty:before{content:'';display:block;width:100%;height:100%;
-  border:3px dashed var(--linie);background:#050a14bb}
+  border:3px dashed var(--linie);background:var(--umbra)}
 
-.explica{border:2px solid var(--linie);background:#0c182b;padding:10px 11px;margin:0 0 12px;display:flex;flex-direction:column;gap:5px}
+.explica{border:2px solid var(--linie);background:var(--larg);padding:10px 11px;margin:0 0 12px;display:flex;flex-direction:column;gap:5px}
 .explica b{color:var(--t-krillion);letter-spacing:var(--tr2);font-size:var(--s1)}
 .explica span{color:var(--scrum);font-size:var(--s1);line-height:1.45}
 
@@ -178,7 +250,7 @@ tr.top td{color:var(--t-krillion)}
 </head>
 <body>
 
-<canvas id="scena"></canvas><div id="vinieta"></div>
+<canvas id="scena"></canvas><div id="vinieta"></div><div id="spalare"></div>
 <script>
 /* ---------------------------------------------------------------------------
    Transport: Supabase Realtime over a raw WebSocket. No SDK, no CDN.
@@ -553,15 +625,24 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
     if (p.ph === 'lobby') {
       $('#pRound').textContent = 'runda ' + (p.n || 0) + ' / ' + (p.total || '?');
       $('#pPrompt').textContent = 'așteaptă gazda…';
-      $('#pBody').innerHTML = ''; stopTick(); return;
+      $('#pBody').innerHTML = ''; stopTick();
+      if (window.TEMA) TEMA('rar');
+      return;
     }
     if (p.ph === 'end') {
       $('#pPrompt').textContent = 'gata. ai ajuns la ' + S.depth.toLocaleString('ro-RO') + ' m.';
-      $('#pBody').innerHTML = ''; stopTick(); return;
+      $('#pBody').innerHTML = ''; stopTick();
+      if (window.TEMA) TEMA('rar');
+      return;
     }
 
     const r = p.r || {};
     $('#pRound').textContent = 'runda ' + p.n + ' / ' + p.total + ' · ' + label(r.type);
+    // Each kind of round has its own world; the wash handles the crossfade.
+    // A wager keeps the table it is played on rather than borrowing the
+    // colours of whatever round happens to come after it.
+    if (window.TEMA) TEMA(p.ph === 'wager' ? 'pariu' : (r.type || 'rar'));
+
     // during a wager there is no question yet, so the topic stands in its place
     const head = (p.ph === 'wager') ? ('urmează o întrebare despre ' + (r.topic || 'cultură generală')) : (r.prompt || '');
     if ($('#pPrompt').textContent !== head) { $('#pPrompt').textContent = head; $('#pPrompt').classList.remove('scris'); void $('#pPrompt').offsetWidth; $('#pPrompt').classList.add('scris'); }
@@ -595,14 +676,22 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
         + 'Alegi cât riști din adâncimea ta. Răspuns corect: câștigi atât. '
         + 'Greșit: pierzi atât.'));
       b.appendChild(ex);
-      b.appendChild(el('label', '', 'cât pariezi din cei ' + S.depth.toLocaleString('ro-RO') + ' m?'));
+      // Someone who arrived two rounds ago is on nothing, and a round where
+      // every option reads "0 m" is a round they sit out. The host allows a
+      // wager up to this floor whatever the player has, and clamps anything
+      // above it, so the offer here and the rule there are the same number.
+      const PRAG = 1000;
+      const miza = Math.max(S.depth, PRAG);
+      b.appendChild(el('label', '', S.depth
+        ? 'cât pariezi din cei ' + S.depth.toLocaleString('ro-RO') + ' m?'
+        : 'nu ai adâncime încă — poți risca până la ' + PRAG.toLocaleString('ro-RO') + ' m'));
       const g = el('div', 'grid'); g.style.gridTemplateColumns = 'repeat(2,1fr)';
       [[0, 'NIMIC'], [25, '25%'], [50, '50%'], [100, 'TOT']].forEach(([pc, txt]) => {
-        const btn = el('button', 'opt', txt + (pc ? ' · ' + Math.round(S.depth * pc / 100) + ' m' : ''));
+        const btn = el('button', 'opt', txt + (pc ? ' · ' + Math.round(miza * pc / 100) + ' m' : ''));
         btn.onclick = () => {
           [...g.children].forEach(c => c.classList.remove('sel'));
           btn.classList.add('sel');
-          S.stake = Math.round(S.depth * pc / 100);
+          S.stake = Math.round(miza * pc / 100);
           post('adanc:' + S.code + ':in', 'w', { id: S.id, rid: r.id, stake: S.stake });
           $('#pNote').textContent = 'pariu trimis: ' + S.stake + ' m';
         };
@@ -665,15 +754,21 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
       const go = el('button', 'go', 'FIXEAZĂ'); go.disabled = true;
       b.appendChild(go);
 
-      const css = getComputedStyle(document.documentElement);
-      const C = {
-        sea:      css.getPropertyValue('--adanc').trim() || '#0a1526',
-        grid:     css.getPropertyValue('--linie').trim() || '#1b2c47',
-        land:     css.getPropertyValue('--val2').trim()  || '#2f6f93',
-        edge:     css.getPropertyValue('--adanc').trim() || '#0a1526',
-        pick:     css.getPropertyValue('--cyan').trim()  || '#4de3ff',
-        pickEdge: css.getPropertyValue('--spuma').trim() || '#e8f1ff'
+      const C = {};
+      const readColours = () => {
+        const css = getComputedStyle(document.documentElement);
+        const get = (n, fb) => css.getPropertyValue(n).trim() || fb;
+        C.sea      = get('--adanc', '#0a1526');
+        C.grid     = get('--linie', '#1b2c47');
+        C.land     = get('--val2',  '#2f6f93');
+        C.edge     = get('--abis',  '#050a14');
+        C.pick     = get('--cyan',  '#4de3ff');
+        C.pickEdge = get('--spuma', '#e8f1ff');
       };
+      readColours();
+      // the world changes a fifth of a second after the round is built
+      const onTema = () => { readColours(); paint(); };
+      addEventListener('tema', onTema);
 
       let v = null, sel = null, cx = cv.getContext('2d');
       const size = () => {
@@ -867,27 +962,62 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
 </script></body></html>
 <script>
 /* ============================================================
-   THE SCENE
-   One small canvas — about 200 pixels across — blown up by the
-   browser with image-rendering:pixelated. Everything below is
-   drawn in whole pixels at that size, so every edge on screen is
-   a real pixel edge and not a resampled one. Sky and clouds at
-   the top, a cutter bobbing on the horizon, then the water going
-   down through five bands to the abyss.
+   FOUR WORLDS
+
+   One engine, four scenes. Every kind of round gets its own light,
+   and the page crossfades from one to the next as the night moves.
+
+     rar    the deep sea        Krillion's water, sky down to the abyss
+     lumea  a paper chart       parchment, ruled latitudes, a ship
+     scara  a measuring sheet   clean off-white and a ruler's ticks
+     pariu  the green table     felt and gold, nothing else is green
+
+   The whole thing is drawn 210 pixels wide and stretched, so every
+   edge stays hard. 14 frames a second: it is pixel art, not a film.
    ============================================================ */
 (function () {
   const cv = document.getElementById('scena');
   if (!cv) return;
   const g = cv.getContext('2d', { alpha: false });
 
-  const SKY  = ['#cfeaf7', '#bfe4f5', '#a9d9ef', '#8dcbe6'];
-  const SEA  = ['#2f6f93', '#255b7c', '#1b4a6b', '#143852', '#0d2538', '#0a1526', '#050a14'];
-  const NOR  = '#f2fbff', NOR2 = '#d8eefb';
-  const LEMN = '#0d2033', ROZ = '#ff5d8f', CYAN = '#4de3ff';
+  const TEME = {
+    rar: {
+      kind: 'mare', hor: true,
+      sky: ['#cfeaf7', '#bfe4f5', '#a9d9ef', '#8dcbe6'],
+      deep: ['#2f6f93', '#255b7c', '#1b4a6b', '#143852', '#0d2538', '#0a1526', '#050a14'],
+      nor: '#f2fbff', nor2: '#d8eefb',
+      hull: '#0d2033', flag: '#ff5d8f',
+      motif: '#9fd8ee', spark: '#bfeaff5c', ray: '#eaffff', sun: '#fff6d8'
+    },
+    lumea: {
+      kind: 'hartie', hor: false,
+      sky: ['#e7dbc0', '#e1d4b6', '#dccdac', '#d6c6a2'],
+      deep: ['#d6c6a2', '#d0bf99', '#cab891', '#c4b189', '#bfaa82', '#b9a37b', '#b39c74'],
+      nor: '#f2e9d2', nor2: '#c9b48f',
+      hull: '#3b3024', flag: '#a8321f',
+      motif: '#9d8a66', spark: '#8a714433', ray: '#fff6e0', sun: null
+    },
+    scara: {
+      kind: 'coala', hor: false,
+      sky: ['#f4f1ec', '#f1eee8', '#eeeae3', '#ebe7e0'],
+      deep: ['#ebe7e0', '#e8e3db', '#e5dfd6', '#e2dbd1', '#dfd7cc', '#dcd3c7', '#d9cfc2'],
+      nor: '#ffffff', nor2: '#f0ece5',
+      hull: '#0e0f23', flag: '#cc272e',
+      motif: '#b9b1a4', spark: '#cc272e22', ray: '#ffffff', sun: null
+    },
+    pariu: {
+      kind: 'masa', hor: false,
+      sky: ['#143a26', '#123320', '#102d1c', '#0e2619'],
+      deep: ['#0e2619', '#0d2317', '#0c2015', '#0a1d13', '#091a11', '#07170f', '#05120b'],
+      nor: '#1b4a30', nor2: '#14381f',
+      hull: '#07150e', flag: '#e8c96a',
+      motif: '#e8c96a', spark: '#e8c96a44', ray: '#e8c96a', sun: null
+    }
+  };
 
+  let tema = 'rar', P = TEME.rar;
   let W = 0, H = 0, HOR = 0, seed = 1;
   const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
-
   let clouds = [], bubbles = [], fish = [], rays = [];
 
   function layout() {
@@ -895,7 +1025,7 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
     W = 210;
     H = Math.max(120, Math.round(W * vh / vw));
     cv.width = W; cv.height = H;
-    HOR = Math.round(H * (vh > vw ? 0.165 : 0.125));   // the waterline
+    HOR = Math.round(H * (vh > vw ? 0.165 : 0.125));
 
     seed = 7;
     clouds = [];
@@ -910,8 +1040,7 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
     }
     fish = [];
     for (let i = 0; i < 7; i++) {
-      const deep = HOR + 14 + rnd() * (H - HOR - 20);
-      fish.push({ x: rnd() * W, y: deep, d: rnd() < 0.5 ? 1 : -1,
+      fish.push({ x: rnd() * W, y: HOR + 14 + rnd() * (H - HOR - 20), d: rnd() < 0.5 ? 1 : -1,
                   v: 0.12 + rnd() * 0.2, w: rnd() * 6.28, big: rnd() < 0.3 });
     }
     rays = [];
@@ -929,81 +1058,68 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
     }
   }
 
-  const BOAT = [
-    '....#.....',
-    '....#.....',
-    '...PP.....',
-    '...PP.....',
-    '....#.....',
-    '....#.....',
-    '.#######..',
-    '##########',
-    '.########.'
-  ];
-  const BOATMAP = { '#': LEMN, 'P': ROZ };
-
+  const BOAT = ['....#.....', '....#.....', '...PP.....', '...PP.....',
+                '....#.....', '....#.....', '.#######..', '##########', '.########.'];
   const PESTE  = ['.##.', '####', '.##.'];
   const PESTE2 = ['..##.', '.####', '######', '.####', '..##.'];
+  /* a chart's wave glyph, the mark an engraver fills empty water with */
+  const UNDA = ['.##...##.', '#..#.#..#', '....#....'];
+  /* the ruler's tick that drifts across the measuring sheet */
+  const RIGLA = ['#........', '#...#...#', '#########'];
+  /* a chip, seen edge on */
+  const FISA = ['.####.', '######', '.####.'];
 
-  function draw(t) {
-    /* ---- sky: hard bands, no smooth gradient ---------------------- */
-    const band = Math.max(1, Math.floor(HOR / SKY.length));
-    for (let i = 0; i < SKY.length; i++) {
-      g.fillStyle = SKY[i];
-      g.fillRect(0, i * band, W, i === SKY.length - 1 ? HOR - i * band : band);
+  function bands(list, y0, y1, curve) {
+    const span = y1 - y0;
+    for (let i = 0; i < list.length; i++) {
+      const a = y0 + Math.round(span * Math.pow(i / list.length, curve));
+      const b = y0 + Math.round(span * Math.pow((i + 1) / list.length, curve));
+      g.fillStyle = list[i];
+      g.fillRect(0, a, W, Math.max(1, b - a));
     }
-    /* a low sun, squared off */
-    g.fillStyle = '#fff6d8';
-    g.fillRect(W - 46, 6, 13, 13);
-    g.fillStyle = '#ffffff55';
-    g.fillRect(W - 49, 9, 19, 7); g.fillRect(W - 43, 3, 7, 19);
+  }
 
-    /* ---- clouds --------------------------------------------------- */
+  function drawMare(t) {
+    const band = Math.max(1, Math.floor(HOR / P.sky.length));
+    for (let i = 0; i < P.sky.length; i++) {
+      g.fillStyle = P.sky[i];
+      g.fillRect(0, i * band, W, i === P.sky.length - 1 ? HOR - i * band : band);
+    }
+    if (P.sun) {
+      g.fillStyle = P.sun; g.fillRect(W - 46, 6, 13, 13);
+      g.fillStyle = '#ffffff55';
+      g.fillRect(W - 49, 9, 19, 7); g.fillRect(W - 43, 3, 7, 19);
+    }
     for (const c of clouds) {
       c.x += c.v; if (c.x > W + 40) c.x = -c.w - 10;
       const x = Math.round(c.x), y = Math.round(c.y), w = Math.round(c.w), h = c.h;
-      g.fillStyle = NOR;
+      g.fillStyle = P.nor;
       g.fillRect(x, y, w, h);
       g.fillRect(x + Math.round(w * .2), y - 2, Math.round(w * .34), 2);
       g.fillRect(x + Math.round(w * .55), y - 3, Math.round(w * .22), 3);
-      g.fillStyle = NOR2;
-      g.fillRect(x, y + h, w - 3, 1);
+      g.fillStyle = P.nor2; g.fillRect(x, y + h, w - 3, 1);
     }
-
-    /* ---- the waterline, a square wave that travels ---------------- */
-    const ph = t * 0.0011;
-    const top = [];
+    const ph = t * 0.0011, top = [];
     for (let x = 0; x < W; x++) {
       const a = Math.sin(x * 0.19 + ph * 2.2) + Math.sin(x * 0.07 - ph * 1.4) * 0.7;
       top[x] = HOR + Math.round(a * 1.6);
     }
-
-    /* the boat rides the wave it sits on */
     const bx = Math.round(W * (W / H > 1 ? 0.5 : 0.66));
     const bob = Math.round(Math.sin(t * 0.0014) * 1.4);
-    sprite(g, BOAT, bx, top[bx] - 9 + bob, BOATMAP);
+    sprite(g, BOAT, bx, top[bx] - 9 + bob, { '#': P.hull, 'P': P.flag });
 
-    /* ---- water: bands down to the abyss --------------------------- */
     const deep = H - HOR;
-    for (let i = 0; i < SEA.length; i++) {
-      const y0 = HOR + Math.round(deep * Math.pow(i / SEA.length, 1.35));
-      const y1 = HOR + Math.round(deep * Math.pow((i + 1) / SEA.length, 1.35));
-      g.fillStyle = SEA[i];
-      g.fillRect(0, y0, W, Math.max(1, y1 - y0));
-    }
-    /* cut the wave crests back out of the sky */
+    bands(P.deep, HOR, H, 1.35);
     for (let x = 0; x < W; x++) {
       const y = top[x];
-      if (y < HOR) { g.fillStyle = SEA[0]; g.fillRect(x, y, 1, HOR - y); }
-      else { g.fillStyle = SKY[SKY.length - 1]; g.fillRect(x, HOR, 1, y - HOR); }
+      if (y < HOR) { g.fillStyle = P.deep[0]; g.fillRect(x, y, 1, HOR - y); }
+      else { g.fillStyle = P.sky[P.sky.length - 1]; g.fillRect(x, HOR, 1, y - HOR); }
       g.fillStyle = '#ffffff40'; g.fillRect(x, y, 1, 1);
     }
-
-    /* ---- shafts of light ------------------------------------------ */
     g.globalAlpha = 0.07;
     for (const r of rays) {
       const dx = Math.sin(t * 0.00032 + r.p) * 7;
-      g.fillStyle = '#eaffff';
+      g.fillStyle = P.ray;
       const h = Math.round(deep * 0.62);
       for (let i = 0; i < h; i += 2) {
         const w = Math.max(1, Math.round(r.w * (1 - i / h)));
@@ -1011,27 +1127,88 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
       }
     }
     g.globalAlpha = 1;
-
-    /* ---- fish ------------------------------------------------------ */
     for (const f of fish) {
       f.x += f.v * f.d;
       if (f.x > W + 8) f.x = -8; if (f.x < -8) f.x = W + 8;
       const y = Math.round(f.y + Math.sin(t * 0.0013 + f.w) * 1.6);
-      const dim = Math.min(1, (H - y) / (deep * 0.9));
-      g.globalAlpha = 0.3 + dim * 0.45;
-      sprite(g, f.big ? PESTE2 : PESTE, Math.round(f.x), y, { '#': '#9fd8ee' });
+      g.globalAlpha = 0.3 + Math.min(1, (H - y) / (deep * 0.9)) * 0.45;
+      sprite(g, f.big ? PESTE2 : PESTE, Math.round(f.x), y, { '#': P.motif });
       g.globalAlpha = 1;
     }
-
-    /* ---- bubbles --------------------------------------------------- */
     for (const b of bubbles) {
       b.y -= b.v;
       if (b.y < HOR) { b.y = H + 2; b.x = rnd() * W; }
-      const x = Math.round(b.x + Math.sin(t * 0.0018 + b.w) * 2);
-      g.fillStyle = '#bfeaff5c';
-      g.fillRect(x, Math.round(b.y), b.r, b.r);
+      g.fillStyle = P.spark;
+      g.fillRect(Math.round(b.x + Math.sin(t * 0.0018 + b.w) * 2), Math.round(b.y), b.r, b.r);
     }
   }
+
+  /* A flat field with its own ornament drifting across it. The chart,
+     the measuring sheet and the card table are the same picture wearing
+     different marks, which is what keeps three extra scenes cheap. */
+  function drawPlan(t, glyph, ruled) {
+    bands(P.sky.concat(P.deep), 0, H, 1.0);
+
+    if (ruled) {
+      g.fillStyle = P.motif; g.globalAlpha = 0.17;
+      for (let y = Math.round(H * 0.09); y < H; y += Math.round(H / 11)) g.fillRect(0, y, W, 1);
+      for (let x = Math.round(W * 0.14); x < W; x += Math.round(W / 5)) g.fillRect(x, 0, 1, H);
+      g.globalAlpha = 1;
+    }
+
+    g.globalAlpha = 0.5;
+    for (const f of fish) {
+      f.x += f.v * f.d * 0.55;
+      if (f.x > W + 10) f.x = -10; if (f.x < -10) f.x = W + 10;
+      const y = Math.round(f.y + Math.sin(t * 0.0009 + f.w) * 1.3);
+      sprite(g, glyph, Math.round(f.x), y, { '#': P.motif });
+    }
+    g.globalAlpha = 1;
+
+    for (const b of bubbles) {
+      b.y -= b.v * 0.5;
+      if (b.y < 0) { b.y = H + 2; b.x = rnd() * W; }
+      g.fillStyle = P.spark;
+      g.fillRect(Math.round(b.x + Math.sin(t * 0.0012 + b.w) * 2), Math.round(b.y), b.r, b.r);
+    }
+
+    if (P.kind === 'hartie') {
+      const bob = Math.round(Math.sin(t * 0.0014) * 1.2);
+      sprite(g, BOAT, Math.round(W * 0.66), Math.round(H * 0.17) + bob,
+             { '#': P.hull, 'P': P.flag });
+    }
+  }
+
+  function draw(t) {
+    if (P.kind === 'mare') drawMare(t);
+    else if (P.kind === 'hartie') drawPlan(t, UNDA, true);
+    else if (P.kind === 'coala') drawPlan(t, RIGLA, true);
+    else drawPlan(t, FISA, false);
+  }
+
+  /* Swapping worlds. A custom property cannot be transitioned, so the
+     page is washed over instead: a sheet of the incoming background
+     fades up, the colours change underneath it, and it fades away. */
+  let wash = null;
+  function setTema(name) {
+    if (!TEME[name] || name === tema) return;
+    if (!wash) {
+      wash = document.getElementById('spalare');
+      if (!wash) { wash = document.createElement('div'); wash.id = 'spalare'; document.body.appendChild(wash); }
+    }
+    wash.classList.add('on');
+    setTimeout(() => {
+      tema = name; P = TEME[name];
+      document.documentElement.dataset.tema = name;
+      layout();
+      // Anything that read a colour out of the stylesheet before now is
+      // holding the old world's palette. The map does exactly that, and
+      // the swap lands a fifth of a second after the round is built.
+      dispatchEvent(new CustomEvent('tema', { detail: name }));
+      setTimeout(() => wash.classList.remove('on'), 60);
+    }, 210);
+  }
+  window.TEMA = setTema;
 
   let last = 0;
   function loop(t) {
