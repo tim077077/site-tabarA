@@ -246,6 +246,15 @@ tr.top td{color:var(--t-krillion)}
 .citire b{font:700 var(--s4)/1 var(--px);color:var(--cyan);letter-spacing:.04em}
 .sfat{margin:7px 0 2px;text-align:center;color:var(--scrum);font-size:var(--s0);line-height:1.4}
 
+.lang{text-align:center;margin:14px 0 2px}
+.lang button{display:inline-block;width:auto;background:none;border:0;
+ padding:6px 10px;cursor:pointer;font:400 var(--s1)/1 var(--px);
+ letter-spacing:.16em;color:var(--sters);border-bottom:1px solid var(--hair);
+ transition:color .18s var(--io),border-color .18s var(--io)}
+/* the page-wide rule fills a hovered button with cyan, which would be cyan
+   text on a cyan block here. This is a link, not a button to press hard. */
+.lang button:hover:not(:disabled),.lang button:active:not(:disabled){
+ background:none;color:var(--cyan);border-color:var(--cyan);transform:none}
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 </style>
 
@@ -850,38 +859,41 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
   window.SCARA = { VEC: VEC, dimOf: dimOf, thing: thing, aspect: aspect };
 })();
 </script>
+<script>window.__UI__={"FIXEAZĂ": "LOCK IT IN", "FIXAT · ": "LOCKED · ", "FIXAT · ×": "LOCKED · ×", "TRIMITE": "SEND", "INTRĂ ÎN APĂ": "DIVE IN", "PARIU": "WAGER", "NIMIC": "NOTHING", "TOT": "ALL IN", "runda ": "round ", "așteaptă gazda…": "waiting for the host…", "mă conectez…": "connecting…", "conexiune pierdută — reîncerc…": "connection lost — retrying…", "scrie un nume": "type a name", "codul are 4-5 caractere": "the code is 4-5 characters", "scrie răspunsul…": "type your answer…", "n-ai trimis nimic": "you sent nothing", "locul ": "place ", "metri": "metres", "gata. ai ajuns la ": "done. you reached ", "trimis. nu se mai schimbă.": "sent. it cannot be changed.", "atinge o țară · trage ca să muți · apropie două degete ca să mărești": "tap a country · drag to move · pinch to zoom", "trage în sus ca să-l măreşti · în jos ca să-l micşorezi": "drag up to make it bigger · down to make it smaller", "urmează o întrebare despre ": "a question is coming about ", "cultură generală": "general knowledge", "Nu vezi încă întrebarea — doar subiectul. ": "You cannot see the question yet — only the subject. ", "Alegi cât riști din adâncimea ta. Răspuns corect: câștigi atât. ": "You choose how much of your depth to risk. Right answer: you win it. ", "Greșit: pierzi atât.": "Wrong: you lose it.", "cât pariezi din cei ": "how much of your ", " m?": " m do you wager?", "nu ai adâncime încă — poți risca până la ": "no depth yet — you may risk up to ", "pariu trimis: ": "wager sent: ", "de câte ori?": "how many times?", " din ": " of ", " m": " m", "= ?": "= ?", "scufundarea de revelion": "new year's eve dive", "codul camerei": "room code", "numele tău": "your name", "cum îți zic prietenii": "what your friends call you", "răspunsurile rare te duc mai adânc.": "rare answers take you deeper.", "cele evidente abia te clatină.": "the obvious ones barely move you.", "abandonează": "give up", "se pregătește…": "getting ready…", "ROMÂNĂ": "ROMÂNĂ", "ENGLISH": "ENGLISH"};window.__CO__={"Afganistan": "Afghanistan", "Africa de Sud": "South Africa", "Arabia Saudită": "Saudi Arabia", "Azerbaidjan": "Azerbaijan", "Brazilia": "Brazil", "Cambodgia": "Cambodia", "Camerun": "Cameroon", "Cehia": "Czechia", "Ciad": "Chad", "Cipru": "Cyprus", "Coasta de Fildeș": "Ivory Coast", "Columbia": "Colombia", "Egipt": "Egypt", "Elveția": "Switzerland", "Emiratele Arabe Unite": "United Arab Emirates", "Eritreea": "Eritrea", "Etiopia": "Ethiopia", "Filipine": "Philippines", "Franța": "France", "Guineea": "Guinea", "Guineea Ecuatorială": "Equatorial Guinea", "Guineea-Bissau": "Guinea-Bissau", "Indonezia": "Indonesia", "Insulele Solomon": "Solomon Islands", "Iordania": "Jordan", "Irak": "Iraq", "Irlanda": "Ireland", "Islanda": "Iceland", "Italia": "Italy", "Japonia": "Japan", "Kazahstan": "Kazakhstan", "Kuweit": "Kuwait", "Kârgâzstan": "Kyrgyzstan", "Letonia": "Latvia", "Liban": "Lebanon", "Libia": "Libya", "Lituania": "Lithuania", "Luxemburg": "Luxembourg", "Macedonia de Nord": "North Macedonia", "Malaezia": "Malaysia", "Maroc": "Morocco", "Mauritania": "Mauritania", "Mexic": "Mexico", "Mozambic": "Mozambique", "Noua Zeelandă": "New Zealand", "Papua Noua Guinee": "Papua New Guinea", "Portugalia": "Portugal", "Regatul Unit": "United Kingdom", "Republica Centrafricană": "Central African Republic", "Republica Democrată Congo": "DR Congo", "Republica Dominicană": "Dominican Republic", "România": "Romania", "Rusia": "Russia", "Siria": "Syria", "Slovacia": "Slovakia", "Spania": "Spain", "Statele Unite": "United States", "Sudanul de Sud": "South Sudan", "Surinam": "Suriname", "Tadjikistan": "Tajikistan", "Thailanda": "Thailand", "Timorul de Est": "East Timor", "Trinidad și Tobago": "Trinidad and Tobago", "Turcia": "Turkey", "Ucraina": "Ukraine", "Ungaria": "Hungary", "Albania": "Albania", "Bosnia": "Bosnia", "Bulgaria": "Bulgaria", "Coreea de Nord": "North Korea", "Coreea de Sud": "South Korea", "Croația": "Croatia", "Danemarca": "Denmark", "Finlanda": "Finland", "Germania": "Germany", "Grecia": "Greece", "Groenlanda": "Greenland", "Muntenegru": "Montenegro", "Norvegia": "Norway", "Olanda": "Netherlands", "Polonia": "Poland", "Slovenia": "Slovenia", "Suedia": "Sweden", "Belgia": "Belgium", "Canada": "Canada", "Maldive": "Maldives", "Seychelles": "Seychelles", "Comore": "Comoros", "Mauritius": "Mauritius", "Capul Verde": "Cape Verde", "Malta": "Malta", "Sao Tome și Principe": "Sao Tome and Principe", "Singapore": "Singapore", "Bahrain": "Bahrain", "Barbados": "Barbados", "Belize": "Belize", "Bolivia": "Bolivia", "Kosovo": "Kosovo", "Palestina": "Palestine"};</script>
 <div class="wrap">
 
   <div id="pJoin">
     <h1 class="logo" data-w="ABISUL">ABISUL</h1>
-    <div class="sub">scufundarea de revelion</div>
+    <div class="sub" data-t="scufundarea de revelion">scufundarea de revelion</div>
     <div class="rule"></div>
     <div class="card">
-      <label>codul camerei</label>
+      <label data-t="codul camerei">codul camerei</label>
       <input type="text" id="pCode" inputmode="latin" autocomplete="off" autocapitalize="characters"
              spellcheck="false" maxlength="5" placeholder="-----">
       <div style="height:12px"></div>
-      <label>numele tău</label>
-      <input type="text" id="pName" autocomplete="off" spellcheck="false" maxlength="14" placeholder="cum îți zic prietenii">
+      <label data-t="numele tău">numele tău</label>
+      <input type="text" id="pName" autocomplete="off" spellcheck="false" maxlength="14"
+             data-p="cum îți zic prietenii" placeholder="cum îți zic prietenii">
       <div style="height:14px"></div>
-      <button class="go" id="pGo">INTRĂ ÎN APĂ</button>
+      <button class="go" id="pGo" data-t="INTRĂ ÎN APĂ">INTRĂ ÎN APĂ</button>
       <div style="height:8px"></div>
       <div class="muted" id="pErr"></div>
     </div>
-    <div class="hint">răspunsurile rare te duc mai adânc.<br>cele evidente abia te clatină.</div>
+    <div class="hint"><span data-t="răspunsurile rare te duc mai adânc.">răspunsurile rare te duc mai adânc.</span><br><span data-t="cele evidente abia te clatină.">cele evidente abia te clatină.</span></div>
+    <div class="lang"><button id="pLang" type="button">ENGLISH</button></div>
   </div>
 
   <div id="pGame" class="hide">
     <div class="hud">
       <div class="nm"><span id="pWho">—</span><br><span class="rk" id="pRank"></span></div>
-      <div class="dp"><b id="pDepth">0</b> <i>metri</i></div>
+      <div class="dp"><b id="pDepth">0</b> <i data-t="metri">metri</i></div>
     </div>
     <div class="timer" id="pTimerBox"><i id="pTimer" style="width:100%"></i></div>
 
     <div class="card" id="pStage">
       <div class="muted" id="pRound">—</div>
       <div style="height:6px"></div>
-      <div class="big" id="pPrompt">se pregătește…</div>
+      <div class="big" id="pPrompt" data-t="se pregătește…">se pregătește…</div>
       <div id="pBody"></div>
     </div>
 
@@ -893,7 +905,8 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
 <script>
 (function () {
   const S = { id: null, name: '', code: '', chSt: null,
-              depth: 0, rid: null, sent: null, stake: null, list: [], phase: 'lobby' };
+              depth: 0, rid: null, sent: null, stake: null, list: [], phase: 'lobby',
+              lang: 'ro', last: null, show: {}, alias: {} };
 
   // a stable id, so a phone that reloads mid-game keeps its score
   try {
@@ -901,6 +914,42 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
     if (!S.id) { S.id = 'p' + Math.random().toString(36).slice(2, 9); localStorage.setItem('adanc.id', S.id); }
     S.name = localStorage.getItem('adanc.name') || '';
   } catch (e) { S.id = 'p' + Math.random().toString(36).slice(2, 9); }
+
+  /* ----------------------------------------------------------------
+     Language. Per phone, kept across reloads, and it changes nothing
+     for anyone else: the host screen stays Romanian all evening.
+
+     Every lookup falls back to the Romanian, so a string nobody has
+     translated shows up in Romanian rather than blank or as a key.
+     Scoring never reads any of this -- the answer key is the Romanian
+     word, and the English name is only something else you may type.
+     ------------------------------------------------------------------ */
+  const UI = window.__UI__ || {};
+  try { S.lang = localStorage.getItem('adanc.lang') || 'ro'; } catch (e) { S.lang = 'ro'; }
+
+  const T = ro => (S.lang === 'en' && UI[ro]) ? UI[ro] : ro;
+  // a country's English name, for showing only: what gets sent and scored
+  // is always the Romanian one the deck is keyed on
+  const CO_EN = window.__CO__ || {};
+  const CO = ro => (S.lang === 'en' && CO_EN[ro]) ? CO_EN[ro] : ro;
+  // a number reads differently in the two languages: 20.030 m vs 20,030 m
+  const NUM = n => Number(n).toLocaleString(S.lang === 'en' ? 'en-GB' : 'ro-RO');
+
+  function applyStatic() {
+    document.querySelectorAll('[data-t]').forEach(n => { n.textContent = T(n.dataset.t); });
+    document.querySelectorAll('[data-p]').forEach(n => { n.placeholder = T(n.dataset.p); });
+    $('#pLang').textContent = S.lang === 'en' ? 'ROMÂNĂ' : 'ENGLISH';
+    document.documentElement.lang = S.lang;
+  }
+
+  $('#pLang').onclick = () => {
+    S.lang = S.lang === 'en' ? 'ro' : 'en';
+    try { localStorage.setItem('adanc.lang', S.lang); } catch (e) {}
+    applyStatic();
+    // redraw whatever is on screen, so the switch lands mid-round too
+    if (S.last) render(S.last);
+  };
+  applyStatic();
 
   const qs = new URLSearchParams(location.search);
   if (qs.get('r')) $('#pCode').value = qs.get('r').toUpperCase();
@@ -911,14 +960,14 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
   $('#pGo').onclick = () => {
     const code = $('#pCode').value.trim().toUpperCase();
     const name = $('#pName').value.trim().slice(0, 14);
-    if (code.length < 4) return err('codul are 4-5 caractere');
-    if (!name) return err('scrie un nume');
+    if (code.length < 4) return err(T('codul are 4-5 caractere'));
+    if (!name) return err(T('scrie un nume'));
     S.code = code; S.name = name;
     try { localStorage.setItem('adanc.name', name); } catch (e) {}
-    err('mă conectez…');
+    err(T('mă conectez…'));
     S.chSt = Chan('adanc:' + code + ':st', onState, up => {
       if (up) { err(''); $('#pJoin').classList.add('hide'); $('#pGame').classList.remove('hide'); hello(); }
-      else err('conexiune pierdută — reîncerc…');
+      else err(T('conexiune pierdută — reîncerc…'));
     });
     $('#pWho').textContent = name;
   };
@@ -940,42 +989,46 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
 
   let endsAt = 0, tick = null;
   function render(p) {
+    S.last = p;
     if (p.seen && p.seen.indexOf(S.id) >= 0) { acked = true; clearTimeout(helloTimer); }
     const me = (p.scores || {})[S.id];
     if (me != null) {
       S.depth = me;
-      $('#pDepth').textContent = me.toLocaleString('ro-RO');
+      $('#pDepth').textContent = NUM(me);
       $('#sonda').classList.remove('hide');
       $('#sondaMe').style.top = Math.min(97, me / 12000 * 100) + '%';
       const all = Object.values(p.scores || {}).sort((a, b) => b - a);
       const rank = all.indexOf(me) + 1;
-      $('#pRank').textContent = all.length > 1 ? 'locul ' + rank + ' din ' + all.length : '';
+      $('#pRank').textContent = all.length > 1 ? T('locul ') + rank + T(' din ') + all.length : '';
     }
     S.phase = p.ph;
 
     if (p.ph === 'lobby') {
-      $('#pRound').textContent = 'runda ' + (p.n || 0) + ' / ' + (p.total || '?');
-      $('#pPrompt').textContent = 'așteaptă gazda…';
+      $('#pRound').textContent = T('runda ') + (p.n || 0) + ' / ' + (p.total || '?');
+      $('#pPrompt').textContent = T('așteaptă gazda…');
       $('#pBody').innerHTML = ''; stopTick();
       if (window.TEMA) TEMA('rar');
       return;
     }
     if (p.ph === 'end') {
-      $('#pPrompt').textContent = 'gata. ai ajuns la ' + S.depth.toLocaleString('ro-RO') + ' m.';
+      $('#pPrompt').textContent = T('gata. ai ajuns la ') + NUM(S.depth) + ' m.';
       $('#pBody').innerHTML = ''; stopTick();
       if (window.TEMA) TEMA('rar');
       return;
     }
 
     const r = p.r || {};
-    $('#pRound').textContent = 'runda ' + p.n + ' / ' + p.total + ' · ' + label(r.type);
+    $('#pRound').textContent = T('runda ') + p.n + ' / ' + p.total + ' · ' + label(r.type);
     // Each kind of round has its own world; the wash handles the crossfade.
     // A wager keeps the table it is played on rather than borrowing the
     // colours of whatever round happens to come after it.
     if (window.TEMA) TEMA(p.ph === 'wager' ? 'pariu' : (r.type || 'rar'));
 
     // during a wager there is no question yet, so the topic stands in its place
-    const head = (p.ph === 'wager') ? ('urmează o întrebare despre ' + (r.topic || 'cultură generală')) : (r.prompt || '');
+    const en = (S.lang === 'en' && r.en) ? r.en : {};
+    const head = (p.ph === 'wager')
+      ? (T('urmează o întrebare despre ') + (en.topic || r.topic || T('cultură generală')))
+      : (en.prompt || r.prompt || '');
     if ($('#pPrompt').textContent !== head) { $('#pPrompt').textContent = head; $('#pPrompt').classList.remove('scris'); void $('#pPrompt').offsetWidth; $('#pPrompt').classList.add('scris'); }
 
     const fresh = (r.id !== S.rid) || (p.ph !== lastPh);
@@ -984,6 +1037,8 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
       S.sent = null;
       S.list = r.list || [];
       S.alias = r.alias || {};
+      // display only: the key stays Romanian, so scoring is untouched
+      S.show = (S.lang === 'en' && r.en && r.en.list) ? r.en.list : {};
       buildBody(p.ph, r);
     }
     // p.t is milliseconds remaining, measured by the host. Turning it into a
@@ -1003,10 +1058,10 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
       // Said plainly every time. People join halfway through a party, and a
       // rule explained once at the start is a rule half the room never heard.
       const ex = el('div', 'explica');
-      ex.appendChild(el('b', '', 'PARIU'));
-      ex.appendChild(el('span', '', 'Nu vezi încă întrebarea — doar subiectul. '
-        + 'Alegi cât riști din adâncimea ta. Răspuns corect: câștigi atât. '
-        + 'Greșit: pierzi atât.'));
+      ex.appendChild(el('b', '', T('PARIU')));
+      ex.appendChild(el('span', '', T('Nu vezi încă întrebarea — doar subiectul. ')
+        + T('Alegi cât riști din adâncimea ta. Răspuns corect: câștigi atât. ')
+        + T('Greșit: pierzi atât.')));
       b.appendChild(ex);
       // Someone who arrived two rounds ago is on nothing, and a round where
       // every option reads "0 m" is a round they sit out. The host allows a
@@ -1015,17 +1070,17 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
       const PRAG = 1000;
       const miza = Math.max(S.depth, PRAG);
       b.appendChild(el('label', '', S.depth
-        ? 'cât pariezi din cei ' + S.depth.toLocaleString('ro-RO') + ' m?'
-        : 'nu ai adâncime încă — poți risca până la ' + PRAG.toLocaleString('ro-RO') + ' m'));
+        ? T('cât pariezi din cei ') + NUM(S.depth) + T(' m?')
+        : T('nu ai adâncime încă — poți risca până la ') + NUM(PRAG) + ' m'));
       const g = el('div', 'grid'); g.style.gridTemplateColumns = 'repeat(2,1fr)';
-      [[0, 'NIMIC'], [25, '25%'], [50, '50%'], [100, 'TOT']].forEach(([pc, txt]) => {
+      [[0, T('NIMIC')], [25, '25%'], [50, '50%'], [100, T('TOT')]].forEach(([pc, txt]) => {
         const btn = el('button', 'opt', txt + (pc ? ' · ' + Math.round(miza * pc / 100) + ' m' : ''));
         btn.onclick = () => {
           [...g.children].forEach(c => c.classList.remove('sel'));
           btn.classList.add('sel');
           S.stake = Math.round(miza * pc / 100);
           post('adanc:' + S.code + ':in', 'w', { id: S.id, rid: r.id, stake: S.stake });
-          $('#pNote').textContent = 'pariu trimis: ' + S.stake + ' m';
+          $('#pNote').textContent = T('pariu trimis: ') + NUM(S.stake) + ' m';
         };
         g.appendChild(btn);
       });
@@ -1038,7 +1093,8 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
     if (r.type === 'pariu') {
       b.appendChild(el('div', 'rule'));
       const g = el('div', 'grid');
-      (r.options || []).forEach((o, i) => {
+      const opts = (S.lang === 'en' && r.en && r.en.options) ? r.en.options : (r.options || []);
+      opts.forEach((o, i) => {
         const btn = el('button', 'opt', String.fromCharCode(65 + i) + '.  ' + o);
         btn.onclick = () => { if (S.sent != null) return;
           [...g.children].forEach(c => c.classList.remove('sel')); btn.classList.add('sel');
@@ -1071,9 +1127,9 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
       const num = el('b', '', '×1'); read.appendChild(num);
       b.appendChild(read);
 
-      const hint = el('div', 'sfat', 'trage în sus ca să-l măreşti · în jos ca să-l micşorezi');
+      const hint = el('div', 'sfat', T('trage în sus ca să-l măreşti · în jos ca să-l micşorezi'));
       b.appendChild(hint);
-      const go = el('button', 'go', 'FIXEAZĂ'); go.disabled = true;
+      const go = el('button', 'go', T('FIXEAZĂ')); go.disabled = true;
       b.appendChild(go);
 
       const dim  = (window.SCARA ? SCARA.dimOf(r.unit) : 1);
@@ -1132,17 +1188,17 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
         g.font = '11px ' + get('--px', 'monospace');
         g.textAlign = 'center';
         g.fillStyle = get('--scrum', '#7f93b5');
-        g.fillText(r.a || '', xa, floor + 15);
-        g.fillText((r.av != null ? r.av.toLocaleString('ro-RO') + ' ' + (r.unit || '') : ''), xa, floor + 28);
+        g.fillText(((S.lang === 'en' && r.en && r.en.a) || r.a) || '', xa, floor + 15);
+        g.fillText((r.av != null ? NUM(r.av) + ' ' + (r.unit || '') : ''), xa, floor + 28);
         g.fillStyle = get('--spuma', '#e8f1ff');
-        g.fillText(r.b || '', xb, floor + 15);
+        g.fillText(((S.lang === 'en' && r.en && r.en.b) || r.b) || '', xb, floor + 15);
         g.fillStyle = get('--scrum', '#7f93b5');
         g.fillText('= ?', xb, floor + 28);
       }
 
       function show() {
         const v = ratio();
-        num.textContent = '×' + (v < 10 ? Math.round(v * 10) / 10 : Math.round(v)).toLocaleString('ro-RO');
+        num.textContent = '×' + NUM(v < 10 ? Math.round(v * 10) / 10 : Math.round(v));
         paint();
       }
 
@@ -1164,9 +1220,9 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
         if (locked || go.disabled) return;
         locked = true;
         const v = Math.round(ratio() * 100) / 100;
-        submit(v, '×' + v.toLocaleString('ro-RO'), true);
-        go.textContent = 'FIXAT · ×' + v.toLocaleString('ro-RO');
-        hint.textContent = 'trimis. nu se mai schimbă.';
+        submit(v, '×' + NUM(v), true);
+        go.textContent = T('FIXAT · ×') + NUM(v);
+        hint.textContent = T('trimis. nu se mai schimbă.');
       };
 
       const onT = () => paint();
@@ -1184,11 +1240,11 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
       const wrap = el('div', 'harta');
       const cv = document.createElement('canvas');
       wrap.appendChild(cv); b.appendChild(wrap);
-      const hint = el('div', 'sfat', 'atinge o țară · trage ca să muți · apropie două degete ca să mărești');
+      const hint = el('div', 'sfat', T('atinge o țară · trage ca să muți · apropie două degete ca să mărești'));
       b.appendChild(hint);
       const nameBox = el('div', 'tara', '—');
       b.appendChild(nameBox);
-      const go = el('button', 'go', 'FIXEAZĂ'); go.disabled = true;
+      const go = el('button', 'go', T('FIXEAZĂ')); go.disabled = true;
       b.appendChild(go);
 
       const C = {};
@@ -1256,7 +1312,7 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
         if (was === 1 && moved < 10 && !locked) {
           const b2 = cv.getBoundingClientRect();
           const hit = LUME.pick(v, e.clientX - b2.left, e.clientY - b2.top);
-          if (hit) { sel = hit; nameBox.textContent = LUME.name(hit); go.disabled = false; paint(); }
+          if (hit) { sel = hit; nameBox.textContent = CO(LUME.name(hit)); go.disabled = false; paint(); }
         }
       };
       cv.addEventListener('pointerup', up);
@@ -1272,11 +1328,11 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
       let locked = false;
       go.onclick = () => {
         if (!sel || S.sent != null) return;
-        submit(LUME.name(sel), LUME.name(sel), true);
+        submit(LUME.name(sel), CO(LUME.name(sel)), true);
         locked = true;                      // the pin is in; the map stops taking taps
         go.disabled = true;
-        go.textContent = 'FIXAT · ' + LUME.name(sel);
-        hint.textContent = 'trimis. nu se mai schimbă.';
+        go.textContent = T('FIXAT · ') + CO(LUME.name(sel));
+        hint.textContent = T('trimis. nu se mai schimbă.');
         paint();
       };
       size();
@@ -1287,10 +1343,10 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
     // rar: type it, pick from what matches. The full list is never dumped.
     b.appendChild(el('div', 'rule'));
     const inp = el('input'); inp.type = 'text'; inp.autocomplete = 'off';
-    inp.spellcheck = false; inp.placeholder = 'scrie răspunsul…';
+    inp.spellcheck = false; inp.placeholder = T('scrie răspunsul…');
     b.appendChild(inp);
     const sug = el('div', 'sug'); sug.style.display = 'none'; b.appendChild(sug);
-    const go = el('button', 'go', 'TRIMITE'); go.disabled = true;
+    const go = el('button', 'go', T('TRIMITE')); go.disabled = true;
     b.appendChild(el('div', '', '')).style.height = '10px';
     b.appendChild(go);
 
@@ -1320,13 +1376,14 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
       if (!hits.length) { sug.style.display = 'none'; return; }
       sug.style.display = '';
       hits.forEach(h => {
-        const d = el('div', '', h);
-        d.onclick = () => { picked = h; inp.value = h; sug.style.display = 'none'; go.disabled = false; };
+        const seen = (S.show && S.show[h]) || h;
+        const d = el('div', '', seen);
+        d.onclick = () => { picked = h; inp.value = seen; sug.style.display = 'none'; go.disabled = false; };
         sug.appendChild(d);
       });
     };
     inp.addEventListener('input', () => { picked = null; go.disabled = true; paint(); });
-    go.onclick = () => { if (picked) submit(picked, picked); };
+    go.onclick = () => { if (picked) submit(picked, (S.show && S.show[picked]) || picked); };
   }
 
   // keep: leave the body alone and let the round show its own confirmation.
@@ -1343,7 +1400,7 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
     $('#pBody').innerHTML = '';
     const d = el('div'); d.appendChild(el('div', 'rule'));
     d.appendChild(el('div', 'big', shown));
-    d.appendChild(el('div', 'muted', 'trimis. nu se mai schimbă.'));
+    d.appendChild(el('div', 'muted', T('trimis. nu se mai schimbă.')));
     $('#pBody').appendChild(d);
     // re-send once: a dropped frame on a phone should not cost the round
     setTimeout(() => { if (S.sent === val) post('adanc:' + S.code + ':in', 'a', { id: S.id, rid: S.rid, ans: val }); }, 1200);
@@ -1358,7 +1415,7 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
     if (!mine) {
       const t = el('div', 'tier lovit scutura', '⬛ RATAT'); t.style.color = 'var(--miss)';
       b.appendChild(t);
-      b.appendChild(el('div', 'muted urca', 'n-ai trimis nimic'));
+      b.appendChild(el('div', 'muted urca', T('n-ai trimis nimic')));
     } else {
       const holder = el('div'); holder.style.position = 'relative';
       const t = el('div', 'tier lovit' + (mine.gem ? ' foil' : ''), (mine.emoji || '') + ' ' + (mine.tier || ''));
@@ -1387,7 +1444,7 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
     const go = () => {
       i++;
       const v = Math.round(abs * (i / steps));
-      node.textContent = sign + v.toLocaleString('ro-RO') + ' m';
+      node.textContent = sign + NUM(v) + ' m';
       if (i < steps) setTimeout(go, 34);
     };
     go();
