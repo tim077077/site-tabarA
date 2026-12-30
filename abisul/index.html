@@ -163,6 +163,10 @@ tr.top td{color:var(--t-krillion)}
 #hQr:empty:before{content:'';display:block;width:100%;height:100%;
   border:3px dashed var(--linie);background:#050a14bb}
 
+.explica{border:2px solid var(--linie);background:#0c182b;padding:10px 11px;margin:0 0 12px;display:flex;flex-direction:column;gap:5px}
+.explica b{color:var(--t-krillion);letter-spacing:var(--tr2);font-size:var(--s1)}
+.explica span{color:var(--scrum);font-size:var(--s1);line-height:1.45}
+
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 </style>
 
@@ -402,7 +406,9 @@ const el = (t, c, x) => { const n = document.createElement(t); if (c) n.classNam
 
     const r = p.r || {};
     $('#pRound').textContent = 'runda ' + p.n + ' / ' + p.total + ' · ' + label(r.type);
-    if ($('#pPrompt').textContent !== (r.prompt || '')) { $('#pPrompt').textContent = r.prompt || ''; $('#pPrompt').classList.remove('scris'); void $('#pPrompt').offsetWidth; $('#pPrompt').classList.add('scris'); }
+    // during a wager there is no question yet, so the topic stands in its place
+    const head = (p.ph === 'wager') ? ('urmează o întrebare despre ' + (r.topic || 'cultură generală')) : (r.prompt || '');
+    if ($('#pPrompt').textContent !== head) { $('#pPrompt').textContent = head; $('#pPrompt').classList.remove('scris'); void $('#pPrompt').offsetWidth; $('#pPrompt').classList.add('scris'); }
 
     const fresh = (r.id !== S.rid) || (p.ph !== lastPh);
     S.rid = r.id; lastPh = p.ph;
@@ -425,6 +431,14 @@ const el = (t, c, x) => { const n = document.createElement(t); if (c) n.classNam
 
     if (ph === 'wager') {
       b.appendChild(el('div', 'rule'));
+      // Said plainly every time. People join halfway through a party, and a
+      // rule explained once at the start is a rule half the room never heard.
+      const ex = el('div', 'explica');
+      ex.appendChild(el('b', '', 'PARIU'));
+      ex.appendChild(el('span', '', 'Nu vezi încă întrebarea — doar subiectul. '
+        + 'Alegi cât riști din adâncimea ta. Răspuns corect: câștigi atât. '
+        + 'Greșit: pierzi atât.'));
+      b.appendChild(ex);
       b.appendChild(el('label', '', 'cât pariezi din cei ' + S.depth.toLocaleString('ro-RO') + ' m?'));
       const g = el('div', 'grid'); g.style.gridTemplateColumns = 'repeat(2,1fr)';
       [[0, 'NIMIC'], [25, '25%'], [50, '50%'], [100, 'TOT']].forEach(([pc, txt]) => {
