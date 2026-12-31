@@ -255,6 +255,14 @@ tr.top td{color:var(--t-krillion)}
    text on a cyan block here. This is a link, not a button to press hard. */
 .lang button:hover:not(:disabled),.lang button:active:not(:disabled){
  background:none;color:var(--cyan);border-color:var(--cyan);transform:none}
+.who .nou.gata{color:var(--abis);background:var(--cyan);border-color:var(--cyan)}
+.pornim{margin-bottom:10px;padding:8px 10px;text-align:center;
+ font:400 var(--s2)/1.2 var(--px);letter-spacing:var(--tr1);
+ color:var(--cyan);border:1px solid var(--cyan);
+ animation:pulsgata 1s steps(2,end) infinite}
+@keyframes pulsgata{0%,60%{opacity:1}61%,100%{opacity:.55}}
+button.go.sel,button.go.sel:hover:not(:disabled){background:var(--cyan);color:var(--abis);
+ border-color:var(--cyan);animation:none}
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 </style>
 
@@ -859,7 +867,7 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
   window.SCARA = { VEC: VEC, dimOf: dimOf, thing: thing, aspect: aspect };
 })();
 </script>
-<script>window.__UI__={"FIXEAZĂ": "LOCK IT IN", "FIXAT · ": "LOCKED · ", "FIXAT · ×": "LOCKED · ×", "TRIMITE": "SEND", "INTRĂ ÎN APĂ": "DIVE IN", "PARIU": "WAGER", "NIMIC": "NOTHING", "TOT": "ALL IN", "runda ": "round ", "așteaptă gazda…": "waiting for the host…", "mă conectez…": "connecting…", "conexiune pierdută — reîncerc…": "connection lost — retrying…", "scrie un nume": "type a name", "codul are 4-5 caractere": "the code is 4-5 characters", "scrie răspunsul…": "type your answer…", "n-ai trimis nimic": "you sent nothing", "locul ": "place ", "metri": "metres", "gata. ai ajuns la ": "done. you reached ", "trimis. nu se mai schimbă.": "sent. it cannot be changed.", "atinge o țară · trage ca să muți · apropie două degete ca să mărești": "tap a country · drag to move · pinch to zoom", "trage în sus ca să-l măreşti · în jos ca să-l micşorezi": "drag up to make it bigger · down to make it smaller", "urmează o întrebare despre ": "a question is coming about ", "cultură generală": "general knowledge", "Nu vezi încă întrebarea — doar subiectul. ": "You cannot see the question yet — only the subject. ", "Alegi cât riști din adâncimea ta. Răspuns corect: câștigi atât. ": "You choose how much of your depth to risk. Right answer: you win it. ", "Greșit: pierzi atât.": "Wrong: you lose it.", "cât pariezi din cei ": "how much of your ", " m?": " m do you wager?", "nu ai adâncime încă — poți risca până la ": "no depth yet — you may risk up to ", "pariu trimis: ": "wager sent: ", "de câte ori?": "how many times?", " din ": " of ", " m": " m", "= ?": "= ?", "scufundarea de revelion": "new year's eve dive", "codul camerei": "room code", "numele tău": "your name", "cum îți zic prietenii": "what your friends call you", "răspunsurile rare te duc mai adânc.": "rare answers take you deeper.", "cele evidente abia te clatină.": "the obvious ones barely move you.", "abandonează": "give up", "se pregătește…": "getting ready…", "ROMÂNĂ": "ROMÂNĂ", "ENGLISH": "ENGLISH"};window.__CO__={"Afganistan": "Afghanistan", "Africa de Sud": "South Africa", "Arabia Saudită": "Saudi Arabia", "Azerbaidjan": "Azerbaijan", "Brazilia": "Brazil", "Cambodgia": "Cambodia", "Camerun": "Cameroon", "Cehia": "Czechia", "Ciad": "Chad", "Cipru": "Cyprus", "Coasta de Fildeș": "Ivory Coast", "Columbia": "Colombia", "Egipt": "Egypt", "Elveția": "Switzerland", "Emiratele Arabe Unite": "United Arab Emirates", "Eritreea": "Eritrea", "Etiopia": "Ethiopia", "Filipine": "Philippines", "Franța": "France", "Guineea": "Guinea", "Guineea Ecuatorială": "Equatorial Guinea", "Guineea-Bissau": "Guinea-Bissau", "Indonezia": "Indonesia", "Insulele Solomon": "Solomon Islands", "Iordania": "Jordan", "Irak": "Iraq", "Irlanda": "Ireland", "Islanda": "Iceland", "Italia": "Italy", "Japonia": "Japan", "Kazahstan": "Kazakhstan", "Kuweit": "Kuwait", "Kârgâzstan": "Kyrgyzstan", "Letonia": "Latvia", "Liban": "Lebanon", "Libia": "Libya", "Lituania": "Lithuania", "Luxemburg": "Luxembourg", "Macedonia de Nord": "North Macedonia", "Malaezia": "Malaysia", "Maroc": "Morocco", "Mauritania": "Mauritania", "Mexic": "Mexico", "Mozambic": "Mozambique", "Noua Zeelandă": "New Zealand", "Papua Noua Guinee": "Papua New Guinea", "Portugalia": "Portugal", "Regatul Unit": "United Kingdom", "Republica Centrafricană": "Central African Republic", "Republica Democrată Congo": "DR Congo", "Republica Dominicană": "Dominican Republic", "România": "Romania", "Rusia": "Russia", "Siria": "Syria", "Slovacia": "Slovakia", "Spania": "Spain", "Statele Unite": "United States", "Sudanul de Sud": "South Sudan", "Surinam": "Suriname", "Tadjikistan": "Tajikistan", "Thailanda": "Thailand", "Timorul de Est": "East Timor", "Trinidad și Tobago": "Trinidad and Tobago", "Turcia": "Turkey", "Ucraina": "Ukraine", "Ungaria": "Hungary", "Albania": "Albania", "Bosnia": "Bosnia", "Bulgaria": "Bulgaria", "Coreea de Nord": "North Korea", "Coreea de Sud": "South Korea", "Croația": "Croatia", "Danemarca": "Denmark", "Finlanda": "Finland", "Germania": "Germany", "Grecia": "Greece", "Groenlanda": "Greenland", "Muntenegru": "Montenegro", "Norvegia": "Norway", "Olanda": "Netherlands", "Polonia": "Poland", "Slovenia": "Slovenia", "Suedia": "Sweden", "Belgia": "Belgium", "Canada": "Canada", "Maldive": "Maldives", "Seychelles": "Seychelles", "Comore": "Comoros", "Mauritius": "Mauritius", "Capul Verde": "Cape Verde", "Malta": "Malta", "Sao Tome și Principe": "Sao Tome and Principe", "Singapore": "Singapore", "Bahrain": "Bahrain", "Barbados": "Barbados", "Belize": "Belize", "Bolivia": "Bolivia", "Kosovo": "Kosovo", "Palestina": "Palestine"};</script>
+<script>window.__UI__={"FIXEAZĂ": "LOCK IT IN", "FIXAT · ": "LOCKED · ", "FIXAT · ×": "LOCKED · ×", "TRIMITE": "SEND", "INTRĂ ÎN APĂ": "DIVE IN", "PARIU": "WAGER", "NIMIC": "NOTHING", "TOT": "ALL IN", "runda ": "round ", "așteaptă gazda…": "waiting for the host…", "mă conectez…": "connecting…", "conexiune pierdută — reîncerc…": "connection lost — retrying…", "scrie un nume": "type a name", "codul are 4-5 caractere": "the code is 4-5 characters", "scrie răspunsul…": "type your answer…", "n-ai trimis nimic": "you sent nothing", "locul ": "place ", "metri": "metres", "gata. ai ajuns la ": "done. you reached ", "trimis. nu se mai schimbă.": "sent. it cannot be changed.", "atinge o țară · trage ca să muți · apropie două degete ca să mărești": "tap a country · drag to move · pinch to zoom", "trage în sus ca să-l măreşti · în jos ca să-l micşorezi": "drag up to make it bigger · down to make it smaller", "urmează o întrebare despre ": "a question is coming about ", "cultură generală": "general knowledge", "Nu vezi încă întrebarea — doar subiectul. ": "You cannot see the question yet — only the subject. ", "Alegi cât riști din adâncimea ta. Răspuns corect: câștigi atât. ": "You choose how much of your depth to risk. Right answer: you win it. ", "Greșit: pierzi atât.": "Wrong: you lose it.", "cât pariezi din cei ": "how much of your ", " m?": " m do you wager?", "nu ai adâncime încă — poți risca până la ": "no depth yet — you may risk up to ", "pariu trimis: ": "wager sent: ", "de câte ori?": "how many times?", " din ": " of ", " m": " m", "= ?": "= ?", "scufundarea de revelion": "new year's eve dive", "codul camerei": "room code", "numele tău": "your name", "cum îți zic prietenii": "what your friends call you", "răspunsurile rare te duc mai adânc.": "rare answers take you deeper.", "cele evidente abia te clatină.": "the obvious ones barely move you.", "abandonează": "give up", "SUNT GATA": "I'M READY", "camera ": "room ", "GATA ✓": "READY ✓", "apasă din nou ca să renunți": "tap again to take it back", "așteptăm pe ceilalți": "waiting for the others", " gata": " ready", "toată lumea e gata — începem": "everyone's ready — here we go", "spune când ești gata": "say when you are ready", "se pregătește…": "getting ready…", "ROMÂNĂ": "ROMÂNĂ", "ENGLISH": "ENGLISH"};window.__CO__={"Afganistan": "Afghanistan", "Africa de Sud": "South Africa", "Arabia Saudită": "Saudi Arabia", "Azerbaidjan": "Azerbaijan", "Brazilia": "Brazil", "Cambodgia": "Cambodia", "Camerun": "Cameroon", "Cehia": "Czechia", "Ciad": "Chad", "Cipru": "Cyprus", "Coasta de Fildeș": "Ivory Coast", "Columbia": "Colombia", "Egipt": "Egypt", "Elveția": "Switzerland", "Emiratele Arabe Unite": "United Arab Emirates", "Eritreea": "Eritrea", "Etiopia": "Ethiopia", "Filipine": "Philippines", "Franța": "France", "Guineea": "Guinea", "Guineea Ecuatorială": "Equatorial Guinea", "Guineea-Bissau": "Guinea-Bissau", "Indonezia": "Indonesia", "Insulele Solomon": "Solomon Islands", "Iordania": "Jordan", "Irak": "Iraq", "Irlanda": "Ireland", "Islanda": "Iceland", "Italia": "Italy", "Japonia": "Japan", "Kazahstan": "Kazakhstan", "Kuweit": "Kuwait", "Kârgâzstan": "Kyrgyzstan", "Letonia": "Latvia", "Liban": "Lebanon", "Libia": "Libya", "Lituania": "Lithuania", "Luxemburg": "Luxembourg", "Macedonia de Nord": "North Macedonia", "Malaezia": "Malaysia", "Maroc": "Morocco", "Mauritania": "Mauritania", "Mexic": "Mexico", "Mozambic": "Mozambique", "Noua Zeelandă": "New Zealand", "Papua Noua Guinee": "Papua New Guinea", "Portugalia": "Portugal", "Regatul Unit": "United Kingdom", "Republica Centrafricană": "Central African Republic", "Republica Democrată Congo": "DR Congo", "Republica Dominicană": "Dominican Republic", "România": "Romania", "Rusia": "Russia", "Siria": "Syria", "Slovacia": "Slovakia", "Spania": "Spain", "Statele Unite": "United States", "Sudanul de Sud": "South Sudan", "Surinam": "Suriname", "Tadjikistan": "Tajikistan", "Thailanda": "Thailand", "Timorul de Est": "East Timor", "Trinidad și Tobago": "Trinidad and Tobago", "Turcia": "Turkey", "Ucraina": "Ukraine", "Ungaria": "Hungary", "Albania": "Albania", "Bosnia": "Bosnia", "Bulgaria": "Bulgaria", "Coreea de Nord": "North Korea", "Coreea de Sud": "South Korea", "Croația": "Croatia", "Danemarca": "Denmark", "Finlanda": "Finland", "Germania": "Germany", "Grecia": "Greece", "Groenlanda": "Greenland", "Muntenegru": "Montenegro", "Norvegia": "Norway", "Olanda": "Netherlands", "Polonia": "Poland", "Slovenia": "Slovenia", "Suedia": "Sweden", "Belgia": "Belgium", "Canada": "Canada", "Maldive": "Maldives", "Seychelles": "Seychelles", "Comore": "Comoros", "Mauritius": "Mauritius", "Capul Verde": "Cape Verde", "Malta": "Malta", "Sao Tome și Principe": "Sao Tome and Principe", "Singapore": "Singapore", "Bahrain": "Bahrain", "Barbados": "Barbados", "Belize": "Belize", "Bolivia": "Bolivia", "Kosovo": "Kosovo", "Palestina": "Palestine"};</script>
 <div class="wrap">
 
   <div id="pJoin">
@@ -880,7 +888,6 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
       <div class="muted" id="pErr"></div>
     </div>
     <div class="hint"><span data-t="răspunsurile rare te duc mai adânc.">răspunsurile rare te duc mai adânc.</span><br><span data-t="cele evidente abia te clatină.">cele evidente abia te clatină.</span></div>
-    <div class="lang"><button id="pLang" type="button">ENGLISH</button></div>
   </div>
 
   <div id="pGame" class="hide">
@@ -899,6 +906,9 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
 
     <div class="muted" id="pNote"></div>
   </div>
+  <!-- outside both screens: a guest who taps the wrong flag on the way in
+       should not have to leave the room to put it right -->
+  <div class="lang"><button id="pLang" type="button">ENGLISH</button></div>
   <div id="sonda" class="hide"><u id="sondaMe" style="top:0"></u></div>
 
 </div>
@@ -1004,10 +1014,7 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
     S.phase = p.ph;
 
     if (p.ph === 'lobby') {
-      $('#pRound').textContent = T('runda ') + (p.n || 0) + ' / ' + (p.total || '?');
-      $('#pPrompt').textContent = T('așteaptă gazda…');
-      $('#pBody').innerHTML = ''; stopTick();
-      if (window.TEMA) TEMA('rar');
+      lobby(p);
       return;
     }
     if (p.ph === 'end') {
@@ -1032,7 +1039,7 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
     if ($('#pPrompt').textContent !== head) { $('#pPrompt').textContent = head; $('#pPrompt').classList.remove('scris'); void $('#pPrompt').offsetWidth; $('#pPrompt').classList.add('scris'); }
 
     const fresh = (r.id !== S.rid) || (p.ph !== lastPh);
-    S.rid = r.id; lastPh = p.ph;
+    S.rid = r.id; lastPh = p.ph; lobbyBuilt = false;
     if (fresh) {
       S.sent = null;
       S.list = r.list || [];
@@ -1047,6 +1054,56 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
     if (p.t) { endsAt = Date.now() + p.t; startTick((p.tt || 60000) / 1000); } else stopTick();
   }
   let lastPh = null;
+
+  /* The lobby. Before this there was nothing to do here but wait, which on a
+     phone looks exactly like a game that is broken. Now you say when you are
+     ready; when everyone has, the host starts by itself. The host can still
+     start it by hand, so one person who wandered off cannot hold up a party. */
+  let lobbyBuilt = false;
+  function lobby(p) {
+    // "runda 0 / ?" says nothing. The room code does, and it is what people
+    // read out across a noisy room when someone cannot get in.
+    $('#pRound').textContent = T('camera ') + S.code;
+    stopTick();
+    if (window.TEMA) TEMA('rar');
+
+    const ready = p.ready || [];
+    const mine = ready.indexOf(S.id) >= 0;
+    const who = p.who || (p.seen || []).length;
+    const all = who > 0 && ready.length >= who;
+
+    $('#pPrompt').textContent = all ? T('toată lumea e gata — începem')
+                                    : T('spune când ești gata');
+
+    if (!lobbyBuilt) {
+      const b = $('#pBody'); b.innerHTML = '';
+      const btn = el('button', 'go', T('SUNT GATA'));
+      btn.id = 'pReady';
+      btn.onclick = () => {
+        // the host decides; this only asks. It answers on the next heartbeat.
+        post('adanc:' + S.code + ':in', 'r', { id: S.id });
+        btn.disabled = true;
+        setTimeout(() => { btn.disabled = false; }, 600);
+      };
+      b.appendChild(btn);
+      const n = el('div', 'muted'); n.id = 'pReadyN';
+      b.appendChild(n);
+      lobbyBuilt = true;
+    }
+    const btn = $('#pReady');
+    if (btn) {
+      btn.textContent = mine ? T('GATA ✓') : T('SUNT GATA');
+      btn.classList.toggle('sel', mine);
+    }
+    const note = $('#pReadyN');
+    if (note) {
+      note.textContent = who
+        ? ready.length + ' / ' + who + T(' gata')
+          + (mine && !all ? ' · ' + T('așteptăm pe ceilalți') : '')
+        : '';
+    }
+    $('#pNote').textContent = mine && !all ? T('apasă din nou ca să renunți') : '';
+  }
 
   const label = t => ({ rar: 'RAR', lumea: 'LUMEA', scara: 'SCARA', pariu: 'PARIU' })[t] || '';
 
