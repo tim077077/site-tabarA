@@ -454,6 +454,39 @@ body[data-rtype="lumea"] #pBody>.go{margin-left:68px;width:calc(100% - 68px)}
 .tara.gol{opacity:.42;font-size:var(--s0);letter-spacing:var(--tr1)}
 /* The word PARIU is a heading for the rules, not the first word of them. */
 body[data-rtype="miza"] #pBody .explica b{display:block;margin-bottom:6px}
+/* THE LOBBY -- before the dive there is nothing to time. */
+body[data-rtype="lobby"] #pCeas{display:none}
+body[data-rtype="lobby"] #pBody{display:block}
+body[data-rtype="lobby"] #pReadyN{margin-top:10px;text-align:center}
+
+/* THE VERDICT -- a stack, centred, with the clock out of the way. It was
+   being laid out with the rule meant for an answer row, which put the
+   metres and the reason into two narrow columns at the foot of the sheet. */
+body[data-rtype="rezultat"] #pBody{display:block;padding:0 0 10px;text-align:center}
+body[data-rtype="rezultat"] #pCeas{display:none}
+body[data-rtype="rezultat"] #pBody .tier{margin:6px 0 2px}
+body[data-rtype="rezultat"] #pBody .depthnum{margin:2px 0 8px}
+body[data-rtype="rezultat"] #pBody .muted{max-width:34ch;margin:0 auto}
+body[data-rtype="rezultat"] #pNote{text-align:center;padding:0 12px}
+
+/* THE LAST SCREEN */
+/* the zone is a place name here, not a caption */
+body[data-rtype="final"] .card.fisa .jos{text-transform:uppercase;font-size:var(--s1)}
+
+body[data-rtype="final"] #pPips{display:none}
+body[data-rtype="final"] #pCeas{display:none}
+body[data-rtype="final"] #pPrompt{font-size:clamp(40px,14vw,66px);letter-spacing:.02em;color:var(--cyan)}
+body[data-rtype="final"] #pTag{color:var(--roz);letter-spacing:var(--tr2);opacity:1}
+body[data-rtype="final"] #pBody{display:block;padding:0}
+.clasament{display:flex;flex-direction:column;gap:3px;max-height:46vh;overflow-y:auto}
+.clasament .rand{display:flex;align-items:baseline;gap:10px;padding:9px 11px;
+  background:color-mix(in srgb,var(--fisa) 72%,transparent);border:1px solid var(--hair)}
+.clasament .loc{min-width:22px;color:var(--scrum);font:400 var(--s0)/1 var(--px)}
+.clasament .nume{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.clasament .adanc{color:var(--cyan);font:400 var(--s1)/1 var(--px)}
+.clasament .rand.eu{border-color:var(--roz);background:color-mix(in srgb,var(--roz) 15%,transparent)}
+.clasament .rand.eu .nume{color:var(--roz)}
+.clasament .rand:first-child .loc{color:var(--roz)}
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 </style>
 
@@ -1329,9 +1362,40 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
       return;
     }
     if (p.ph === 'end') {
-      $('#pPrompt').textContent = T('gata. ai ajuns la ') + NUM(S.depth) + ' m.';
-      $('#pBody').innerHTML = ''; stopTick();
+      /* The last screen of the night is the one the whole room looks at, and
+         it used to be a single sentence with the round's furniture still
+         standing around it: pips, "runda 8 din 8", the rarity line, and a
+         clock with nothing left to count. */
+      stopTick();
       if (window.TEMA) TEMA('rar');
+      document.body.dataset.rtype = 'final';
+      if (window.ADANC) ADANC(S.depth);
+      const zone = ZONA(S.depth);
+      $('#pEtic').textContent = T('scufundarea s-a încheiat').toUpperCase();
+      $('#pPrompt').textContent = NUM(S.depth) + ' m';
+      $('#pTag').textContent = zone;
+      $('#pRound').textContent = '';
+      $('#pPips').innerHTML = '';
+      /* The note under the body still held the last round's footnote --
+         a line about the Black Sea sitting under the final standings. */
+      $('#pNote').textContent = '';
+
+      const b = $('#pBody'); b.innerHTML = '';
+      const board = p.board || [];
+      if (!board.length) { b.appendChild(el('div', 'sfat', T('gata.'))); return; }
+
+      /* Everyone, in order, with your own row lit. A party wants to see the
+         whole list, not a top three: the person who came eleventh is in the
+         room and wants to find their name. */
+      const t = el('div', 'clasament');
+      board.forEach((row, i) => {
+        const line = el('div', 'rand' + (row.i === S.id ? ' eu' : ''));
+        line.appendChild(el('span', 'loc', String(i + 1)));
+        line.appendChild(el('span', 'nume', row.n));
+        line.appendChild(el('span', 'adanc', NUM(row.d) + ' m'));
+        t.appendChild(line);
+      });
+      b.appendChild(t);
       return;
     }
 
@@ -1353,7 +1417,9 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
        other is a single answer row. Calling both 'pariu' put the flex
        row meant for the answer onto the stack, and squeezed the rules
        into a column one word wide. */
-    document.body.dataset.rtype = (p.ph === 'wager') ? 'miza' : (r.type || '');
+    document.body.dataset.rtype = (p.ph === 'wager')  ? 'miza'
+                                : (p.ph === 'reveal') ? 'rezultat'
+                                : (r.type || '');
     if (window.TEMA) TEMA(p.ph === 'reveal' ? 'rar'
                         : p.ph === 'wager'  ? 'pariu'
                         : (r.type || 'rar'));
@@ -1384,6 +1450,18 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
     // the time is; the host's 3s heartbeat re-syncs it as the round runs.
     if (p.t) { endsAt = Date.now() + p.t; startTick((p.tt || 60000) / 1000); } else stopTick();
   }
+  /* The ladder the water itself is drawn from, so the name on the last
+     screen is the name written on the water you stopped in. */
+  const ZONE_END = [[8000, 'GROAPA', 'THE TRENCH'],
+                    [4000, 'ZONA ABISALĂ', 'ABYSSAL ZONE'],
+                    [1200, 'ZONA DE MIEZUL NOPȚII', 'MIDNIGHT ZONE'],
+                    [200,  'ZONA CREPUSCULARĂ', 'TWILIGHT ZONE'],
+                    [0,    'ZONA LUMINII', 'SUNLIGHT ZONE']];
+  const ZONA = m => {
+    for (const [at, ro, en] of ZONE_END) if (m >= at) return S.lang === 'en' ? en : ro;
+    return S.lang === 'en' ? 'SUNLIGHT ZONE' : 'ZONA LUMINII';
+  };
+
   let lastPh = null;
 
   /* The lobby. Before this there was nothing to do here but wait, which on a
@@ -1397,6 +1475,14 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
     $('#pRound').textContent = T('camera ') + S.code;
     stopTick();
     if (window.TEMA) TEMA('rar');
+    /* Nothing is being counted and nothing has been scored yet, so the clock,
+       the pips and the standing have no business on this screen. The round
+       label still held the em dash it is born with, which showed as a stray
+       pink mark in the corner of the card. */
+    document.body.dataset.rtype = 'lobby';
+    $('#pEtic').textContent = '';
+    $('#pPips').innerHTML = '';
+    $('#pRank').textContent = '—';
 
     const ready = p.ready || [];
     const mine = ready.indexOf(S.id) >= 0;
@@ -2166,7 +2252,7 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
     const b = $('#pBody'); b.innerHTML = '';
     b.appendChild(el('div', 'rule'));
     if (!mine) {
-      const t = el('div', 'tier lovit scutura', '⬛ ' + T('RATAT')); t.style.color = 'var(--miss)';
+      const t = el('div', 'tier lovit scutura', T('RATAT')); t.style.color = 'var(--miss)';
       b.appendChild(t);
       b.appendChild(el('div', 'muted urca', T('n-ai trimis nimic')));
     } else {
@@ -2205,7 +2291,11 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
         });
       }
       at(rungs * STEP + SETTLE, () => {
-        t.textContent = (mine.emoji || '') + ' ' + (miss ? T('RATAT') : tierWord);
+        /* Every tier has a creature except a miss, whose emoji is a black
+           square -- and a black square at this size is not a symbol, it is
+           a grey box sitting above the word. The word in the miss colour
+           says it on its own. */
+        t.textContent = miss ? T('RATAT') : ((mine.emoji || '') + ' ' + tierWord);
         t.style.color = miss ? 'var(--miss)' : (mine.color || 'var(--spuma)');
         t.className = 'tier lovit' + (mine.gem ? ' foil' : '') + (miss ? ' scutura' : '');
         if (mine.gain > 0) {
