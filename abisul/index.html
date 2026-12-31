@@ -35,6 +35,10 @@
   --out:cubic-bezier(.22,1,.36,1); --snap:cubic-bezier(.34,1.56,.64,1);
   --io:cubic-bezier(.65,0,.35,1);
   /* ---- type: one voice, like theirs ------------------------------ */
+  /* set per element from JS at run time; declared here so the stylesheet
+     is self-contained and the token guard is not guessing */
+  --contur:#050a14;
+  --i:0; --n:6; --step:40ms;
   --px:"Jersey 10",Px,ui-monospace,monospace;
   --s0:13px; --s1:16px; --s2:21px; --s3:28px; --s4:38px; --s5:54px;
   --tr1:.04em; --tr2:.09em; --tr3:.17em;
@@ -54,7 +58,7 @@
 
 /* THE CHART — a paper world, ink and a red pin. Dark text on light
    paper, which is the one place the whole scheme turns over. */
-html[data-tema="lumea"]{
+html[data-tema="lumea"]{--contur:#3a2c16;
   --abis:#ddceb0; --adanc:#f0e7d3; --larg:#e4d8be; --linie:#b49c72;
   --val:#9db3a6; --val2:#b9c9ba;
   --cer:#4a5a6e; --cer2:#6d7f93; --nor:#fffaf0;
@@ -68,7 +72,7 @@ html[data-tema="lumea"]{
 
 /* THE SHEET — magnitudle's own: warm off-white, near-black, one red.
    Taken from their stylesheet rather than guessed. */
-html[data-tema="scara"]{
+html[data-tema="scara"]{--contur:#0e0f23;
   --abis:#ebe7e0; --adanc:#fdfbfa; --larg:#f2efe9; --linie:#dfd6c9;
   --val:#c9c2b6; --val2:#ded7cb;
   --cer:#3b3c4a; --cer2:#5d5e6c; --nor:#ffffff;
@@ -82,7 +86,7 @@ html[data-tema="scara"]{
 
 /* THE TABLE — felt and gold. Nothing else in the game is green, which
    is the point: you can tell a wager is coming from across the room. */
-html[data-tema="pariu"]{
+html[data-tema="pariu"]{--contur:#07150e;
   --abis:#07150e; --adanc:#0e2619; --larg:#143624; --linie:#235a3b;
   --val:#1b4a31; --val2:#2a6b47;
   --cer:#cfe8d8; --cer2:#a7cdb7; --nor:#eef7f1;
@@ -253,6 +257,14 @@ tr.top td{color:var(--t-krillion)}
  touch-action:none;overflow:hidden;margin-left:-16px;margin-right:-16px;
  border-left:0;border-right:0}
 .harta canvas{width:100%;display:block;touch-action:none;cursor:crosshair}
+/* the zoom pair, sitting on the chart itself */
+.harta{position:relative}
+.zoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}
+.zoom button{width:40px;height:40px;padding:0;line-height:1;display:block;
+ font:400 var(--s2)/1 var(--px);color:var(--cer);background:var(--fisa);
+ border:2px solid var(--linie);cursor:pointer}
+.zoom button:hover:not(:disabled),.zoom button:active:not(:disabled){
+ background:var(--cyan);color:var(--pe);border-color:var(--cyan);transform:none}
 .tara{margin:9px 0 11px;text-align:center;color:var(--cyan);font-size:var(--s2);letter-spacing:var(--tr1);min-height:1.3em}
 .citire{text-align:center;margin:10px 0 2px}
 .citire b{font:700 var(--s4)/1 var(--px);color:var(--cyan);letter-spacing:.04em}
@@ -273,6 +285,41 @@ tr.top td{color:var(--t-krillion)}
  color:var(--cyan);border:1px solid var(--cyan);
  animation:pulsgata 1s steps(2,end) infinite}
 @keyframes pulsgata{0%,60%{opacity:1}61%,100%{opacity:.55}}
+/* ============================================================
+   THE CALL — struck onto the chart, not onto the screen.
+   No card, no border, no drop shadow: those are web furniture and they
+   read as a notification. Letters land one after another, and the whole
+   stamp sits a few degrees off square, because a hand-pressed stamp is
+   never true.
+   ============================================================ */
+.call{position:absolute;left:0;top:0;pointer-events:none;opacity:0;
+ text-align:center;--c:var(--cyan);--tilt:-14deg;will-change:transform}
+.call.on{opacity:1}
+.call-word{font:400 clamp(30px,10vw,54px)/1 var(--px);letter-spacing:.06em;
+ color:var(--c);white-space:nowrap;
+ /* a true outline, not a drop shadow: the tier colours are bright and
+    half the worlds this is struck onto are pale paper */
+ text-shadow:2px 0 0 var(--contur),-2px 0 0 var(--contur),0 2px 0 var(--contur),
+  0 -2px 0 var(--contur),2px 2px 0 var(--contur),-2px -2px 0 var(--contur),
+  2px -2px 0 var(--contur),-2px 2px 0 var(--contur),5px 5px 0 var(--contur)}
+.call-word span{display:inline-block}
+.call-word.w-type span{animation:cadeLitera .16s steps(3,end) backwards;
+ animation-delay:calc(var(--i,0) * var(--step,40ms))}
+@keyframes cadeLitera{from{opacity:0;transform:translateY(-14px) scale(1.5)}
+ to{opacity:1;transform:none}}
+.call.is-land .call-word{animation:izbeste .15s steps(3,end)}
+@keyframes izbeste{from{transform:scale(1.9);opacity:.2}to{transform:none;opacity:1}}
+.call-rule{height:3px;margin:6px auto 0;background:var(--c);
+ width:calc(var(--n,6) * .62em);max-width:92%}
+.call-foot{margin-top:7px;font:400 var(--s2)/1 var(--px);color:var(--c);
+ letter-spacing:var(--tr1);
+ text-shadow:1px 0 0 var(--contur),-1px 0 0 var(--contur),0 1px 0 var(--contur),
+  0 -1px 0 var(--contur),3px 3px 0 var(--contur)}
+/* the sheet takes the tier's colour for one breath */
+.flash{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;
+ animation:palpit .27s steps(3,end) forwards}
+@keyframes palpit{from{opacity:.3}to{opacity:0}}
+button.opt.prea{opacity:.3;text-decoration:line-through;cursor:not-allowed}
 button.go.sel,button.go.sel:hover:not(:disabled){background:var(--cyan);color:var(--abis);
  border-color:var(--cyan);animation:none}
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
@@ -879,7 +926,7 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
   window.SCARA = { VEC: VEC, dimOf: dimOf, thing: thing, aspect: aspect };
 })();
 </script>
-<script>window.__UI__={"FIXEAZĂ": "LOCK IT IN", "FIXAT · ": "LOCKED · ", "FIXAT · ×": "LOCKED · ×", "TRIMITE": "SEND", "INTRĂ ÎN APĂ": "DIVE IN", "PARIU": "WAGER", "NIMIC": "NOTHING", "TOT": "ALL IN", "runda ": "round ", "așteaptă gazda…": "waiting for the host…", "mă conectez…": "connecting…", "conexiune pierdută — reîncerc…": "connection lost — retrying…", "scrie un nume": "type a name", "codul are 4-5 caractere": "the code is 4-5 characters", "scrie răspunsul…": "type your answer…", "n-ai trimis nimic": "you sent nothing", "locul ": "place ", "metri": "metres", "gata. ai ajuns la ": "done. you reached ", "trimis. nu se mai schimbă.": "sent. it cannot be changed.", "atinge o țară · trage ca să muți · apropie două degete ca să mărești": "tap a country · drag to move · pinch to zoom", "trage în sus ca să-l măreşti · în jos ca să-l micşorezi": "drag up to make it bigger · down to make it smaller", "urmează o întrebare despre ": "a question is coming about ", "cultură generală": "general knowledge", "Nu vezi încă întrebarea — doar subiectul. ": "You cannot see the question yet — only the subject. ", "Alegi cât riști. Răspuns corect: câștigi atât. ": "You choose how much to risk. Right answer: you win it. ", "cât riști?": "how much do you risk?", "PRUDENT": "CAUTIOUS", "NORMAL": "NORMAL", "TOT PE-O CARTE": "ALL IN", "Greșit: pierzi atât.": "Wrong: you lose it.", "cât pariezi din cei ": "how much of your ", " m?": " m do you wager?", "nu ai adâncime încă — poți risca până la ": "no depth yet — you may risk up to ", "pariu trimis: ": "wager sent: ", "de câte ori?": "how many times?", " din ": " of ", " m": " m", "= ?": "= ?", "scufundarea de revelion": "new year's eve dive", "codul camerei": "room code", "numele tău": "your name", "cum îți zic prietenii": "what your friends call you", "răspunsurile rare te duc mai adânc.": "rare answers take you deeper.", "cele evidente abia te clatină.": "the obvious ones barely move you.", "abandonează": "give up", "SUNT GATA": "I'M READY", "camera ": "room ", "GATA ✓": "READY ✓", "apasă din nou ca să renunți": "tap again to take it back", "așteptăm pe ceilalți": "waiting for the others", " gata": " ready", "toată lumea e gata — începem": "everyone's ready — here we go", "spune când ești gata": "say when you are ready", "se pregătește…": "getting ready…", "ROMÂNĂ": "ROMÂNĂ", "ENGLISH": "ENGLISH"};window.__CO__={"Afganistan": "Afghanistan", "Africa de Sud": "South Africa", "Arabia Saudită": "Saudi Arabia", "Azerbaidjan": "Azerbaijan", "Brazilia": "Brazil", "Cambodgia": "Cambodia", "Camerun": "Cameroon", "Cehia": "Czechia", "Ciad": "Chad", "Cipru": "Cyprus", "Coasta de Fildeș": "Ivory Coast", "Columbia": "Colombia", "Egipt": "Egypt", "Elveția": "Switzerland", "Emiratele Arabe Unite": "United Arab Emirates", "Eritreea": "Eritrea", "Etiopia": "Ethiopia", "Filipine": "Philippines", "Franța": "France", "Guineea": "Guinea", "Guineea Ecuatorială": "Equatorial Guinea", "Guineea-Bissau": "Guinea-Bissau", "Indonezia": "Indonesia", "Insulele Solomon": "Solomon Islands", "Iordania": "Jordan", "Irak": "Iraq", "Irlanda": "Ireland", "Islanda": "Iceland", "Italia": "Italy", "Japonia": "Japan", "Kazahstan": "Kazakhstan", "Kuweit": "Kuwait", "Kârgâzstan": "Kyrgyzstan", "Letonia": "Latvia", "Liban": "Lebanon", "Libia": "Libya", "Lituania": "Lithuania", "Luxemburg": "Luxembourg", "Macedonia de Nord": "North Macedonia", "Malaezia": "Malaysia", "Maroc": "Morocco", "Mauritania": "Mauritania", "Mexic": "Mexico", "Mozambic": "Mozambique", "Noua Zeelandă": "New Zealand", "Papua Noua Guinee": "Papua New Guinea", "Portugalia": "Portugal", "Regatul Unit": "United Kingdom", "Republica Centrafricană": "Central African Republic", "Republica Democrată Congo": "DR Congo", "Republica Dominicană": "Dominican Republic", "România": "Romania", "Rusia": "Russia", "Siria": "Syria", "Slovacia": "Slovakia", "Spania": "Spain", "Statele Unite": "United States", "Sudanul de Sud": "South Sudan", "Surinam": "Suriname", "Tadjikistan": "Tajikistan", "Thailanda": "Thailand", "Timorul de Est": "East Timor", "Trinidad și Tobago": "Trinidad and Tobago", "Turcia": "Turkey", "Ucraina": "Ukraine", "Ungaria": "Hungary", "Albania": "Albania", "Bosnia": "Bosnia", "Bulgaria": "Bulgaria", "Coreea de Nord": "North Korea", "Coreea de Sud": "South Korea", "Croația": "Croatia", "Danemarca": "Denmark", "Finlanda": "Finland", "Germania": "Germany", "Grecia": "Greece", "Groenlanda": "Greenland", "Muntenegru": "Montenegro", "Norvegia": "Norway", "Olanda": "Netherlands", "Polonia": "Poland", "Slovenia": "Slovenia", "Suedia": "Sweden", "Belgia": "Belgium", "Canada": "Canada", "Maldive": "Maldives", "Seychelles": "Seychelles", "Comore": "Comoros", "Mauritius": "Mauritius", "Capul Verde": "Cape Verde", "Malta": "Malta", "Sao Tome și Principe": "Sao Tome and Principe", "Singapore": "Singapore", "Bahrain": "Bahrain", "Barbados": "Barbados", "Belize": "Belize", "Bolivia": "Bolivia", "Kosovo": "Kosovo", "Palestina": "Palestine"};</script>
+<script>window.__UI__={"FIXEAZĂ": "LOCK IT IN", "FIXAT · ": "LOCKED · ", "FIXAT · ×": "LOCKED · ×", "TRIMITE": "SEND", "INTRĂ ÎN APĂ": "DIVE IN", "PARIU": "WAGER", "NIMIC": "NOTHING", "TOT": "ALL IN", "runda ": "round ", "așteaptă gazda…": "waiting for the host…", "mă conectez…": "connecting…", "conexiune pierdută — reîncerc…": "connection lost — retrying…", "scrie un nume": "type a name", "codul are 4-5 caractere": "the code is 4-5 characters", "scrie răspunsul…": "type your answer…", "n-ai trimis nimic": "you sent nothing", "locul ": "place ", "metri": "metres", "gata. ai ajuns la ": "done. you reached ", "trimis. nu se mai schimbă.": "sent. it cannot be changed.", "atinge o țară · + și − ca să mărești · trage ca să muți": "tap a country · + and - to zoom · drag to move", "trage în sus ca să-l măreşti · în jos ca să-l micşorezi": "drag up to make it bigger · down to make it smaller", "urmează o întrebare despre ": "a question is coming about ", "cultură generală": "general knowledge", "Nu vezi încă întrebarea — doar subiectul. ": "You cannot see the question yet — only the subject. ", "Alegi cât riști. Răspuns corect: câștigi atât. ": "You choose how much to risk. Right answer: you win it. ", "cât riști?": "how much do you risk?", "cât riști din cei ": "how much of your ", "nu ai ce risca — ești la suprafață": "nothing to risk — you are at the surface", "PRUDENT": "CAUTIOUS", "NORMAL": "NORMAL", "TOT PE-O CARTE": "ALL IN", "Greșit: pierzi atât.": "Wrong: you lose it.", "cât pariezi din cei ": "how much of your ", " m?": " m do you wager?", "nu ai adâncime încă — poți risca până la ": "no depth yet — you may risk up to ", "pariu trimis: ": "wager sent: ", "de câte ori?": "how many times?", " din ": " of ", " m": " m", "= ?": "= ?", "scufundarea de revelion": "new year's eve dive", "codul camerei": "room code", "numele tău": "your name", "cum îți zic prietenii": "what your friends call you", "răspunsurile rare te duc mai adânc.": "rare answers take you deeper.", "cele evidente abia te clatină.": "the obvious ones barely move you.", "abandonează": "give up", "SUNT GATA": "I'M READY", "camera ": "room ", "GATA ✓": "READY ✓", "apasă din nou ca să renunți": "tap again to take it back", "așteptăm pe ceilalți": "waiting for the others", " gata": " ready", "toată lumea e gata — începem": "everyone's ready — here we go", "spune când ești gata": "say when you are ready", "se pregătește…": "getting ready…", "ROMÂNĂ": "ROMÂNĂ", "ENGLISH": "ENGLISH"};window.__CO__={"Afganistan": "Afghanistan", "Africa de Sud": "South Africa", "Arabia Saudită": "Saudi Arabia", "Azerbaidjan": "Azerbaijan", "Brazilia": "Brazil", "Cambodgia": "Cambodia", "Camerun": "Cameroon", "Cehia": "Czechia", "Ciad": "Chad", "Cipru": "Cyprus", "Coasta de Fildeș": "Ivory Coast", "Columbia": "Colombia", "Egipt": "Egypt", "Elveția": "Switzerland", "Emiratele Arabe Unite": "United Arab Emirates", "Eritreea": "Eritrea", "Etiopia": "Ethiopia", "Filipine": "Philippines", "Franța": "France", "Guineea": "Guinea", "Guineea Ecuatorială": "Equatorial Guinea", "Guineea-Bissau": "Guinea-Bissau", "Indonezia": "Indonesia", "Insulele Solomon": "Solomon Islands", "Iordania": "Jordan", "Irak": "Iraq", "Irlanda": "Ireland", "Islanda": "Iceland", "Italia": "Italy", "Japonia": "Japan", "Kazahstan": "Kazakhstan", "Kuweit": "Kuwait", "Kârgâzstan": "Kyrgyzstan", "Letonia": "Latvia", "Liban": "Lebanon", "Libia": "Libya", "Lituania": "Lithuania", "Luxemburg": "Luxembourg", "Macedonia de Nord": "North Macedonia", "Malaezia": "Malaysia", "Maroc": "Morocco", "Mauritania": "Mauritania", "Mexic": "Mexico", "Mozambic": "Mozambique", "Noua Zeelandă": "New Zealand", "Papua Noua Guinee": "Papua New Guinea", "Portugalia": "Portugal", "Regatul Unit": "United Kingdom", "Republica Centrafricană": "Central African Republic", "Republica Democrată Congo": "DR Congo", "Republica Dominicană": "Dominican Republic", "România": "Romania", "Rusia": "Russia", "Siria": "Syria", "Slovacia": "Slovakia", "Spania": "Spain", "Statele Unite": "United States", "Sudanul de Sud": "South Sudan", "Surinam": "Suriname", "Tadjikistan": "Tajikistan", "Thailanda": "Thailand", "Timorul de Est": "East Timor", "Trinidad și Tobago": "Trinidad and Tobago", "Turcia": "Turkey", "Ucraina": "Ukraine", "Ungaria": "Hungary", "Albania": "Albania", "Bosnia": "Bosnia", "Bulgaria": "Bulgaria", "Coreea de Nord": "North Korea", "Coreea de Sud": "South Korea", "Croația": "Croatia", "Danemarca": "Denmark", "Finlanda": "Finland", "Germania": "Germany", "Grecia": "Greece", "Groenlanda": "Greenland", "Muntenegru": "Montenegro", "Norvegia": "Norway", "Olanda": "Netherlands", "Polonia": "Poland", "Slovenia": "Slovenia", "Suedia": "Sweden", "Belgia": "Belgium", "Canada": "Canada", "Maldive": "Maldives", "Seychelles": "Seychelles", "Comore": "Comoros", "Mauritius": "Mauritius", "Capul Verde": "Cape Verde", "Malta": "Malta", "Sao Tome și Principe": "Sao Tome and Principe", "Singapore": "Singapore", "Bahrain": "Bahrain", "Barbados": "Barbados", "Belize": "Belize", "Bolivia": "Bolivia", "Kosovo": "Kosovo", "Palestina": "Palestine"};</script>
 <div class="wrap">
 
   <div id="pJoin">
@@ -1061,7 +1108,11 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
       S.alias = r.alias || {};
       // display only: the key stays Romanian, so scoring is untouched
       S.show = (S.lang === 'en' && r.en && r.en.list) ? r.en.list : {};
-      buildBody(p.ph, r);
+      /* The reveal builds its own body, and a map round keeps the chart it
+         already has so the call can be struck onto it. Rebuilding here threw
+         that chart away a moment before the verdict arrived, which is why
+         the call had nothing to stand on. */
+      if (p.ph !== 'reveal') buildBody(p.ph, r);
     }
     // p.t is milliseconds remaining, measured by the host. Turning it into a
     // local deadline here means the bar is right whatever this phone thinks
@@ -1123,6 +1174,8 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
   const label = t => ({ rar: 'RAR', lumea: 'LUMEA', scara: 'SCARA', pariu: 'PARIU' })[t] || '';
 
   function buildBody(ph, r) {
+    if (S.callTimers) { S.callTimers.forEach(clearTimeout); S.callTimers = null; }
+    S.chart = null; S.pinned = null;
     const b = $('#pBody'); b.innerHTML = ''; $('#pNote').textContent = '';
 
     if (ph === 'wager') {
@@ -1141,11 +1194,19 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
          means somebody who walked in two rounds ago has the same bet
          available as the leader. */
       const MIZE = [[0, T('NIMIC')], [300, T('PRUDENT')], [600, T('NORMAL')], [1200, T('TOT PE-O CARTE')]];
-      b.appendChild(el('label', '', T('cât riști?')));
+      b.appendChild(el('label', '', S.depth
+        ? T('cât riști din cei ') + NUM(S.depth) + ' m?'
+        : T('nu ai ce risca — ești la suprafață')));
       const g = el('div', 'grid'); g.style.gridTemplateColumns = 'repeat(2,1fr)';
       MIZE.forEach(([m, txt]) => {
+        // You cannot lose metres you never descended, so you cannot stake
+        // them either. Shown greyed rather than hidden, so the ladder stays
+        // the same for everyone and you can see what you are playing for.
+        const afford = m <= S.depth;
         const btn = el('button', 'opt', txt + (m ? ' · ' + NUM(m) + ' m' : ''));
+        if (!afford) { btn.disabled = true; btn.classList.add('prea'); }
         btn.onclick = () => {
+          if (!afford) return;
           [...g.children].forEach(c => c.classList.remove('sel'));
           btn.classList.add('sel');
           S.stake = m;
@@ -1310,7 +1371,7 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
       const wrap = el('div', 'harta');
       const cv = document.createElement('canvas');
       wrap.appendChild(cv); b.appendChild(wrap);
-      const hint = el('div', 'sfat', T('atinge o țară · trage ca să muți · apropie două degete ca să mărești'));
+      const hint = el('div', 'sfat', T('atinge o țară · + și − ca să mărești · trage ca să muți'));
       b.appendChild(hint);
       const nameBox = el('div', 'tara', '—');
       b.appendChild(nameBox);
@@ -1381,12 +1442,24 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
         }
         e.preventDefault();
       });
+      let lastTap = 0, lastXY = null;
       const up = e => {
         const was = pts.size;
         pts.delete(e.pointerId);
         if (was === 1 && moved < 10 && !locked) {
           const b2 = cv.getBoundingClientRect();
-          const hit = LUME.pick(v, e.clientX - b2.left, e.clientY - b2.top);
+          const x = e.clientX - b2.left, y = e.clientY - b2.top;
+          // two quick taps in the same place zoom in, the way every other
+          // map on a phone behaves
+          const now = Date.now();
+          if (now - lastTap < 320 && lastXY
+              && Math.abs(x - lastXY.x) < 28 && Math.abs(y - lastXY.y) < 28) {
+            lastTap = 0;
+            zoomAt(1.8, x - cv.width / 2, y - cv.height / 2);
+            return;
+          }
+          lastTap = now; lastXY = { x: x, y: y };
+          const hit = LUME.pick(v, x, y);
           if (hit) { sel = hit; nameBox.textContent = CO(LUME.name(hit)); go.disabled = false; paint(); }
         }
       };
@@ -1394,15 +1467,54 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
       cv.addEventListener('pointercancel', e => pts.delete(e.pointerId));
 
       function clampView() {
-        // never let the map be dragged off its own canvas
+        // never let the map be dragged off its own canvas. At zoom 1 the
+        // whole world already fits, so the limit is zero and dragging goes
+        // nowhere -- that is correct, but only once there is a way to zoom.
         const lim = w => (v.z - 1) * w / 2;
         v.ox = Math.max(-lim(v.w), Math.min(lim(v.w), v.ox));
         v.oy = Math.max(-lim(v.h), Math.min(lim(v.h), v.oy));
       }
 
+      /* Zoom about a point, so what is under the finger stays under it.
+         px and py are measured from the middle of the canvas. */
+      function zoomAt(k, px, py) {
+        const z0 = v.z, z1 = Math.max(1, Math.min(9, z0 * k));
+        if (z1 === z0) return;
+        const f = z1 / z0;
+        v.ox = px - (px - v.ox) * f;
+        v.oy = py - (py - v.oy) * f;
+        v.z = z1; clampView(); paint();
+      }
+
+      // A pinch needs two fingers, and a laptop has none, so without this
+      // there was no way to zoom at all on anything but a touchscreen.
+      cv.addEventListener('wheel', e => {
+        e.preventDefault();
+        const b2 = cv.getBoundingClientRect();
+        zoomAt(e.deltaY < 0 ? 1.22 : 1 / 1.22,
+               e.clientX - b2.left - cv.width / 2,
+               e.clientY - b2.top - cv.height / 2);
+      }, { passive: false });
+
+      // and two buttons, because a gesture nobody is told about is a
+      // feature nobody has
+      const zc = el('div', 'zoom');
+      [['+', 1.6], ['\u2212', 1 / 1.6]].forEach(([t2, k]) => {
+        const zb = el('button', '', t2);
+        zb.onclick = () => zoomAt(k, 0, 0);
+        zc.appendChild(zb);
+      });
+      wrap.appendChild(zc);
+
+      // the reveal keeps this chart: it flies to the country and stamps the
+      // call onto the land, rather than wiping the map for a card
+      S.chart = { cv: cv, wrap: wrap, paint: function () { paint(); }, get v() { return v; },
+                  sel: function () { return sel; },
+                  furniture: [hint, nameBox, go] };
       let locked = false;
       go.onclick = () => {
         if (!sel || S.sent != null) return;
+        S.pinned = sel;
         submit(LUME.name(sel), CO(LUME.name(sel)), true);
         locked = true;                      // the pin is in; the map stops taking taps
         go.disabled = true;
@@ -1481,11 +1593,155 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
     setTimeout(() => { if (S.sent === val) post('adanc:' + S.code + ':in', 'a', { id: S.id, rid: S.rid, ans: val }); }, 1200);
   }
 
+  /* ============================================================
+     THE CALL, struck onto the chart.
+
+     A pin landing is not one event, it is a sequence, and the sequence is
+     the whole game. The chart runs to the country you pinned, the country's
+     name types itself out, then the word climbs the rarity ladder rung by
+     rung and stops on yours.
+
+     A miss climbs the whole ladder too, and only then falls to RATAT. Letting
+     a miss skip the climb made it shorter, and a short animation announced
+     the miss before the stamp did -- you knew by the rhythm. Nothing is
+     hidden: the answer was fixed the moment the pin went down. The pacing
+     simply stops leaking it a second early.
+
+     Every beat below is the one measured off the game this answers.
+     ============================================================ */
+  const BEAT = { fly: 940, name: 520, tail: 180, rung: 150, slam: 150, count: 880 };
+
+  function callOnChart(p, mine) {
+    const ch = S.chart;
+    const cv = ch.cv, wrap = ch.wrap;
+    ch.furniture.forEach(n => n.remove());
+
+    const ladder = (S.lang === 'en' && p.ladderEn) ? p.ladderEn : (p.ladder || []);
+    const colors = p.colors || [];
+    const iso = S.pinned;
+    const miss = !mine || mine.rung == null || mine.rung < 0;
+    const rungs = miss ? ladder.length : mine.rung + 1;
+
+    // the stamp rides the chart, so it is a child of the map, not the page
+    const call = el('div', 'call');
+    // a stamp pressed by hand is never true, and never twice the same way
+    const seed = [...(iso || 'XX')].reduce((a, c) => a + c.charCodeAt(0), 0);
+    call.style.setProperty('--tilt', (-19 + (seed % 12)) + 'deg');
+    const word = el('div', 'call-word');
+    const rule = el('div', 'call-rule');
+    const foot = el('div', 'call-foot');
+    call.appendChild(word); call.appendChild(rule); call.appendChild(foot);
+    wrap.appendChild(call);
+
+    const timers = [];
+    const at = (ms, fn) => timers.push(setTimeout(fn, ms));
+    S.callTimers = timers;
+
+    // where the stamp sits: above the land it is about, kept on the sheet
+    const place = () => {
+      if (!iso) { call.style.transform = 'translate(-50%,-50%) rotate(var(--tilt))'; return; }
+      const b2 = LUME.box(iso); if (!b2) return;
+      const xy = LUME.toXY(ch.v, (b2[0] + b2[2]) / 2, (b2[1] + b2[3]) / 2);
+      const x = Math.max(cv.width * 0.3, Math.min(cv.width * 0.7, xy[0]));
+      const y = Math.max(cv.height * 0.16, Math.min(cv.height * 0.74, xy[1] - cv.height * 0.2));
+      call.style.transform = 'translate(' + x + 'px,' + y + 'px) translate(-50%,-50%) rotate(var(--tilt))';
+    };
+
+    const setWord = (txt, type) => {
+      word.innerHTML = '';
+      [...txt].forEach((c, i) => {
+        const sp = document.createElement('span');
+        sp.textContent = c;
+        if (type) { sp.style.setProperty('--i', i);
+                    sp.style.setProperty('--step', Math.max(18, Math.round(BEAT.name / txt.length)) + 'ms'); }
+        word.appendChild(sp);
+      });
+      word.className = 'call-word' + (type ? ' w-type' : '');
+      rule.style.setProperty('--n', txt.length);
+      place();
+    };
+
+    /* THE FLIGHT. Eased, not stepped: a chart being pulled towards a place
+       is the one thing in this game that is a movement rather than a stamp. */
+    const reduced = matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const v = ch.v;
+    const from = { z: v.z, ox: v.ox, oy: v.oy };
+    let to = from;
+    if (iso) {
+      const b2 = LUME.box(iso);
+      if (b2) {
+        const span = Math.max(0.6, b2[2] - b2[0]);
+        const z = Math.max(1.3, Math.min(6.5, 360 * 0.42 / span));
+        const x0 = ((b2[0] + b2[2]) / 2 + 180) / 360 * v.w;
+        const y0 = (84 - (b2[1] + b2[3]) / 2) / 144 * v.h;
+        to = { z: z, ox: -(x0 - v.w / 2) * z, oy: -(y0 - v.h / 2) * z };
+      }
+    }
+    const t0 = performance.now();
+    const fly = () => {
+      const k = Math.min(1, (performance.now() - t0) / BEAT.fly);
+      const e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+      v.z = from.z + (to.z - from.z) * e;
+      v.ox = from.ox + (to.ox - from.ox) * e;
+      v.oy = from.oy + (to.oy - from.oy) * e;
+      ch.paint(); place();
+      if (k < 1) requestAnimationFrame(fly);
+    };
+    if (reduced) { v.z = to.z; v.ox = to.ox; v.oy = to.oy; ch.paint(); }
+    else requestAnimationFrame(fly);
+
+    const land = () => {
+      const col = mine ? (mine.color || 'var(--miss)') : 'var(--miss)';
+      call.style.setProperty('--c', col);
+      call.classList.add('is-land');
+      setWord((miss ? T('RATAT') : (mine.tier || '')).toUpperCase(), false);
+      // the sheet takes the tier's colour for one breath
+      const flash = el('div', 'flash'); flash.style.background = col;
+      wrap.appendChild(flash);
+      at(BEAT.slam + 120, () => flash.remove());
+      if (navigator.vibrate) { try { navigator.vibrate(miss ? 6 : mine.gain > 600 ? [18, 50, 30] : 18); } catch (e) {} }
+      // the metres roll in rather than appearing
+      const g = mine ? mine.gain : 0;
+      foot.textContent = (g < 0 ? '-' : '+') + '0 m';
+      if (g) {
+        const ticks = 16;
+        for (let i = 1; i <= ticks; i++) {
+          const k = i / ticks, eased = 1 - Math.pow(1 - k, 2.1);
+          at(BEAT.slam + k * BEAT.count, () => {
+            const val = i === ticks ? Math.abs(g) : Math.round(Math.abs(g) * eased);
+            foot.textContent = (g < 0 ? '-' : '+') + NUM(val) + ' m';
+          });
+        }
+      }
+      if (mine && mine.why) at(BEAT.slam + BEAT.count, () => { $('#pNote').textContent = mine.why; });
+    };
+
+    if (reduced) { land(); return; }
+
+    const nameAt = BEAT.fly;
+    at(nameAt, () => { call.classList.add('on'); setWord((CO(LUME.name(iso)) || '—').toUpperCase(), true); });
+    const climbAt = nameAt + BEAT.name + BEAT.tail;
+    for (let i = 0; i < rungs; i++) {
+      at(climbAt + i * BEAT.rung, () => {
+        call.style.setProperty('--c', colors[i] || 'var(--cyan)');
+        setWord((ladder[i] || '').toUpperCase(), false);
+      });
+    }
+    at(climbAt + rungs * BEAT.rung, land);
+  }
+
   function reveal(p) {
     stopTick();
     $('#pTimer').style.width = '0%'; $('#pTimerBox').className = 'timer';
     $('#pSec').textContent = ''; $('#pSec').className = '';
     const mine = (p.me || {})[S.id];
+    if (S.callTimers) { S.callTimers.forEach(clearTimeout); S.callTimers = null; }
+    // the map round keeps its chart and has the call struck onto it
+    if (p.type === 'lumea' && S.chart && S.chart.cv.isConnected) {
+      if (p.answer) $('#pNote').textContent = p.answer;
+      callOnChart(p, mine);
+      return;
+    }
     const b = $('#pBody'); b.innerHTML = '';
     b.appendChild(el('div', 'rule'));
     if (!mine) {
