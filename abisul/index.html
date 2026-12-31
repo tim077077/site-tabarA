@@ -516,6 +516,43 @@ body[data-rtype="final"] #pBody{display:block;padding:0}
 .clasament .rand.eu{border-color:var(--roz);background:color-mix(in srgb,var(--roz) 15%,transparent)}
 .clasament .rand.eu .nume{color:var(--roz)}
 .clasament .rand:first-child .loc{color:var(--roz)}
+/* THE SCALE ROUND'S VERDICT -- it sits under the panel, which stays. */
+body[data-rev="scara"] #pStage{margin:0;flex:0 0 auto}
+.verdict-scara{margin-top:10px;text-align:center;opacity:0;transform:translateY(6px);
+  transition:opacity .22s ease,transform .22s ease}
+.verdict-scara.on{opacity:1;transform:none}
+/* The tier was set in its own colour, which is chosen to glow on the dark
+   ocean -- on the scale round's parchment a pale cyan word on cream is very
+   nearly invisible. It rides a slab of that colour instead, so it reads the
+   same on every theme the night moves through. */
+.verdict-scara .tier,.verdict-pariu .tier{display:inline-block;padding:4px 13px;
+  background:var(--c,var(--cyan));color:var(--abis,#050a14);
+  font:400 var(--s2)/1 var(--px);letter-spacing:var(--tr2)}
+.verdict-scara .depthnum{font:400 var(--s3)/1 var(--px);margin:4px 0 6px}
+.verdict-scara .muted{max-width:34ch;margin:0 auto}
+
+/* THE WAGER'S VERDICT -- the stake is a thing on the table, so it moves. */
+body[data-rev="pariu"] #pBody{display:block;padding:0;text-align:center}
+/* The prompt card floats in the middle of the free space, which on the
+   wager's verdict left four hundred pixels of empty water between the
+   question and the answer to it. Let it sit up with its own verdict. */
+body[data-rev="pariu"] #pStage{margin:0;flex:0 0 auto}
+.verdict-pariu{text-align:center;opacity:0;transition:opacity .2s ease}
+.verdict-pariu.on{opacity:1}
+.verdict-pariu .tier{margin:8px 0 2px}
+.verdict-pariu .depthnum{font:400 var(--s3)/1 var(--px);margin:2px 0 8px;min-height:1em}
+.verdict-pariu .muted{max-width:34ch;margin:0 auto}
+.miza-chip{display:inline-block;padding:7px 15px;margin-bottom:4px;
+  border:1px solid var(--hair);background:color-mix(in srgb,var(--fisa) 72%,transparent);
+  font:400 var(--s1)/1 var(--px);color:var(--spuma);letter-spacing:var(--tr1);
+  transition:transform .5s cubic-bezier(.4,0,.6,1),opacity .5s ease,color .2s ease,border-color .2s ease}
+/* taken off you: it drops away */
+.miza-chip.luata{transform:translateY(26px) scale(.86);opacity:.28}
+/* and comes back, or does not */
+.miza-chip.castigata{transform:translateY(-6px) scale(1.14);opacity:1;
+  color:var(--cyan);border-color:var(--cyan)}
+.miza-chip.pierduta{transform:translateY(52px) scale(.7);opacity:0}
+
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 </style>
 
@@ -1471,9 +1508,17 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
     document.body.dataset.rtype = (p.ph === 'wager')  ? 'miza'
                                 : (p.ph === 'reveal') ? 'rezultat'
                                 : (r.type || '');
-    if (window.TEMA) TEMA(p.ph === 'reveal' ? 'rar'
-                        : p.ph === 'wager'  ? 'pariu'
-                        : (r.type || 'rar'));
+    /* A verdict belongs to the round that earned it. This used to slam the
+       theme to the dark ocean on every reveal, whatever had just been
+       played -- so the map round's parchment was thrown away at the exact
+       moment the country was supposed to take the colour it had won. Each
+       game keeps its own light the whole way through now. */
+    /* The round's type does not always survive into the reveal frame, and
+       falling back to the dark ocean made the scale round's parchment flip
+       black for the length of its own animation and then snap back. Hold
+       the last type we were actually given. */
+    if (r.type) S.lastType = r.type;
+    if (window.TEMA) TEMA(p.ph === 'wager' ? 'pariu' : (r.type || S.lastType || 'rar'));
 
     // during a wager there is no question yet, so the topic stands in its place
     const en = (S.lang === 'en' && r.en) ? r.en : {};
@@ -1799,6 +1844,21 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
         hint.textContent = T('trimis. nu se mai schimbă.');
       };
 
+      /* Kept so the verdict can run ON this panel rather than replacing it:
+         the shape you set walks to the true size while you watch. That is
+         the scale round's own animation, and no other round has it. */
+      S.scara = {
+        wrap: wrap, cv: cv,
+        get t() { return t; },
+        set: function (tv) { t = Math.max(0, Math.min(1, tv)); show(); },
+        ratio: function () { return ratio(); },
+        tOf: function (mult) {
+          const m = Math.max(1, Number(mult) || 1);
+          return Math.max(0, Math.min(1, Math.log(m) / Math.log(MAXR)));
+        },
+        furniture: [hint, go]
+      };
+
       const onT = () => paint();
       addEventListener('tema', onT);
       setTimeout(() => { size(); show(); }, 0);
@@ -1869,7 +1929,11 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
            by width and leaves half the panel as empty sea -- the map itself
            is no bigger for it, because width is what sets the scale.
            Give it the world's shape plus room to pan when zoomed in. */
-        const h = Math.round(Math.min(Math.max(w * 0.58, 185), innerHeight * 0.46));
+        /* It was 241 pixels on a 900 pixel phone with four hundred of dead
+           sea underneath it. Once the camera is inside one country every
+           pixel of height is map, so take the room that is going spare --
+           still short of the half-screen the verdict needs to sit in. */
+        const h = Math.round(Math.min(Math.max(w * 0.78, 220), innerHeight * 0.52));
         cv.width = w; cv.height = h; cv.style.height = h + 'px';
         const keep = v ? { z: v.z, ox: v.ox, oy: v.oy } : null;
         v = LUME.view(w, h);
@@ -1994,6 +2058,15 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
       // call onto the land, rather than wiping the map for a card
       S.chart = { cv: cv, wrap: wrap, paint: function () { paint(); }, get v() { return v; },
                   sel: function () { return sel; },
+                  /* The land you pinned takes the colour of the call. Farflung
+                     does this and it is the whole trick: the verdict is not a
+                     word printed over a map, it is the map answering. */
+                  tint: function (fill, edge) {
+                    C.pick = fill || C.pick;
+                    C.pickEdge = edge || fill || C.pickEdge;
+                    paint();
+                  },
+                  untint: function () { readColours(); paint(); },
                   furniture: [hint, nameBox, go] };
       let locked = false;
       go.onclick = () => {
@@ -2190,6 +2263,117 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
      ============================================================ */
   const BEAT = { fly: 940, name: 520, tail: 180, rung: 150, slam: 150, count: 880 };
 
+  /* THE SCALE ROUND'S OWN VERDICT.
+     Every other round answers in words. This one answers by moving the
+     thing you just set: your shape slides to the size it should have been,
+     and the whole reading is in how far it had to travel. A number told
+     afterwards cannot do that, because by then the picture is gone. */
+  function walkToTruth(p, mine) {
+    const sc = S.scara;
+    sc.furniture.forEach(n => n && n.remove());
+
+    const from = sc.t;
+    const to = sc.tOf(p.truth);
+    const miss = !mine || mine.rung == null || mine.rung < 0;
+    const col = (mine && mine.color) || 'var(--miss)';
+
+    const card = el('div', 'verdict-scara');
+    const word = el('div', 'tier');
+    const gain = el('div', 'depthnum');
+    const why  = el('div', 'muted');
+    card.appendChild(word); card.appendChild(gain); card.appendChild(why);
+    $('#pBody').appendChild(card);
+
+    const timers = []; S.callTimers = timers;
+    const at = (ms, fn2) => timers.push(setTimeout(fn2, ms));
+
+    const reduced = matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const WALK = 1150;
+
+    const settle = () => {
+      sc.set(to);
+      card.style.setProperty('--c', col);
+      card.classList.add('on');
+      word.textContent = miss ? T('RATAT')
+        : ((S.lang === 'en' && mine.tierEn) ? mine.tierEn : (mine.tier || '')).toUpperCase();
+      const g = mine ? mine.gain : 0;
+      gain.textContent = (g < 0 ? '-' : '+') + NUM(Math.abs(g)) + ' m';
+      gain.style.color = col;
+      why.textContent = p.answer || '';
+      if (navigator.vibrate) { try { navigator.vibrate(miss ? 6 : 18); } catch (e) {} }
+    };
+
+    if (reduced || Math.abs(to - from) < 0.001) { settle(); return; }
+
+    /* A pause first: you need a beat to see where you left it, or the walk
+       has no starting point to be read against. */
+    at(260, () => {
+      const t0 = performance.now();
+      const step = () => {
+        const k = Math.min(1, (performance.now() - t0) / WALK);
+        // slow out of your guess, slow into the truth
+        const e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+        sc.set(from + (to - from) * e);
+        if (k < 1) requestAnimationFrame(step); else settle();
+      };
+      requestAnimationFrame(step);
+    });
+  }
+
+  /* THE WAGER'S OWN VERDICT.
+     You staked before you saw the question, so the only thing worth
+     animating is the money. It is taken off you first -- you watch the
+     depth drop -- and only then does it come back doubled, or not at all.
+     Showing the net change in one jump throws away the part that hurts. */
+  function stakeSwing(p, mine) {
+    const b = $('#pBody'); b.innerHTML = '';
+    document.body.dataset.rev = 'pariu';
+
+    const won  = !!(mine && mine.gain > 0);
+    const kept = !!(mine && mine.gain === 0);
+    const col  = won ? 'var(--cyan)' : kept ? 'var(--scrum)' : 'var(--miss)';
+    const stake = Math.abs((mine && mine.gain) || 0);
+
+    const card = el('div', 'verdict-pariu');
+    const chip = el('div', 'miza-chip', (stake ? NUM(stake) : '0') + ' m');
+    const word = el('div', 'tier');
+    const num  = el('div', 'depthnum');
+    const why  = el('div', 'muted');
+    card.appendChild(chip); card.appendChild(word);
+    card.appendChild(num); card.appendChild(why);
+    b.appendChild(card);
+
+    const timers = []; S.callTimers = timers;
+    const at = (ms, f) => timers.push(setTimeout(f, ms));
+
+    word.textContent = T('MIZA');
+    num.textContent = '';
+    why.textContent = '';
+
+    if (!stake) {
+      word.textContent = T('FĂRĂ MIZĂ');
+      card.style.setProperty('--c', col);
+      why.textContent = p.answer || '';
+      card.classList.add('on');
+      return;
+    }
+
+    card.classList.add('on');
+    // taken off you
+    at(420, () => { chip.classList.add('luata'); word.textContent = T('S-A DUS'); });
+    // and the answer
+    at(1150, () => {
+      chip.classList.remove('luata');
+      chip.classList.add(won ? 'castigata' : 'pierduta');
+      word.textContent = won ? T('AI CÂȘTIGAT') : T('AI PIERDUT');
+      card.style.setProperty('--c', col);
+      num.style.color = col;
+      num.textContent = (won ? '+' : '-') + NUM(stake) + ' m';
+      why.textContent = p.answer || '';
+      if (navigator.vibrate) { try { navigator.vibrate(won ? [18, 50, 30] : 8); } catch (e) {} }
+    });
+  }
+
   function callOnChart(p, mine) {
     const ch = S.chart;
     const cv = ch.cv, wrap = ch.wrap;
@@ -2302,13 +2486,36 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
     const nameAt = BEAT.fly;
     at(nameAt, () => { call.classList.add('on'); setWord((CO(LUME.name(iso)) || '—').toUpperCase(), true); });
     const climbAt = nameAt + BEAT.name + BEAT.tail;
+
+    /* A colour may arrive as a custom property rather than a value, and a
+       canvas cannot paint with the word "var". Resolve it once. */
+    const solid = (c) => {
+      if (!c) return null;
+      const t = String(c).trim();
+      if (!t.startsWith('var(')) return t;
+      const nm = t.slice(4, t.indexOf(')')).split(',')[0].trim();
+      return getComputedStyle(document.documentElement).getPropertyValue(nm).trim() || null;
+    };
+    // a wash of the tier's colour, so the land reads as filled and not as ink
+    const edgeOf = (c) => c;
+
     for (let i = 0; i < rungs; i++) {
       at(climbAt + i * BEAT.rung, () => {
-        call.style.setProperty('--c', colors[i] || 'var(--cyan)');
+        const c = colors[i] || 'var(--cyan)';
+        call.style.setProperty('--c', c);
         setWord((ladder[i] || '').toUpperCase(), false);
+        /* and the land turns over with it -- this is the roulette, run on
+           the map itself rather than only inside a card */
+        const sc = solid(c);
+        if (sc && ch.tint) ch.tint(sc, edgeOf(sc));
       });
     }
-    at(climbAt + rungs * BEAT.rung, land);
+    at(climbAt + rungs * BEAT.rung, () => {
+      // it settles on the colour it earned, and keeps it
+      const fin = solid(mine ? (mine.color || null) : null) || solid('var(--miss)');
+      if (fin && ch.tint) ch.tint(fin, fin);
+      land();
+    });
   }
 
   function reveal(p) {
@@ -2317,12 +2524,16 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
     $('#pCeas').className = 'ceas'; $('#pSec').textContent = '';
     const mine = (p.me || {})[S.id];
     if (S.callTimers) { S.callTimers.forEach(clearTimeout); S.callTimers = null; }
-    /* The verdict is the moment you sink, so it happens in the water
-       whatever world the question was asked in. Three of the four rounds
-       are played on paper, a desk or a chart, and on those the descent was
-       simply never on screen -- the one thing the whole score is a metaphor
-       for, invisible for three rounds out of four. */
-    if (window.TEMA) TEMA('rar');
+    /* This used to drag EVERY verdict into the water so that the descent
+       was on screen whatever had been played. That was right when there was
+       one animation to show. Now each game answers in its own way -- the
+       chart's roulette, the scale's walk, the wager's swing -- and hauling
+       the theme to the dark ocean first made the round's own world flash
+       away and come back, measured at one millisecond in and 1.6 seconds
+       out. The descent is the rarity round's own answer, so only the rarity
+       round goes to the water. */
+    const vt = p.type || S.lastType || 'rar';
+    if (window.TEMA) TEMA(vt === 'pariu' ? 'pariu' : vt);
     // the map round keeps its chart and has the call struck onto it
     if (p.type === 'lumea' && S.chart && S.chart.cv.isConnected) {
       /* This verdict is three hundred pixels of chart, not one line of
@@ -2332,6 +2543,18 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
       callOnChart(p, mine);
       return;
     }
+    /* THE WAGER answers with the money, not with a word. */
+    if (p.type === 'pariu') { stakeSwing(p, mine); return; }
+
+    /* THE SCALE ROUND answers in the only language it speaks: the shape
+       you set walks to the size it should have been, and you watch the gap
+       close. A word alone would throw away the picture you just made. */
+    if (p.type === 'scara' && S.scara && S.scara.cv.isConnected && p.truth) {
+      document.body.dataset.rev = 'scara';
+      walkToTruth(p, mine);
+      return;
+    }
+
     document.body.dataset.rev = '';
     const b = $('#pBody'); b.innerHTML = '';
     b.appendChild(el('div', 'rule'));
