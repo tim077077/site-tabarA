@@ -11,7 +11,7 @@
 
 :root{
   /* ---- the water column ------------------------------------------ */
-  --abis:#050a14; --adanc:#0a1526; --larg:#101d33; --linie:#1b2c47;
+  --abis:#050a14;--tus:#06101f; --adanc:#0a1526; --larg:#101d33; --linie:#1b2c47;
   --val:#1b4a6b; --val2:#2f6f93;
   --cer:#bfe4f5; --cer2:#8dcbe6; --nor:#f2fbff;
   /* ---- the two lights -------------------------------------------- */
@@ -58,8 +58,8 @@
 
 /* THE CHART — a paper world, ink and a red pin. Dark text on light
    paper, which is the one place the whole scheme turns over. */
-html[data-tema="lumea"]{--contur:#3a2c16;
-  --abis:#ddceb0; --adanc:#f0e7d3; --larg:#e4d8be; --linie:#b49c72;
+html[data-tema="lumea"]{--tus:#4f5c48;--contur:#3a2c16;
+  --abis:#ddceb0; --adanc:#ead9b8; --larg:#e4d8be; --linie:#b49c72;
   --val:#9db3a6; --val2:#b9c9ba;
   --cer:#4a5a6e; --cer2:#6d7f93; --nor:#fffaf0;
   --cyan:#1f4b6b; --roz:#a8321f;
@@ -72,7 +72,7 @@ html[data-tema="lumea"]{--contur:#3a2c16;
 
 /* THE SHEET — magnitudle's own: warm off-white, near-black, one red.
    Taken from their stylesheet rather than guessed. */
-html[data-tema="scara"]{--contur:#0e0f23;
+html[data-tema="scara"]{--tus:#2b3142;--contur:#0e0f23;
   --abis:#ebe7e0; --adanc:#fdfbfa; --larg:#f2efe9; --linie:#dfd6c9;
   --val:#c9c2b6; --val2:#ded7cb;
   --cer:#3b3c4a; --cer2:#5d5e6c; --nor:#ffffff;
@@ -86,7 +86,7 @@ html[data-tema="scara"]{--contur:#0e0f23;
 
 /* THE TABLE — felt and gold. Nothing else in the game is green, which
    is the point: you can tell a wager is coming from across the room. */
-html[data-tema="pariu"]{--contur:#07150e;
+html[data-tema="pariu"]{--tus:#061a10;--contur:#07150e;
   --abis:#07150e; --adanc:#0e2619; --larg:#143624; --linie:#235a3b;
   --val:#1b4a31; --val2:#2a6b47;
   --cer:#cfe8d8; --cer2:#a7cdb7; --nor:#eef7f1;
@@ -260,6 +260,7 @@ tr.top td{color:var(--t-krillion)}
 /* the zoom pair, sitting on the chart itself */
 .harta{position:relative}
 .tara.apa{color:var(--miss);opacity:.85}
+.sug .nulist{color:var(--miss);font:400 var(--s1)/1.4 var(--px);cursor:default;opacity:.9}
 .zoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}
 .zoom button{width:40px;height:40px;padding:0;line-height:1;display:block;
  font:400 var(--s2)/1 var(--px);color:var(--cer);background:var(--fisa);
@@ -537,8 +538,69 @@ const el = (t, c, x) => { const n = document.createElement(t); if (c) n.classNam
     return bestD <= REACH ? best : null;
   }
 
+
+  /* ----------------------------------------------------------------
+     A chart, not a silhouette.
+
+     Every country used to be filled with the same colour, so the only
+     thing separating Spain from France was a one-pixel line -- and in
+     the map's own parchment world that line was drawn in a tint LIGHTER
+     than the land it sat on. The result read as one blue continent.
+
+     An atlas solves this the way it always has: neighbouring countries
+     get different washes. There is no adjacency table here, so the wash
+     is picked from the country's own code. Five washes over 173
+     countries will occasionally give two neighbours the same one, but
+     the inked coast still separates them, and four out of five borders
+     now read at a glance instead of none.
+     ---------------------------------------------------------------- */
+  function rgb(hex) {
+    const h = String(hex).trim().replace('#', '');
+    const n = h.length === 3
+      ? h.split('').map(c => parseInt(c + c, 16))
+      : [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+    return n.map(v => isFinite(v) ? v : 0);
+  }
+  function hexOf(c) {
+    return '#' + c.map(v => Math.max(0, Math.min(255, Math.round(v)))
+      .toString(16).padStart(2, '0')).join('');
+  }
+  // k below zero darkens towards the ink, above zero lifts towards paper
+  function wash(base, ink, paper, k) {
+    const b = rgb(base), t = rgb(k < 0 ? ink : paper), a = Math.abs(k);
+    return hexOf([0, 1, 2].map(i => b[i] + (t[i] - b[i]) * a));
+  }
+  let WASH = null, WASHKEY = '';
+  function washes(cols) {
+    const key = cols.land + '|' + cols.ink + '|' + cols.sea + '|' + cols.warm;
+    if (key === WASHKEY) return WASH;
+    WASHKEY = key;
+    /* Six washes, not five, and not all of them on one lightness ramp: a
+       printed atlas varies warm against cool as well as light against
+       dark, which is what stops a continent reading as one smudge. The
+       warm and cool ends are pulled from the world's own tokens, so the
+       map still belongs to whichever theme is up. */
+    WASH = [
+      wash(cols.land, cols.ink,  cols.paper, -0.16),
+      wash(cols.land, cols.ink,  cols.paper, -0.07),
+      wash(cols.land, cols.warm, cols.warm,   0.14),
+      cols.land,
+      wash(cols.land, cols.ink,  cols.paper,  0.11),
+      wash(cols.land, cols.cool, cols.cool,   0.11),
+    ];
+    return WASH;
+  }
+  // a country always gets the same wash, so the chart does not shimmer
+  // when it is redrawn mid-pan
+  function washIdx(iso) {
+    let h = 0;
+    for (let i = 0; i < iso.length; i++) h = (h * 31 + iso.charCodeAt(i)) & 0xffff;
+    return h % 6;
+  }
+
   function draw(cx, v, sel, cols) {
     cx.save();
+    const W = washes(cols);
     cx.fillStyle = cols.sea;
     cx.fillRect(0, 0, v.w, v.h);
 
@@ -565,24 +627,43 @@ const el = (t, c, x) => { const n = document.createElement(t); if (c) n.classNam
         }
         cx.closePath();
       }
-      cx.fillStyle = on ? cols.pick : cols.land;
+      cx.fillStyle = on ? cols.pick : W[washIdx(iso)];
       cx.fill();
-      cx.strokeStyle = on ? cols.pickEdge : cols.edge;
-      cx.lineWidth = on ? 2 : 1;
+      cx.strokeStyle = on ? cols.pickEdge : cols.ink;
+      cx.lineWidth = on ? 2.4 : 1;
       cx.stroke();
     }
+
+    /* The fade. Open ocean at the edge of the sheet goes to ink, the way a
+       lantern-lit chart does, so the eye is pushed to the middle instead of
+       drifting off the corners. It is one gradient, drawn over the land,
+       which is why it does not cost anything on a phone. */
+    const g = cx.createRadialGradient(v.w / 2, v.h / 2, Math.min(v.w, v.h) * 0.22,
+                                      v.w / 2, v.h / 2, Math.max(v.w, v.h) * 0.78);
+    g.addColorStop(0, 'rgba(0,0,0,0)');
+    g.addColorStop(0.5, 'rgba(0,0,0,0)');
+    g.addColorStop(1, cols.fade);
+    cx.fillStyle = g;
+    cx.fillRect(0, 0, v.w, v.h);
 
     // Luxembourg is three pixels wide on a phone. Colouring it in says
     // nothing, so the chosen country also gets a pin standing over it.
     if (sel && LUME[sel]) {
       const c = LUME[sel].c, p = toXY(v, c[0], c[1]);
       const x = Math.round(p[0]), y = Math.round(p[1]);
-      cx.fillStyle = cols.pickEdge;
-      cx.fillRect(x - 1, y - 13, 2, 13);                  // the shaft
-      cx.fillStyle = cols.pick;
-      cx.fillRect(x - 4, y - 17, 8, 6);                   // the flag
-      cx.fillStyle = cols.pickEdge;
-      cx.fillRect(x - 3, y - 2, 6, 2);                    // where it stands
+      /* The pin stands ON the chosen country, which is now filled with the
+         pick colour, so drawing it in a near neighbour of that colour hid
+         it completely. Paper against ink reads on any fill there is. */
+      cx.fillStyle = cols.ink;
+      cx.fillRect(x - 2, y - 14, 3, 15);                  // the shaft
+      cx.fillStyle = cols.paper;
+      cx.fillRect(x - 1, y - 13, 1, 13);                  // its lit side
+      cx.fillStyle = cols.ink;
+      cx.fillRect(x - 6, y - 19, 11, 8);                  // the flag, inked
+      cx.fillStyle = cols.paper;
+      cx.fillRect(x - 5, y - 18, 9, 6);                   // and its face
+      cx.fillStyle = cols.ink;
+      cx.fillRect(x - 4, y - 1, 8, 3);                    // where it stands
     }
     cx.restore();
   }
@@ -927,7 +1008,7 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
   window.SCARA = { VEC: VEC, dimOf: dimOf, thing: thing, aspect: aspect };
 })();
 </script>
-<script>window.__UI__={"apă — atinge o țară": "water — tap a country", "atinge o țară": "tap a country", "RATAT": "MISS", "FIXEAZĂ": "LOCK IT IN", "FIXAT · ": "LOCKED · ", "FIXAT · ×": "LOCKED · ×", "TRIMITE": "SEND", "INTRĂ ÎN APĂ": "DIVE IN", "PARIU": "WAGER", "NIMIC": "NOTHING", "TOT": "ALL IN", "runda ": "round ", "așteaptă gazda…": "waiting for the host…", "mă conectez…": "connecting…", "conexiune pierdută — reîncerc…": "connection lost — retrying…", "scrie un nume": "type a name", "codul are 4-5 caractere": "the code is 4-5 characters", "scrie răspunsul…": "type your answer…", "n-ai trimis nimic": "you sent nothing", "locul ": "place ", "metri": "metres", "gata. ai ajuns la ": "done. you reached ", "trimis. nu se mai schimbă.": "sent. it cannot be changed.", "atinge o țară · + și − ca să mărești · trage ca să muți": "tap a country · + and - to zoom · drag to move", "trage în orice direcție ca să potrivești mărimea": "drag in any direction to set the size", "urmează o întrebare despre ": "a question is coming about ", "cultură generală": "general knowledge", "Nu vezi încă întrebarea — doar subiectul. ": "You cannot see the question yet — only the subject. ", "Alegi cât riști. Răspuns corect: câștigi atât. ": "You choose how much to risk. Right answer: you win it. ", "cât riști?": "how much do you risk?", "cât riști din cei ": "how much of your ", "nu ai ce risca — ești la suprafață": "nothing to risk — you are at the surface", "PRUDENT": "CAUTIOUS", "NORMAL": "NORMAL", "TOT PE-O CARTE": "ALL IN", "Greșit: pierzi atât.": "Wrong: you lose it.", "cât pariezi din cei ": "how much of your ", " m?": " m do you wager?", "nu ai adâncime încă — poți risca până la ": "no depth yet — you may risk up to ", "pariu trimis: ": "wager sent: ", "de câte ori?": "how many times?", " din ": " of ", " m": " m", "= ?": "= ?", "scufundarea de revelion": "new year's eve dive", "codul camerei": "room code", "numele tău": "your name", "cum îți zic prietenii": "what your friends call you", "răspunsurile rare te duc mai adânc.": "rare answers take you deeper.", "cele evidente abia te clatină.": "the obvious ones barely move you.", "abandonează": "give up", "SUNT GATA": "I'M READY", "camera ": "room ", "GATA ✓": "READY ✓", "apasă din nou ca să renunți": "tap again to take it back", "așteptăm pe ceilalți": "waiting for the others", " gata": " ready", "toată lumea e gata — începem": "everyone's ready — here we go", "spune când ești gata": "say when you are ready", "se pregătește…": "getting ready…", "ROMÂNĂ": "ROMÂNĂ", "ENGLISH": "ENGLISH"};window.__CO__={"Afganistan": "Afghanistan", "Africa de Sud": "South Africa", "Arabia Saudită": "Saudi Arabia", "Azerbaidjan": "Azerbaijan", "Brazilia": "Brazil", "Cambodgia": "Cambodia", "Camerun": "Cameroon", "Cehia": "Czechia", "Ciad": "Chad", "Cipru": "Cyprus", "Coasta de Fildeș": "Ivory Coast", "Columbia": "Colombia", "Egipt": "Egypt", "Elveția": "Switzerland", "Emiratele Arabe Unite": "United Arab Emirates", "Eritreea": "Eritrea", "Etiopia": "Ethiopia", "Filipine": "Philippines", "Franța": "France", "Guineea": "Guinea", "Guineea Ecuatorială": "Equatorial Guinea", "Guineea-Bissau": "Guinea-Bissau", "Indonezia": "Indonesia", "Insulele Solomon": "Solomon Islands", "Iordania": "Jordan", "Irak": "Iraq", "Irlanda": "Ireland", "Islanda": "Iceland", "Italia": "Italy", "Japonia": "Japan", "Kazahstan": "Kazakhstan", "Kuweit": "Kuwait", "Kârgâzstan": "Kyrgyzstan", "Letonia": "Latvia", "Liban": "Lebanon", "Libia": "Libya", "Lituania": "Lithuania", "Luxemburg": "Luxembourg", "Macedonia de Nord": "North Macedonia", "Malaezia": "Malaysia", "Maroc": "Morocco", "Mauritania": "Mauritania", "Mexic": "Mexico", "Mozambic": "Mozambique", "Noua Zeelandă": "New Zealand", "Papua Noua Guinee": "Papua New Guinea", "Portugalia": "Portugal", "Regatul Unit": "United Kingdom", "Republica Centrafricană": "Central African Republic", "Republica Democrată Congo": "DR Congo", "Republica Dominicană": "Dominican Republic", "România": "Romania", "Rusia": "Russia", "Siria": "Syria", "Slovacia": "Slovakia", "Spania": "Spain", "Statele Unite": "United States", "Sudanul de Sud": "South Sudan", "Surinam": "Suriname", "Tadjikistan": "Tajikistan", "Thailanda": "Thailand", "Timorul de Est": "East Timor", "Trinidad și Tobago": "Trinidad and Tobago", "Turcia": "Turkey", "Ucraina": "Ukraine", "Ungaria": "Hungary", "Albania": "Albania", "Bosnia": "Bosnia", "Bulgaria": "Bulgaria", "Coreea de Nord": "North Korea", "Coreea de Sud": "South Korea", "Croația": "Croatia", "Danemarca": "Denmark", "Finlanda": "Finland", "Germania": "Germany", "Grecia": "Greece", "Groenlanda": "Greenland", "Muntenegru": "Montenegro", "Norvegia": "Norway", "Olanda": "Netherlands", "Polonia": "Poland", "Slovenia": "Slovenia", "Suedia": "Sweden", "Belgia": "Belgium", "Canada": "Canada", "Maldive": "Maldives", "Seychelles": "Seychelles", "Comore": "Comoros", "Mauritius": "Mauritius", "Capul Verde": "Cape Verde", "Malta": "Malta", "Sao Tome și Principe": "Sao Tome and Principe", "Singapore": "Singapore", "Bahrain": "Bahrain", "Barbados": "Barbados", "Belize": "Belize", "Bolivia": "Bolivia", "Kosovo": "Kosovo", "Palestina": "Palestine"};</script>
+<script>window.__UI__={"nu e pe listă — poți trimite oricum": "not on the list — you can send it anyway", "apă — atinge o țară": "water — tap a country", "atinge o țară": "tap a country", "RATAT": "MISS", "FIXEAZĂ": "LOCK IT IN", "FIXAT · ": "LOCKED · ", "FIXAT · ×": "LOCKED · ×", "TRIMITE": "SEND", "INTRĂ ÎN APĂ": "DIVE IN", "PARIU": "WAGER", "NIMIC": "NOTHING", "TOT": "ALL IN", "runda ": "round ", "așteaptă gazda…": "waiting for the host…", "mă conectez…": "connecting…", "conexiune pierdută — reîncerc…": "connection lost — retrying…", "scrie un nume": "type a name", "codul are 4-5 caractere": "the code is 4-5 characters", "scrie răspunsul…": "type your answer…", "n-ai trimis nimic": "you sent nothing", "locul ": "place ", "metri": "metres", "gata. ai ajuns la ": "done. you reached ", "trimis. nu se mai schimbă.": "sent. it cannot be changed.", "atinge o țară · + și − ca să mărești · trage ca să muți": "tap a country · + and - to zoom · drag to move", "trage în orice direcție ca să potrivești mărimea": "drag in any direction to set the size", "urmează o întrebare despre ": "a question is coming about ", "cultură generală": "general knowledge", "Nu vezi încă întrebarea — doar subiectul. ": "You cannot see the question yet — only the subject. ", "Alegi cât riști. Răspuns corect: câștigi atât. ": "You choose how much to risk. Right answer: you win it. ", "cât riști?": "how much do you risk?", "cât riști din cei ": "how much of your ", "nu ai ce risca — ești la suprafață": "nothing to risk — you are at the surface", "PRUDENT": "CAUTIOUS", "NORMAL": "NORMAL", "TOT PE-O CARTE": "ALL IN", "Greșit: pierzi atât.": "Wrong: you lose it.", "cât pariezi din cei ": "how much of your ", " m?": " m do you wager?", "nu ai adâncime încă — poți risca până la ": "no depth yet — you may risk up to ", "pariu trimis: ": "wager sent: ", "de câte ori?": "how many times?", " din ": " of ", " m": " m", "= ?": "= ?", "scufundarea de revelion": "new year's eve dive", "codul camerei": "room code", "numele tău": "your name", "cum îți zic prietenii": "what your friends call you", "răspunsurile rare te duc mai adânc.": "rare answers take you deeper.", "cele evidente abia te clatină.": "the obvious ones barely move you.", "abandonează": "give up", "SUNT GATA": "I'M READY", "camera ": "room ", "GATA ✓": "READY ✓", "apasă din nou ca să renunți": "tap again to take it back", "așteptăm pe ceilalți": "waiting for the others", " gata": " ready", "toată lumea e gata — începem": "everyone's ready — here we go", "spune când ești gata": "say when you are ready", "se pregătește…": "getting ready…", "ROMÂNĂ": "ROMÂNĂ", "ENGLISH": "ENGLISH"};window.__CO__={"Afganistan": "Afghanistan", "Africa de Sud": "South Africa", "Arabia Saudită": "Saudi Arabia", "Azerbaidjan": "Azerbaijan", "Brazilia": "Brazil", "Cambodgia": "Cambodia", "Camerun": "Cameroon", "Cehia": "Czechia", "Ciad": "Chad", "Cipru": "Cyprus", "Coasta de Fildeș": "Ivory Coast", "Columbia": "Colombia", "Egipt": "Egypt", "Elveția": "Switzerland", "Emiratele Arabe Unite": "United Arab Emirates", "Eritreea": "Eritrea", "Etiopia": "Ethiopia", "Filipine": "Philippines", "Franța": "France", "Guineea": "Guinea", "Guineea Ecuatorială": "Equatorial Guinea", "Guineea-Bissau": "Guinea-Bissau", "Indonezia": "Indonesia", "Insulele Solomon": "Solomon Islands", "Iordania": "Jordan", "Irak": "Iraq", "Irlanda": "Ireland", "Islanda": "Iceland", "Italia": "Italy", "Japonia": "Japan", "Kazahstan": "Kazakhstan", "Kuweit": "Kuwait", "Kârgâzstan": "Kyrgyzstan", "Letonia": "Latvia", "Liban": "Lebanon", "Libia": "Libya", "Lituania": "Lithuania", "Luxemburg": "Luxembourg", "Macedonia de Nord": "North Macedonia", "Malaezia": "Malaysia", "Maroc": "Morocco", "Mauritania": "Mauritania", "Mexic": "Mexico", "Mozambic": "Mozambique", "Noua Zeelandă": "New Zealand", "Papua Noua Guinee": "Papua New Guinea", "Portugalia": "Portugal", "Regatul Unit": "United Kingdom", "Republica Centrafricană": "Central African Republic", "Republica Democrată Congo": "DR Congo", "Republica Dominicană": "Dominican Republic", "România": "Romania", "Rusia": "Russia", "Siria": "Syria", "Slovacia": "Slovakia", "Spania": "Spain", "Statele Unite": "United States", "Sudanul de Sud": "South Sudan", "Surinam": "Suriname", "Tadjikistan": "Tajikistan", "Thailanda": "Thailand", "Timorul de Est": "East Timor", "Trinidad și Tobago": "Trinidad and Tobago", "Turcia": "Turkey", "Ucraina": "Ukraine", "Ungaria": "Hungary", "Albania": "Albania", "Bosnia": "Bosnia", "Bulgaria": "Bulgaria", "Coreea de Nord": "North Korea", "Coreea de Sud": "South Korea", "Croația": "Croatia", "Danemarca": "Denmark", "Finlanda": "Finland", "Germania": "Germany", "Grecia": "Greece", "Groenlanda": "Greenland", "Muntenegru": "Montenegro", "Norvegia": "Norway", "Olanda": "Netherlands", "Polonia": "Poland", "Slovenia": "Slovenia", "Suedia": "Sweden", "Belgia": "Belgium", "Canada": "Canada", "Maldive": "Maldives", "Seychelles": "Seychelles", "Comore": "Comoros", "Mauritius": "Mauritius", "Capul Verde": "Cape Verde", "Malta": "Malta", "Sao Tome și Principe": "Sao Tome and Principe", "Singapore": "Singapore", "Bahrain": "Bahrain", "Barbados": "Barbados", "Belize": "Belize", "Bolivia": "Bolivia", "Kosovo": "Kosovo", "Palestina": "Palestine"};</script>
 <div class="wrap">
 
   <div id="pJoin">
@@ -1393,15 +1474,31 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
       b.appendChild(go);
 
       const C = {};
+      // a hex colour at an opacity, for the chart's edge fade
+      const hexA = (hex, a) => {
+        const h = String(hex).trim().replace('#', '');
+        const f = h.length === 3 ? h.split('').map(c => c + c) : [h.slice(0, 2), h.slice(2, 4), h.slice(4, 6)];
+        const n = f.map(x => parseInt(x, 16) || 0);
+        return 'rgba(' + n[0] + ',' + n[1] + ',' + n[2] + ',' + a + ')';
+      };
       const readColours = () => {
         const css = getComputedStyle(document.documentElement);
         const get = (n, fb) => css.getPropertyValue(n).trim() || fb;
         C.sea      = get('--adanc', '#0a1526');
         C.grid     = get('--linie', '#1b2c47');
         C.land     = get('--val2',  '#2f6f93');
-        C.edge     = get('--abis',  '#050a14');
+        // the coastline's own ink. NOT --abis: that one flips light and dark
+        // between the four worlds, and in the map's parchment world it is
+        // lighter than the land, so every border disappeared into it.
+        C.ink      = get('--tus',   '#06101f');
+        C.paper    = get('--pe',    '#f6eeda');
         C.pick     = get('--cyan',  '#4de3ff');
         C.pickEdge = get('--spuma', '#e8f1ff');
+        // how far the open ocean goes down at the edge of the sheet
+        // the warm and cool ends of the washes, from the world's own tokens
+        C.warm     = get('--linie', '#b49c72');
+        C.cool     = get('--cyan',  '#1f4b6b');
+        C.fade     = hexA(C.ink, 0.62);
       };
       readColours();
       // the world changes a fifth of a second after the round is built
@@ -1590,7 +1687,18 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
         if (starts.length > 14) break;
       }
       const hits = starts.concat(has, via).slice(0, 14);
-      if (!hits.length) { sug.style.display = 'none'; return; }
+      if (!hits.length) {
+        /* Nothing matched. The old build left TRIMITE dead here, so a player
+           who typed a real place that simply is not in this round's bank sat
+           looking at a button that would never light. Say what is happening
+           and let them send it: the host already scores an unknown answer as
+           "nu e pe listă", worth nothing, which is the honest outcome. */
+        sug.innerHTML = '';
+        const warn = el('div', 'nulist', T('nu e pe listă — poți trimite oricum'));
+        sug.appendChild(warn);
+        sug.style.display = '';
+        return;
+      }
       sug.style.display = '';
       hits.forEach(h => {
         const seen = (S.show && S.show[h]) || h;
@@ -1599,8 +1707,35 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
         sug.appendChild(d);
       });
     };
-    inp.addEventListener('input', () => { picked = null; go.disabled = true; paint(); });
-    go.onclick = () => { if (picked) submit(picked, (S.show && S.show[picked]) || picked); };
+    /* Two letters is enough to send. Picking a suggestion is a convenience,
+       never a gate: the one thing a quiz must never do is refuse an answer
+       without saying why. */
+    inp.addEventListener('input', () => {
+      picked = null;
+      go.disabled = inp.value.trim().length < 2;
+      paint();
+    });
+    inp.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !go.disabled) { e.preventDefault(); go.click(); }
+    });
+    go.onclick = () => {
+      if (picked) { submit(picked, (S.show && S.show[picked]) || picked); return; }
+      const raw = inp.value.trim();
+      if (raw.length < 2) return;
+      /* Typed, not picked. Resolve it against the round's own names and
+         their aliases first, so somebody who spells the answer out in full
+         -- or leaves the diacritics off -- is not punished for not tapping
+         the list. Only a genuine stranger goes through as typed. */
+      const q = norm(raw);
+      let hit = null;
+      for (const item of S.list) {
+        if (norm(item) === q) { hit = item; break; }
+        const alts = S.alias[item];
+        if (alts && alts.some(a => norm(a) === q)) { hit = item; break; }
+      }
+      if (hit) submit(hit, (S.show && S.show[hit]) || hit);
+      else submit(raw, raw);
+    };
   }
 
   // keep: leave the body alone and let the round show its own confirmation.
