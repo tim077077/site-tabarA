@@ -442,6 +442,18 @@ body[data-joined="1"] .lang{display:none}
    reads as a div, and a stack reads as a thing. */
 .card.fisa{box-shadow:4px 4px 0 0 color-mix(in srgb,var(--fisa) 80%,#000),
                       8px 8px 0 0 color-mix(in srgb,var(--fisa) 62%,#000)}
+/* The stake screen: a stack, with room kept at the foot for the clock. */
+body[data-rtype="miza"] #pBody{display:block;padding-bottom:64px}
+body[data-rtype="miza"] #pBody .explica{display:block}
+body[data-rtype="miza"] #pBody .grid{display:grid;gap:9px}
+body[data-rtype="miza"] #pBody>label{display:block;margin:12px 0 8px;text-align:center}
+/* On a round whose answer is a tap rather than a word, the action button
+   steps aside for the clock instead of sitting under it. */
+body[data-rtype="scara"] #pBody>.go,
+body[data-rtype="lumea"] #pBody>.go{margin-left:68px;width:calc(100% - 68px)}
+.tara.gol{opacity:.42;font-size:var(--s0);letter-spacing:var(--tr1)}
+/* The word PARIU is a heading for the rules, not the first word of them. */
+body[data-rtype="miza"] #pBody .explica b{display:block;margin-bottom:6px}
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 </style>
 
@@ -1336,7 +1348,12 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
        seconds and each of those re-ran this line and put the paper back. */
     /* the layout of the answer row depends on which game is being played,
        and CSS is the right place to decide that, not JavaScript */
-    document.body.dataset.rtype = (p.ph === 'wager') ? 'pariu' : (r.type || '');
+    /* The stake screen and the answer screen of a wager round are two
+       different layouts: one is a stack of explanation and buttons, the
+       other is a single answer row. Calling both 'pariu' put the flex
+       row meant for the answer onto the stack, and squeezed the rules
+       into a column one word wide. */
+    document.body.dataset.rtype = (p.ph === 'wager') ? 'miza' : (r.type || '');
     if (window.TEMA) TEMA(p.ph === 'reveal' ? 'rar'
                         : p.ph === 'wager'  ? 'pariu'
                         : (r.type || 'rar'));
@@ -1636,7 +1653,8 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
       wrap.appendChild(cv); b.appendChild(wrap);
       const hint = el('div', 'sfat', T('atinge o țară · + și − ca să mărești · trage ca să muți'));
       b.appendChild(hint);
-      const nameBox = el('div', 'tara', '—');
+      const nameBox = el('div', 'tara', T('atinge o țară'));
+      nameBox.classList.add('gol');
       b.appendChild(nameBox);
       const go = el('button', 'go', T('FIXEAZĂ')); go.disabled = true;
       b.appendChild(go);
@@ -1747,7 +1765,7 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
           lastTap = now; lastXY = { x: x, y: y };
           const hit = LUME.pick(v, x, y);
           if (hit) {
-            sel = hit; nameBox.textContent = CO(LUME.name(hit));
+            sel = hit; nameBox.textContent = CO(LUME.name(hit)); nameBox.classList.remove('gol');
             nameBox.classList.remove('apa');
             go.disabled = false; paint();
           } else {
@@ -1761,6 +1779,7 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
             waterT = setTimeout(() => {
               nameBox.classList.remove('apa');
               nameBox.textContent = sel ? CO(LUME.name(sel)) : T('atinge o țară');
+              nameBox.classList.toggle('gol', !sel);
             }, 1100);
           }
         }
