@@ -27,6 +27,7 @@
   --umbra:#050a14bb;     /* the vignette at the corners of the screen   */
   --pe:#050a14;          /* text standing ON the accent colour          */
   --sters:#3d4f6e;       /* a placeholder, barely there                 */
+  --chihlimbar:#e8b54a; /* the clock, once the time is worth noticing   */
   --fisa:#071020f0;      /* the card the round is printed on            */
   --stral:#4de3ff33;     /* the glow when a card is live                */
   --stral2:#4de3ff1f;    /* the wider, fainter half of that glow        */
@@ -348,6 +349,88 @@ label.auto select:focus{outline:none;border-color:var(--cyan)}label.auto .muted{
 button.opt.prea{opacity:.3;text-decoration:line-through;cursor:not-allowed}
 button.go.sel,button.go.sel:hover:not(:disabled){background:var(--cyan);color:var(--abis);
  border-color:var(--cyan);animation:none}
+
+/* ================================================================
+   THE DIVE SCREEN
+   Laid out the way Krillion lays its own out, because that layout
+   is doing real work: the two numbers that matter sit in the top
+   corners where nothing else competes, the progress is a row of
+   squares you read without counting, the prompt is a slab torn off
+   at the bottom, and the clock is a ring beside the answer box
+   rather than a hairline at the top of the screen that everybody
+   misses.
+   ================================================================ */
+
+/* ---- the two pills and the pips between them -------------------- */
+.bara{display:flex;align-items:flex-start;gap:9px}
+.pastila{background:var(--fisa);border:2px solid var(--linie);padding:7px 11px 8px;
+  min-width:78px;box-shadow:inset 0 1px 0 var(--lustru)}
+.pastila label{display:block;color:var(--scrum);font-size:var(--s0);
+  letter-spacing:var(--tr3);text-transform:uppercase;margin:0 0 2px}
+.pastila b{font-size:var(--s3);line-height:1;letter-spacing:var(--tr1)}
+.pastila i{font-size:var(--s1);font-style:normal;margin-left:1px}
+.pastila.st{color:var(--cyan)}
+.pastila.dr{color:var(--roz);text-align:right}
+.bara .mijloc{flex:1;min-width:0;text-align:center;padding-top:5px}
+.bara .mijloc .muted{font-size:var(--s0);letter-spacing:var(--tr2);
+  text-transform:uppercase;margin-top:5px}
+
+.pipuri{display:flex;gap:3px;justify-content:center;flex-wrap:wrap}
+.pipuri u{display:block;width:13px;height:13px;border:2px solid var(--linie);
+  background:var(--fund);text-decoration:none}
+.pipuri u.dus{background:var(--linie)}
+.pipuri u.acum{background:var(--roz);border-color:var(--roz);
+  box-shadow:0 0 0 1px var(--abis),0 0 9px var(--roz)}
+
+/* ---- the prompt, on a slab torn off along the bottom ------------ */
+.card.fisa{position:relative;padding:14px 16px 17px}
+.card.fisa .eticheta{color:var(--roz);font-size:var(--s0);letter-spacing:var(--tr3);
+  text-transform:uppercase;margin-bottom:9px}
+.card.fisa .big{line-height:1.22}
+.card.fisa .jos{margin-top:11px;color:var(--scrum);font-size:var(--s0);
+  letter-spacing:var(--tr2);text-transform:lowercase}
+/* the tear: a row of notches bitten out of the bottom edge */
+.card.fisa:after{content:'';position:absolute;left:0;right:0;bottom:-7px;height:7px;
+  background:var(--fisa);
+  -webkit-mask:repeating-linear-gradient(90deg,#000 0 9px,transparent 9px 15px);
+          mask:repeating-linear-gradient(90deg,#000 0 9px,transparent 9px 15px)}
+
+/* ---- the clock: a ring that empties ----------------------------- */
+.ceas{position:relative;width:62px;height:62px;flex:0 0 auto}
+.ceas svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ceas circle{fill:none;stroke-width:3}
+.ceas .pista{stroke:var(--linie)}
+.ceas .ac{stroke:var(--cyan);transition:stroke-dashoffset .2s linear}
+.ceas b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:var(--s3);color:var(--cyan);letter-spacing:0}
+.ceas.warn .ac,.ceas.warn b{stroke:var(--chihlimbar);color:var(--chihlimbar)}
+.ceas.crit .ac,.ceas.crit b{stroke:var(--roz);color:var(--roz)}
+.ceas.crit b{animation:bate .5s steps(2,end) infinite}
+@keyframes bate{0%,60%{opacity:1}61%,100%{opacity:.45}}
+
+/* ---- the answer row: ring, box, button, in one line -------------- */
+body[data-rtype="rar"] #pBody,
+body[data-rtype="pariu"] #pBody{position:relative;display:flex;align-items:center;gap:10px}
+body[data-rtype="rar"] #pBody>input,
+body[data-rtype="pariu"] #pBody>input{flex:1;min-width:0;text-transform:none}
+body[data-rtype="rar"] #pBody>.go,
+body[data-rtype="pariu"] #pBody>.go{width:auto;flex:0 0 auto;padding:16px 15px;
+  background:var(--roz);border-color:var(--roz);color:var(--abis)}
+body[data-rtype="rar"] #pBody>.go:disabled,
+body[data-rtype="pariu"] #pBody>.go:disabled{background:var(--fund);
+  border-color:var(--linie);color:var(--sters)}
+body[data-rtype="rar"] #pBody>.sug,
+body[data-rtype="pariu"] #pBody>.sug{position:absolute;left:72px;right:0;bottom:100%;
+  margin-bottom:9px;z-index:4}
+/* The clock sits in the bottom-left corner of the screen whatever is
+   being played, which is where Krillion keeps it: your thumb is already
+   there and so is your eye. On a text round the answer row is simply
+   indented to make room for it. */
+#pCeas{position:fixed;left:13px;z-index:6;width:58px;height:58px;
+  bottom:calc(13px + env(safe-area-inset-bottom))}
+body[data-rtype="rar"] #pBody,
+body[data-rtype="pariu"] #pBody{padding-left:68px;min-height:58px}
+
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 </style>
 
@@ -1072,23 +1155,39 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
   </div>
 
   <div id="pGame" class="hide">
-    <div class="hud">
-      <div class="nm"><span id="pWho">—</span><br><span class="rk" id="pRank"></span></div>
-      <div class="dp"><b id="pDepth">0</b> <i data-t="metri">metri</i></div>
+    <div class="bara">
+      <div class="pastila st">
+        <label data-t="adâncime">adâncime</label>
+        <b><span id="pDepth">0</span><i>m</i></b>
+      </div>
+      <div class="mijloc">
+        <div class="pipuri" id="pPips"></div>
+        <div class="muted" id="pRound">—</div>
+      </div>
+      <div class="pastila dr">
+        <label data-t="scor">scor</label>
+        <b id="pRank">—</b>
+      </div>
     </div>
-    <div class="ceas">
-      <div class="timer" id="pTimerBox"><i id="pTimer" style="width:100%"></i></div>
+
+    <div class="card fisa" id="pStage">
+      <div class="eticheta" id="pEtic">—</div>
+      <div class="big" id="pPrompt" data-t="se pregătește…">se pregătește…</div>
+      <div class="jos" id="pTag">▼ <span data-t="răspunsurile rare te duc mai adânc">răspunsurile rare te duc mai adânc</span> ▼</div>
+    </div>
+
+    <div id="pBody"></div>
+
+    <div class="ceas" id="pCeas">
+      <svg viewBox="0 0 44 44" aria-hidden="true">
+        <circle class="pista" cx="22" cy="22" r="19"></circle>
+        <circle class="ac" id="pTimer" cx="22" cy="22" r="19"></circle>
+      </svg>
       <b id="pSec"></b>
     </div>
-
-    <div class="card" id="pStage">
-      <div class="muted" id="pRound">—</div>
-      <div style="height:6px"></div>
-      <div class="big" id="pPrompt" data-t="se pregătește…">se pregătește…</div>
-      <div id="pBody"></div>
-    </div>
-
+    <div id="pTimerBox" class="hide"></div>
     <div class="muted" id="pNote"></div>
+    <div class="hide"><span id="pWho">—</span></div>
   </div>
   <!-- outside both screens: a guest who taps the wrong flag on the way in
        should not have to leave the room to put it right -->
@@ -1198,7 +1297,7 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
       $('#sondaMe').style.top = Math.min(97, me / 12000 * 100) + '%';
       const all = Object.values(p.scores || {}).sort((a, b) => b - a);
       const rank = all.indexOf(me) + 1;
-      $('#pRank').textContent = all.length > 1 ? T('locul ') + rank + T(' din ') + all.length : '';
+      $('#pRank').textContent = rank + '/' + all.length;
     }
     S.phase = p.ph;
 
@@ -1214,7 +1313,9 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
     }
 
     const r = p.r || {};
-    $('#pRound').textContent = T('runda ') + p.n + ' / ' + p.total + ' · ' + label(r.type);
+    $('#pRound').textContent = T('runda ') + p.n + T(' din ') + p.total;
+    $('#pEtic').textContent = (T('runda ') + p.n + T(' din ') + p.total + ' · ' + label(r.type)).toUpperCase();
+    pips(p.n, p.total);
     // Each kind of round has its own world; the wash handles the crossfade.
     // A wager keeps the table it is played on rather than borrowing the
     // colours of whatever round happens to come after it.
@@ -1222,6 +1323,9 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
        asked in -- and it has to be decided HERE, not only when the verdict
        message lands, because the host re-sends the state every three
        seconds and each of those re-ran this line and put the paper back. */
+    /* the layout of the answer row depends on which game is being played,
+       and CSS is the right place to decide that, not JavaScript */
+    document.body.dataset.rtype = (p.ph === 'wager') ? 'pariu' : (r.type || '');
     if (window.TEMA) TEMA(p.ph === 'reveal' ? 'rar'
                         : p.ph === 'wager'  ? 'pariu'
                         : (r.type || 'rar'));
@@ -2002,8 +2106,8 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
 
   function reveal(p) {
     stopTick();
-    $('#pTimer').style.width = '0%'; $('#pTimerBox').className = 'timer';
-    $('#pSec').textContent = ''; $('#pSec').className = '';
+    $('#pTimer').style.strokeDashoffset = RING;
+    $('#pCeas').className = 'ceas'; $('#pSec').textContent = '';
     const mine = (p.me || {})[S.id];
     if (S.callTimers) { S.callTimers.forEach(clearTimeout); S.callTimers = null; }
     /* The verdict is the moment you sink, so it happens in the water
@@ -2092,20 +2196,38 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
     go();
   }
 
+  /* A ring that empties, beside the answer box, where your eye already is
+     -- Krillion puts it there and it is the right place. The old nine-pixel
+     bar at the top of the screen was missed by everyone who played it. */
+  const RING = 2 * Math.PI * 19;
+  /* Seven little squares across the top, the one you are on lit. It is
+     the only thing on the screen that says how much of the night is left,
+     and a row of them reads at a glance where "runda 4 / 20" does not. */
+  function pips(n, total) {
+    const box = $('#pPips');
+    if (!box) return;
+    const want = Math.min(total || 0, 24);
+    if (box.childElementCount !== want) {
+      box.innerHTML = '';
+      for (let i = 0; i < want; i++) box.appendChild(el('u'));
+    }
+    [...box.children].forEach((u, i) => {
+      u.className = i + 1 < n ? 'dus' : i + 1 === n ? 'acum' : '';
+    });
+  }
+
   function startTick(total) {
     stopTick();
-    const box = $('#pTimerBox'), bar = $('#pTimer');
+    const arc = $('#pTimer'), ceas = $('#pCeas');
+    arc.style.strokeDasharray = RING;
     tick = setInterval(() => {
       const left = Math.max(0, endsAt - Date.now());
       const pc = Math.max(0, Math.min(100, left / (total * 1000) * 100));
-      bar.style.width = pc + '%';
-      // The bar alone is nine pixels at the top of the screen and people
-      // miss it. The number is the thing anyone actually reads.
+      arc.style.strokeDashoffset = RING * (1 - pc / 100);
       $('#pSec').textContent = Math.ceil(left / 1000);
-      box.className = 'timer' + (pc < 18 ? ' crit' : pc < 40 ? ' warn' : '');
-      $('#pSec').className = pc < 18 ? 'crit' : pc < 40 ? 'warn' : '';
+      ceas.className = 'ceas' + (pc < 18 ? ' crit' : pc < 40 ? ' warn' : '');
       if (left <= 0) stopTick();
-    }, 220);
+    }, 200);
   }
   function stopTick() { if (tick) clearInterval(tick); tick = null; }
 })();
@@ -2283,7 +2405,7 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
   const HEAD = 170;             // sky kept above the surface at the start
 
   let depthTarget = 0, depthNow = 0;
-  let snow = [], critters = [], vents = [];
+  let snow = [], critters = [], vents = [], kelp = [];
 
   const NUMF = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   // metres -> an absolute pixel on the whole water column
@@ -2322,7 +2444,20 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
   }
 
   function seedDeep() {
-    snow = []; critters = []; vents = [];
+    snow = []; critters = []; vents = []; kelp = [];
+    /* Kelp grows where the light is, so it belongs to the first few
+       hundred metres and scrolls away beneath you as you sink. Anchored
+       to the two edges, because the middle of the screen is where the
+       question is. */
+    for (let i = 0; i < 14; i++) {
+      const left = i % 2 === 0;
+      kelp.push({ m: 20 + rnd() * 460,
+                  x: left ? rnd() * 0.17 : 0.83 + rnd() * 0.17,
+                  h: 70 + rnd() * 120,
+                  leaves: 5 + Math.round(rnd() * 4),
+                  lean: (rnd() - 0.5) * 0.5,
+                  ph: rnd() * 6.283 });
+    }
     for (let i = 0; i < 90; i++) {
       snow.push({ x: rnd() * W, y: rnd() * H * 3, r: rnd() < 0.78 ? 1 : 2,
                   v: 0.10 + rnd() * 0.34, w: rnd() * 6.283 });
@@ -2552,6 +2687,135 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
       }
     }
     g.globalAlpha = 1;
+
+    kelpie(t, yOf);
+    rigla(t, yOf, mAt);
+    scafandru(t);
+  }
+
+  /* ---------------------------------------------------------------
+     Kelp. Two fronds of it at each edge, drawn as a stalk with leaves
+     stepping off it, swaying together on one slow phase so the whole
+     bed moves like one thing rather than fourteen separate plants.
+     --------------------------------------------------------------- */
+  function kelpie(t, yOf) {
+    for (const k of kelp) {
+      const base = yOf(k.m);
+      if (base < -k.h - 30 || base > H + 30) continue;
+      const x0 = k.x * W;
+      g.fillStyle = P.deep[Math.max(0, P.deep.length - 3)];
+      g.globalAlpha = 0.62;
+
+      /* Walk up the stalk one pixel row at a time and lay a short bar at
+         every row, so the stalk stays joined however much it sways. The
+         earlier version drew one tall bar per segment at that segment's
+         offset, which left the stalk in pieces like a ladder. */
+      const N = Math.round(k.h);
+      const px = new Array(N + 1);
+      for (let i = 0; i <= N; i++) {
+        const f = i / N;                                  // 0 at the holdfast
+        const sway = Math.sin(t * 0.00055 + k.ph + f * 2.1) * (2 + f * f * 13)
+                   + k.lean * k.h * f * f;
+        px[i] = Math.round(x0 + sway);
+        const y = Math.round(base - i);
+        if (y < -2 || y > H + 2) continue;
+        const w = f < 0.7 ? 5 : f < 0.9 ? 4 : 2;           // tapering to the tip
+        g.fillRect(px[i] - (w >> 1), y, w, 1);
+      }
+
+      /* Leaves: short blades stepping off the stalk, alternating sides and
+         angling upward the way a real frond does. */
+      /* Blades, not twigs. The first pass drew one-pixel strokes and the
+         whole bed read as bare winter branches; kelp is broad, so each
+         blade is four pixels thick and angles up off the stalk. */
+      const every = Math.max(10, Math.round(N / (k.leaves + 2)));
+      for (let i = every; i < N - 4; i += every) {
+        const f = i / N, y = Math.round(base - i);
+        if (y < -14 || y > H + 14) continue;
+        const left = ((i / every) | 0) % 2 === 0;
+        const len = Math.round(13 - f * 6);
+        for (let j = 1; j <= len; j++) {
+          const yy = y - Math.round(j * 0.6);
+          if (yy < -4 || yy > H + 4) continue;
+          const th = j < len - 2 ? 4 : 2;            // the blade narrows at its tip
+          g.fillRect(px[i] + (left ? -2 - j : 1 + j), yy, 1, th);
+        }
+      }
+      g.globalAlpha = 1;
+    }
+  }
+
+  /* ---------------------------------------------------------------
+     The depth ruler down the right-hand edge: a rail, a tick every
+     fifty metres, a longer one and a number every hundred. It is the
+     one piece of furniture that tells you the water is moving past
+     you rather than the colour simply changing.
+     --------------------------------------------------------------- */
+  function rigla(t, yOf, mAt) {
+    const x = W - 10;
+    g.fillStyle = P.motif;
+    g.globalAlpha = 0.26;
+    g.fillRect(x, 0, 1, H);
+    g.font = '9px ' + (getComputedStyle(document.documentElement)
+      .getPropertyValue('--px').trim() || 'monospace');
+    g.textAlign = 'right';
+    g.textBaseline = 'middle';
+    const top = Math.max(0, mAt(0)), bot = mAt(H);
+    const stepFor = d => d > 9000 ? 2000 : d > 3500 ? 1000 : d > 900 ? 250 : 50;
+    const step = stepFor(bot);
+    const first = Math.ceil(top / step) * step;
+    for (let m = first; m <= bot; m += step) {
+      const y = Math.round(yOf(m));
+      if (y < 4 || y > H - 4) continue;
+      const big = m % (step * 2) === 0;
+      g.globalAlpha = big ? 0.42 : 0.2;
+      g.fillRect(x - (big ? 7 : 4), y, big ? 7 : 4, 1);
+      if (big && m > 0) { g.globalAlpha = 0.4; g.fillText('-' + NUMF(m) + 'm', x - 10, y); }
+    }
+    g.globalAlpha = 1;
+    g.textAlign = 'left';
+  }
+
+  /* ---------------------------------------------------------------
+     You. A krill, holding its station while the ocean scrolls past --
+     which is the whole trick: the creature never moves, the water
+     does, and that is what reads as sinking. It kicks when the depth
+     is changing and drifts when it is not.
+     --------------------------------------------------------------- */
+  function scafandru(t) {
+    const y = Math.round(H * 0.62 + Math.sin(t * 0.0016) * 4);
+    const x = Math.round(W * 0.17);
+    const moving = Math.abs(depthTarget - depthNow) > 25;
+    const kick = moving ? Math.sin(t * 0.012) * 2 : Math.sin(t * 0.003) * 1;
+
+    // a trail of bubbles while it is actually descending
+    if (moving) {
+      g.fillStyle = '#ffffff';
+      for (let i = 0; i < 4; i++) {
+        const f = ((t * 0.00035 + i * 0.25) % 1);
+        g.globalAlpha = 0.3 * (1 - f);
+        const r = 1 + Math.round(f * 2);
+        g.fillRect(Math.round(x + 7 + Math.sin(f * 9 + i) * 4), Math.round(y - f * 46), r, r);
+      }
+      g.globalAlpha = 1;
+    }
+
+    const R = '#e7444f', RD = '#b32b38', W_ = '#ffffff', K = '#1a0d12';
+    g.fillStyle = R;
+    g.fillRect(x - 7, y - 3, 13, 6);                       // body
+    g.fillRect(x + 6, y - 2, 3, 4);                        // head
+    g.fillStyle = RD;
+    g.fillRect(x - 7, y + 2, 13, 1);                       // its shaded underside
+    g.fillRect(x - 10, y - 2 + Math.round(kick), 4, 4);    // tail, kicking
+    g.fillStyle = K;
+    g.fillRect(x + 7, y - 1, 1, 1);                        // eye
+    g.fillStyle = R;
+    g.fillRect(x + 9, y - 4, 1, 3); g.fillRect(x + 10, y - 6, 1, 3);   // antennae
+    g.fillStyle = RD;                                      // legs
+    for (let i = 0; i < 3; i++) g.fillRect(x - 4 + i * 4, y + 3, 1, 2 + Math.round(Math.sin(t * 0.009 + i) * 1));
+    // the hat, because it is the thirty-first of December
+    g.fillStyle = R;  g.fillRect(x + 4, y - 6, 6, 3);
+    g.fillStyle = W_; g.fillRect(x + 3, y - 4, 8, 2); g.fillRect(x + 9, y - 7, 2, 2);
   }
 
   /* The score, in metres, is where the camera wants to be. Called from the
