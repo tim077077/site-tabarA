@@ -403,7 +403,17 @@ button.go.sel,button.go.sel:hover:not(:disabled){background:var(--cyan);color:va
 .ceas .pista{stroke:var(--linie)}
 .ceas .ac{stroke:var(--cyan);transition:stroke-dashoffset .2s linear}
 .ceas b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-  font-size:var(--s3);color:var(--cyan);letter-spacing:0}
+  font-size:var(--s3);color:var(--cyan);letter-spacing:0;
+  /* The number is still carrying min-width:2.4em and text-align:right from
+     the old bar-shaped clock. On a 62px ring 2.4em is 67px, so the box grew
+     past the circle -- anchored at the left by inset:0 -- and took its
+     centre, and the digits, nearly two pixels to the right of the ring. */
+  min-width:0;text-align:center;
+  /* What is left is the font's own ink box -- Jersey 10's digits sit a
+     little left and high of their advance width, identically at one, two
+     and three digits, so one whole pixel cancels it. Whole, not 0.81: a
+     pixel font nudged by a fraction is a blurred pixel font. */
+  transform:translate(1px,0)}
 .ceas.warn .ac,.ceas.warn b{stroke:var(--chihlimbar);color:var(--chihlimbar)}
 .ceas.crit .ac,.ceas.crit b{stroke:var(--roz);color:var(--roz)}
 .ceas.crit b{animation:bate .5s steps(2,end) infinite}
@@ -454,6 +464,19 @@ body[data-rtype="lumea"] #pBody>.go{margin-left:68px;width:calc(100% - 68px)}
 .tara.gol{opacity:.42;font-size:var(--s0);letter-spacing:var(--tr1)}
 /* The word PARIU is a heading for the rules, not the first word of them. */
 body[data-rtype="miza"] #pBody .explica b{display:block;margin-bottom:6px}
+/* WHAT THE ROOM IS DOING -- under everything, on every round type. */
+.sala{margin-top:12px;display:flex;flex-direction:column;align-items:center;gap:6px;
+  font:400 var(--s0)/1.2 var(--px);letter-spacing:var(--tr1);color:var(--scrum)}
+.bara-sala{width:min(220px,62%);height:4px;background:color-mix(in srgb,var(--linie) 70%,transparent)}
+.bara-sala i{display:block;height:100%;background:var(--cyan);
+  transition:width .45s steps(8,end)}
+.sala.plin{color:var(--cyan)}
+.sala.plin .bara-sala i{background:var(--roz)}
+
+/* The answer you just sent, which was set in footnote grey. */
+.trimisul .big{color:var(--cyan);margin-top:6px}
+.trimisul .muted{margin-top:4px}
+
 /* THE LOBBY -- before the dive there is nothing to time. */
 body[data-rtype="lobby"] #pCeas{display:none}
 body[data-rtype="lobby"] #pBody{display:block}
@@ -463,6 +486,12 @@ body[data-rtype="lobby"] #pReadyN{margin-top:10px;text-align:center}
    being laid out with the rule meant for an answer row, which put the
    metres and the reason into two narrow columns at the foot of the sheet. */
 body[data-rtype="rezultat"] #pBody{display:block;padding:0 0 10px;text-align:center}
+/* The prompt card is centred in the free space (margin:auto 0), which is
+   right when the body is one answer box. On the map round the verdict is
+   struck onto a chart three hundred pixels tall, and that centring pushed
+   the chart -- and the score written on it -- clean off the bottom of the
+   phone. During a verdict the card sits at the top and the body follows. */
+body[data-rev="harta"] #pStage{margin:0;flex:0 0 auto}
 body[data-rtype="rezultat"] #pCeas{display:none}
 body[data-rtype="rezultat"] #pBody .tier{margin:6px 0 2px}
 body[data-rtype="rezultat"] #pBody .depthnum{margin:2px 0 8px}
@@ -1243,6 +1272,7 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
     </div>
     <div id="pTimerBox" class="hide"></div>
     <div class="muted" id="pNote"></div>
+    <div class="sala" id="pRoom"></div>
     <div class="hide"><span id="pWho">—</span></div>
   </div>
   <!-- outside both screens: a guest who taps the wrong flag on the way in
@@ -1356,6 +1386,27 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
       $('#pRank').textContent = rank + '/' + all.length;
     }
     S.phase = p.ph;
+
+    /* How much of the room is in. Once your answer is locked there is
+       nothing left to do, and with seventy people that wait is most of the
+       round. A count that climbs turns dead time into the tension of
+       watching the room come in -- and it is two numbers, never names, so
+       nobody learns what anyone answered. */
+    const room = $('#pRoom');
+    if (p.done != null && p.who > 1 && (p.ph === 'play' || p.ph === 'wager')) {
+      const f = Math.max(0, Math.min(1, p.done / p.who));
+      room.innerHTML = '';
+      const bar = el('div', 'bara-sala');
+      const fill = el('i'); fill.style.width = (f * 100) + '%';
+      bar.appendChild(fill);
+      room.appendChild(bar);
+      room.appendChild(el('span', '', p.done + ' / ' + p.who
+        + T(p.ph === 'wager' ? ' au mizat' : ' au trimis')));
+      room.classList.toggle('plin', p.done >= p.who);
+      room.style.display = '';
+    } else {
+      room.style.display = 'none';
+    }
 
     if (p.ph === 'lobby') {
       lobby(p);
@@ -2084,7 +2135,10 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
       return;
     }
     $('#pBody').innerHTML = '';
-    const d = el('div'); d.appendChild(el('div', 'rule'));
+    /* The thing you are anxious about for the next twenty seconds is the
+       word you just sent, and it was set in the small grey type reserved
+       for footnotes. */
+    const d = el('div', 'trimisul'); d.appendChild(el('div', 'rule'));
     d.appendChild(el('div', 'big', shown));
     d.appendChild(el('div', 'muted', T('trimis. nu se mai schimbă.')));
     $('#pBody').appendChild(d);
@@ -2245,10 +2299,14 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
     if (window.TEMA) TEMA('rar');
     // the map round keeps its chart and has the call struck onto it
     if (p.type === 'lumea' && S.chart && S.chart.cv.isConnected) {
+      /* This verdict is three hundred pixels of chart, not one line of
+         text, so the card above it must stop floating in the middle. */
+      document.body.dataset.rev = 'harta';
       if (p.answer) $('#pNote').textContent = p.answer;
       callOnChart(p, mine);
       return;
     }
+    document.body.dataset.rev = '';
     const b = $('#pBody'); b.innerHTML = '';
     b.appendChild(el('div', 'rule'));
     if (!mine) {
