@@ -141,6 +141,25 @@ label{display:block;color:var(--scrum);letter-spacing:var(--tr3);
   font-size:var(--s0);text-transform:uppercase;margin-bottom:7px}
 .rule{height:2px;background:var(--linie);margin:13px 0}
 .hint{color:var(--scrum);font-size:var(--s1);letter-spacing:var(--tr1);line-height:1.3}
+/* ---- the join screen, composed like a dive briefing -------------
+   Everything on the centre line, the title as wide as the phone will
+   allow, and the card pushed down the page so the waterline and the
+   boat on it are never covered. */
+#pJoin{flex:1;display:flex;flex-direction:column;gap:13px;text-align:center}
+#pJoin .cap{padding-top:4vh}
+#pJoin .logo{font-size:clamp(44px,17vw,88px);letter-spacing:.04em;margin-bottom:10px}
+#pJoin .sub{display:block;font-size:var(--s1)}
+/* The sky behind this line is full of white cloud, so the line has to
+   carry its own contrast rather than borrow the sky's. */
+#pJoin .regula{margin-top:14px;color:var(--cer);font-size:var(--s0);
+  letter-spacing:var(--tr1);line-height:1.5;padding:0 6px;
+  text-shadow:0 1px 0 var(--abis),0 -1px 0 var(--abis),1px 0 0 var(--abis),
+              -1px 0 0 var(--abis),0 0 7px var(--abis)}
+#pJoin .card{margin-top:auto;background:color-mix(in srgb,var(--fisa) 78%,transparent);
+  border-color:var(--cyan);box-shadow:0 0 0 1px var(--stral),0 0 26px var(--stral2)}
+#pJoin label{text-align:left}
+#pJoin .hint{margin-top:2px}
+@media (max-height:720px){#pJoin .cap{padding-top:1vh}#pJoin .logo{font-size:clamp(38px,13vw,62px)}}
 #pJoin{flex:1;display:flex;flex-direction:column;justify-content:center;gap:13px}
 .muted{color:var(--scrum)}
 .hide{display:none!important}
@@ -1029,9 +1048,11 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
 <div class="wrap">
 
   <div id="pJoin">
-    <h1 class="logo" data-w="ABISUL">ABISUL</h1>
-    <div class="sub" data-t="scufundarea de revelion">scufundarea de revelion</div>
-    <div class="rule"></div>
+    <div class="cap">
+      <h1 class="logo" data-w="ABISUL">ABISUL</h1>
+      <div class="sub" data-t="scufundarea de revelion">scufundarea de revelion</div>
+      <div class="regula"><span data-t="4 jocuri · răspunsurile rare te duc mai adânc">4 jocuri · răspunsurile rare te duc mai adânc</span></div>
+    </div>
     <div class="card">
       <label data-t="codul camerei">codul camerei</label>
       <input type="text" id="pCode" inputmode="latin" autocomplete="off" autocapitalize="characters"
@@ -1045,7 +1066,7 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
       <div style="height:8px"></div>
       <div class="muted" id="pErr"></div>
     </div>
-    <div class="hint"><span data-t="răspunsurile rare te duc mai adânc.">răspunsurile rare te duc mai adânc.</span><br><span data-t="cele evidente abia te clatină.">cele evidente abia te clatină.</span></div>
+    <div class="hint"><span data-t="cele evidente abia te clatină.">cele evidente abia te clatină.</span></div>
   </div>
 
   <div id="pGame" class="hide">
@@ -1137,7 +1158,8 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
     try { localStorage.setItem('adanc.name', name); } catch (e) {}
     err(T('mă conectez…'));
     S.chSt = Chan('adanc:' + code + ':st', onState, up => {
-      if (up) { err(''); $('#pJoin').classList.add('hide'); $('#pGame').classList.remove('hide'); hello(); }
+      if (up) { err(''); document.body.dataset.joined = '1';
+               $('#pJoin').classList.add('hide'); $('#pGame').classList.remove('hide'); hello(); }
       else err(T('conexiune pierdută — reîncerc…'));
     });
     $('#pWho').textContent = name;
@@ -2155,9 +2177,19 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
 
     seed = 7;
     clouds = [];
-    for (let i = 0; i < 5; i++) {
-      clouds.push({ x: rnd() * W, y: 4 + rnd() * (HOR - 22), w: 22 + rnd() * 30,
-                    h: 5 + Math.round(rnd() * 4), v: 0.035 + rnd() * 0.05 });
+    /* Krillion's sky is full of them, at every height, each one a little
+       stack of bars rather than a single slab -- that stack is what makes
+       a rectangle read as a cloud. `up` is how far above the waterline it
+       sits, as a fraction of the sky, so a cloud is never pinned to a band
+       that can fall off the top of a tall phone. */
+    for (let i = 0; i < 9; i++) {
+      const w = 26 + rnd() * 46;
+      clouds.push({ x: rnd() * (W + 80) - 40,
+                    up: 0.12 + rnd() * 0.82,
+                    w: w, h: 4 + Math.round(rnd() * 4),
+                    cap: 0.22 + rnd() * 0.3,          // where the upper lobe sits
+                    cw: 0.3 + rnd() * 0.28,           // how wide that lobe is
+                    v: 0.03 + rnd() * 0.055 });
     }
     bubbles = [];
     for (let i = 0; i < 40; i++) {
@@ -2381,26 +2413,53 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
     // ---- the surface, only while it is still in sight
     const ySurf = yOf(0);
     if (ySurf > -80 && ySurf < H + 40) {
+      /* how much page there is above the waterline, which is what the sun
+         and the clouds are placed against */
+      const sky = Math.max(1, Math.round(ySurf));
       const band = Math.max(1, Math.floor(Math.max(1, ySurf) / P.sky.length));
       for (let i = 0; i < P.sky.length; i++) {
         g.fillStyle = P.sky[i];
         const y0 = Math.round(ySurf) - (P.sky.length - i) * band;
         g.fillRect(0, y0, W, band + 1);
       }
+      const skyTop = Math.max(0, Math.round(ySurf) - sky);
       if (P.sun && ySurf > 40) {
-        g.fillStyle = P.sun; g.fillRect(W - 46, Math.round(ySurf) - 150, 13, 13);
-        g.fillStyle = '#ffffff55';
-        g.fillRect(W - 49, Math.round(ySurf) - 147, 19, 7);
-        g.fillRect(W - 43, Math.round(ySurf) - 153, 7, 19);
+        /* A disc, not a dot: built from rows so the edge steps the way a
+           low-resolution circle has to, then a soft corona over it. */
+        const R = 13, cx = W - 44, cy = skyTop + Math.round(sky * 0.62);
+        g.fillStyle = '#ffffff22';
+        for (let r = R + 7; r > R; r--) {
+          const dy = r;
+          for (let y = -dy; y <= dy; y++) {
+            const half = Math.round(Math.sqrt(Math.max(0, r * r - y * y)));
+            if (half > 0) g.fillRect(cx - half, cy + y, half * 2, 1);
+          }
+          break;
+        }
+        g.fillStyle = P.sun;
+        for (let y = -R; y <= R; y++) {
+          const half = Math.round(Math.sqrt(Math.max(0, R * R - y * y)));
+          if (half > 0) g.fillRect(cx - half, cy + y, half * 2, 1);
+        }
+        g.fillStyle = '#ffffff66';
+        for (let y = -R + 2; y <= R - 2; y += 4) {
+          const half = Math.round(Math.sqrt(Math.max(0, (R - 2) * (R - 2) - y * y)));
+          if (half > 0) g.fillRect(cx - half, cy + y, half * 2, 1);
+        }
       }
       for (const c of clouds) {
-        c.x += c.v; if (c.x > W + 40) c.x = -c.w - 10;
-        const y = Math.round(ySurf) - 190 + Math.round(c.y * 0.4);
-        if (y < -10) continue;
+        c.x += c.v; if (c.x > W + 50) c.x = -c.w - 20;
+        const y = skyTop + Math.round(sky * (1 - c.up));
+        if (y < -12 || y > ySurf - 4) continue;
         const x = Math.round(c.x), w = Math.round(c.w);
-        g.fillStyle = P.nor; g.fillRect(x, y, w, c.h);
-        g.fillRect(x + Math.round(w * .2), y - 2, Math.round(w * .34), 2);
-        g.fillStyle = P.nor2; g.fillRect(x, y + c.h, w - 3, 1);
+        g.fillStyle = P.nor;
+        g.fillRect(x, y, w, c.h);                                   // the body
+        const lw = Math.round(w * c.cw), lx = x + Math.round(w * c.cap);
+        g.fillRect(lx, y - 3, lw, 3);                               // the upper lobe
+        g.fillRect(lx + Math.round(lw * .3), y - 5, Math.round(lw * .45), 2);
+        g.fillStyle = P.nor2;
+        g.fillRect(x + 1, y + c.h, w - 3, 1);                       // the shaded underside
+        g.fillRect(lx + 1, y - 3, lw - 2, 1);
       }
       // the swell, and the boat you left behind riding it
       const ph = t * 0.0011, line = [];
@@ -2471,8 +2530,10 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
     }
 
     // ---- how deep you are, written faintly on the water
+    //      Not before the dive: on the join screen there is no depth to
+    //      report, and the labels only crowded the title.
     g.fillStyle = P.motif;
-    for (const q of ZONE) {
+    for (const q of (depthTarget > 0 || document.body.dataset.joined === '1' ? ZONE : [])) {
       const y = yOf(q.m);
       if (y < 10 || y > H - 10) continue;
       g.globalAlpha = 0.18;
