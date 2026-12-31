@@ -262,6 +262,7 @@ tr.top td{color:var(--t-krillion)}
 .tara.apa{color:var(--miss);opacity:.85}
 label.auto{display:flex;align-items:center;gap:8px;margin-top:10px;font:400 var(--s1)/1.4 var(--px);color:var(--scrum);cursor:pointer;user-select:none}label.auto input{width:15px;height:15px;accent-color:var(--cyan);cursor:pointer}label.auto .muted{font-size:var(--s0)}
 .tier.treapta{opacity:.5;transform:translateY(3px)}.tier.treapta.on{opacity:1;transform:none;animation:treapta .14s steps(2,end)}@keyframes treapta{from{opacity:.35;transform:translateY(4px)}to{opacity:1;transform:none}}
+.sug .oferta{display:flex;flex-wrap:wrap;align-items:baseline;gap:7px;padding:9px 10px;border:1px solid var(--cyan);border-radius:3px;cursor:pointer;background:var(--fisa)}.sug .oferta b{font:400 var(--s2)/1.2 var(--px);color:var(--cyan);letter-spacing:.02em}.sug .oferta .q,.sug .oferta .hint{font:400 var(--s0)/1.3 var(--px);color:var(--scrum)}.sug .oferta .hint{flex-basis:100%}
 .sug .nulist{color:var(--miss);font:400 var(--s1)/1.4 var(--px);cursor:default;opacity:.9}
 .zoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}
 .zoom button{width:40px;height:40px;padding:0;line-height:1;display:block;
@@ -1193,7 +1194,13 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
     // Each kind of round has its own world; the wash handles the crossfade.
     // A wager keeps the table it is played on rather than borrowing the
     // colours of whatever round happens to come after it.
-    if (window.TEMA) TEMA(p.ph === 'wager' ? 'pariu' : (r.type || 'rar'));
+    /* The verdict belongs in the water whatever world the question was
+       asked in -- and it has to be decided HERE, not only when the verdict
+       message lands, because the host re-sends the state every three
+       seconds and each of those re-ran this line and put the paper back. */
+    if (window.TEMA) TEMA(p.ph === 'reveal' ? 'rar'
+                        : p.ph === 'wager'  ? 'pariu'
+                        : (r.type || 'rar'));
 
     // during a wager there is no question yet, so the topic stands in its place
     const en = (S.lang === 'en' && r.en) ? r.en : {};
@@ -1693,78 +1700,121 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
     b.appendChild(el('div', '', '')).style.height = '10px';
     b.appendChild(go);
 
-    let picked = null;
-    const paint = () => {
-      const q = norm(inp.value);
-      sug.innerHTML = '';
-      if (q.length < 2) { sug.style.display = 'none'; return; }
-      /* Krillion's own matcher, read out of its bundle, keeps two buckets:
-         what you typed inside the displayed name first, then inside the
-         canonical name or one of its aliases. Ours splits the first bucket
-         again, because a name that STARTS with what you typed is almost
-         always the one you meant. An alias never adds an answer to the
-         list -- it is another way of reaching one already in it. */
-      const starts = [], has = [], via = [];
-      for (const item of S.list) {
-        const n = norm(item);
-        if (n.startsWith(q)) starts.push(item);
-        else if (n.includes(q)) has.push(item);
-        else {
-          const alts = S.alias[item];
-          if (alts && alts.some(a => norm(a).includes(q))) via.push(item);
+    /* ----------------------------------------------------------------
+       ANSWERING
+
+       The old box dropped a list of every answer containing what you had
+       typed, which is a different game: you stop recalling anything and
+       start reading. Krillion does not do that. You type a word and press
+       enter, and one of three things happens -- it is the answer and it
+       goes; it is nothing and it says so; or it is nearly a real answer
+       and it offers you that one, which a second enter sends.
+
+       The near-miss has to be strict or it becomes the list again by
+       another route. A candidate has to be a real typo of the answer:
+       within one or two characters for a short word, three for a long
+       one, and never more than a third of its length. "castravet" finds
+       castravete. "car" finds nothing.
+       ---------------------------------------------------------------- */
+
+    // how many single-character edits turn a into b, giving up once the
+    // count passes max -- the whole bank is walked per keystroke otherwise
+    const dist = (a, bb, max) => {
+      if (Math.abs(a.length - bb.length) > max) return max + 1;
+      let prev = Array.from({ length: bb.length + 1 }, (_, i) => i);
+      for (let i = 1; i <= a.length; i++) {
+        const row = [i];
+        let best = i;
+        for (let j = 1; j <= bb.length; j++) {
+          const c = Math.min(prev[j] + 1, row[j - 1] + 1,
+                             prev[j - 1] + (a[i - 1] === bb[j - 1] ? 0 : 1));
+          row[j] = c; if (c < best) best = c;
         }
-        if (starts.length > 14) break;
+        if (best > max) return max + 1;
+        prev = row;
       }
-      const hits = starts.concat(has, via).slice(0, 14);
-      if (!hits.length) {
-        /* Nothing matched. The old build left TRIMITE dead here, so a player
-           who typed a real place that simply is not in this round's bank sat
-           looking at a button that would never light. Say what is happening
-           and let them send it: the host already scores an unknown answer as
-           "nu e pe listă", worth nothing, which is the honest outcome. */
+      return prev[bb.length];
+    };
+
+    const exact = q => {
+      for (const item of S.list) {
+        if (norm(item) === q) return item;
+        const alts = S.alias[item];
+        if (alts && alts.some(a => norm(a) === q)) return item;
+      }
+      return null;
+    };
+
+    // the single closest real answer, or nothing. Never a list.
+    const near = q => {
+      const tol = q.length <= 4 ? 1 : q.length <= 8 ? 2 : 3;
+      let best = null, bestD = 99;
+      const look = (text, item) => {
+        const n = norm(text);
+        if (!n) return;
+        const cap = Math.min(tol, Math.floor(Math.max(n.length, q.length) / 3));
+        if (cap < 1) return;
+        const d = dist(q, n, cap);
+        if (d <= cap && (d < bestD || (d === bestD && best && n.length < norm(best).length))) {
+          bestD = d; best = item;
+        }
+      };
+      for (const item of S.list) {
+        look(item, item);
+        const alts = S.alias[item];
+        if (alts) for (const a of alts) look(a, item);
+      }
+      return best;
+    };
+
+    let offer = null;     // the answer being proposed, awaiting a second enter
+    let loose = false;    // or: send what was typed, unknown as it is
+    const clearState = () => { offer = null; loose = false; sug.innerHTML = ''; sug.style.display = 'none'; };
+
+    const seenName = item => (S.show && S.show[item]) || item;
+
+    const attempt = () => {
+      const raw = inp.value.trim();
+      if (raw.length < 2) return;
+      const q = norm(raw);
+
+      if (offer) { submit(offer, seenName(offer)); return; }
+      if (loose) { submit(raw, raw); return; }
+
+      const hit = exact(q);
+      if (hit) { submit(hit, seenName(hit)); return; }
+
+      const guess = near(q);
+      if (guess) {
+        offer = guess;
         sug.innerHTML = '';
-        const warn = el('div', 'nulist', T('nu e pe listă — poți trimite oricum'));
-        sug.appendChild(warn);
+        const box = el('div', 'oferta');
+        box.appendChild(el('span', 'q', T('ai vrut să spui')));
+        box.appendChild(el('b', '', seenName(guess)));
+        box.appendChild(el('span', 'hint', T('apasă din nou ca să trimiți')));
+        box.onclick = () => submit(guess, seenName(guess));
+        sug.appendChild(box);
         sug.style.display = '';
         return;
       }
+
+      loose = true;
+      sug.innerHTML = '';
+      const warn = el('div', 'nulist', T('nu e pe listă — apasă din nou ca să trimiți oricum'));
+      warn.onclick = () => submit(raw, raw);
+      sug.appendChild(warn);
       sug.style.display = '';
-      hits.forEach(h => {
-        const seen = (S.show && S.show[h]) || h;
-        const d = el('div', '', seen);
-        d.onclick = () => { picked = h; inp.value = seen; sug.style.display = 'none'; go.disabled = false; };
-        sug.appendChild(d);
-      });
     };
-    /* Two letters is enough to send. Picking a suggestion is a convenience,
-       never a gate: the one thing a quiz must never do is refuse an answer
-       without saying why. */
+
+    // typing again withdraws whatever was being proposed
     inp.addEventListener('input', () => {
-      picked = null;
+      clearState();
       go.disabled = inp.value.trim().length < 2;
-      paint();
     });
     inp.addEventListener('keydown', e => {
-      if (e.key === 'Enter' && !go.disabled) { e.preventDefault(); go.click(); }
+      if (e.key === 'Enter') { e.preventDefault(); if (!go.disabled) attempt(); }
     });
-    go.onclick = () => {
-      if (picked) { submit(picked, (S.show && S.show[picked]) || picked); return; }
-      const raw = inp.value.trim();
-      if (raw.length < 2) return;
-      /* Typed, not picked. Resolve it against the round's own names and
-         their aliases first, so somebody who spells the answer out in full
-         -- or leaves the diacritics off -- is not punished for not tapping
-         the list. Only a genuine stranger goes through as typed. */
-      const q = norm(raw);
-      let hit = null;
-      for (const item of S.list) {
-        if (norm(item) === q) { hit = item; break; }
-        const alts = S.alias[item];
-        if (alts && alts.some(a => norm(a) === q)) { hit = item; break; }
-      }
-      if (hit) submit(hit, (S.show && S.show[hit]) || hit);
-      else submit(raw, raw);
-    };
+    go.onclick = attempt;
   }
 
   // keep: leave the body alone and let the round show its own confirmation.
@@ -1932,6 +1982,12 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
     $('#pSec').textContent = ''; $('#pSec').className = '';
     const mine = (p.me || {})[S.id];
     if (S.callTimers) { S.callTimers.forEach(clearTimeout); S.callTimers = null; }
+    /* The verdict is the moment you sink, so it happens in the water
+       whatever world the question was asked in. Three of the four rounds
+       are played on paper, a desk or a chart, and on those the descent was
+       simply never on screen -- the one thing the whole score is a metaphor
+       for, invisible for three rounds out of four. */
+    if (window.TEMA) TEMA('rar');
     // the map round keeps its chart and has the call struck onto it
     if (p.type === 'lumea' && S.chart && S.chart.cv.isConnected) {
       if (p.answer) $('#pNote').textContent = p.answer;
