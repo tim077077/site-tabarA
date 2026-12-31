@@ -186,7 +186,8 @@ button.go{animation:gata 2.6s ease-in-out infinite}
 /* ---- the answer list -------------------------------------------- */
 .sug{border:2px solid var(--linie);border-top:0;max-height:38vh;overflow-y:auto;background:var(--fund)}
 .sug div{padding:11px 13px;cursor:pointer;border-bottom:1px solid var(--hair);letter-spacing:var(--tr1)}
-.sug div:hover,.sug div.on{background:var(--cyan);color:var(--pe)}
+.sug div.on{background:var(--cyan);color:var(--pe)}
+@media (hover:hover){.sug div:not(.nulist):not(.oferta):hover{background:var(--cyan);color:var(--pe)}}
 
 /* ---- the timer --------------------------------------------------- */
 /* the bar with the seconds beside it: the bar is the feel, the number is
@@ -375,8 +376,8 @@ button.go.sel,button.go.sel:hover:not(:disabled){background:var(--cyan);color:va
 .bara .mijloc .muted{font-size:var(--s0);letter-spacing:var(--tr2);
   text-transform:uppercase;margin-top:5px}
 
-.pipuri{display:flex;gap:3px;justify-content:center;flex-wrap:wrap}
-.pipuri u{display:block;width:13px;height:13px;border:2px solid var(--linie);
+.pipuri{display:flex;gap:3px;justify-content:center;flex-wrap:nowrap;width:100%}
+.pipuri u{display:block;flex:1 1 0;min-width:0;max-width:13px;height:11px;border:2px solid var(--linie);
   background:var(--fund);text-decoration:none}
 .pipuri u.dus{background:var(--linie)}
 .pipuri u.acum{background:var(--roz);border-color:var(--roz);
@@ -431,6 +432,16 @@ body[data-rtype="pariu"] #pBody>.sug{position:absolute;left:72px;right:0;bottom:
 body[data-rtype="rar"] #pBody,
 body[data-rtype="pariu"] #pBody{padding-left:68px;min-height:58px}
 
+.oferta .pereche{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;justify-content:center}
+.oferta .pereche i{font-style:normal;color:var(--cer);opacity:.62}
+.oferta .pereche .sageata{color:var(--roz);opacity:.9}
+.oferta .pereche b{color:var(--cyan)}
+body[data-joined="1"] .lang{display:none}
+/* The prompt slab sits on a short stack of its own, the way a card does when
+   it is one of several. Krillion's does the same; a single flat rectangle
+   reads as a div, and a stack reads as a thing. */
+.card.fisa{box-shadow:4px 4px 0 0 color-mix(in srgb,var(--fisa) 80%,#000),
+                      8px 8px 0 0 color-mix(in srgb,var(--fisa) 62%,#000)}
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 </style>
 
@@ -1915,14 +1926,25 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
       const guess = near(q);
       if (guess) {
         offer = guess;
+        const name = seenName(guess);
         sug.innerHTML = '';
         const box = el('div', 'oferta');
-        box.appendChild(el('span', 'q', T('ai vrut să spui')));
-        box.appendChild(el('b', '', seenName(guess)));
-        box.appendChild(el('span', 'hint', T('apasă din nou ca să trimiți')));
-        box.onclick = () => submit(guess, seenName(guess));
+        /* Both words, with what was typed first: you should be able to see
+           what the game thinks you meant and what you actually wrote, and
+           decide between them without retyping. */
+        const line = el('div', 'pereche');
+        line.appendChild(el('i', '', '„' + raw + '”'));
+        line.appendChild(el('span', 'sageata', '\u2192'));
+        line.appendChild(el('b', '', '„' + name + '”'));
+        box.appendChild(line);
+        box.appendChild(el('span', 'hint', T('apasă din nou ca să confirmi · sau schimbă')));
+        box.onclick = () => submit(guess, name);
         sug.appendChild(box);
         sug.style.display = '';
+        /* Put the proposed word in the box, so a second enter sends what you
+           can see rather than something held out of sight. Setting value from
+           script fires no input event, so this does not withdraw the offer. */
+        inp.value = name;
         return;
       }
 
@@ -2449,12 +2471,17 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
        hundred metres and scrolls away beneath you as you sink. Anchored
        to the two edges, because the middle of the screen is where the
        question is. */
-    for (let i = 0; i < 14; i++) {
+    /* The sheet is 459 pixels tall and the surface sits at 170, so at the
+       start of a dive only the first hundred and thirty metres are on it.
+       Seeded over three hundred, thirteen of the fourteen fronds had their
+       roots below the bottom edge and the bed was one lonely plant. Both
+       numbers here are measured against the canvas, not guessed. */
+    for (let i = 0; i < 12; i++) {
       const left = i % 2 === 0;
-      kelp.push({ m: 20 + rnd() * 460,
-                  x: left ? rnd() * 0.17 : 0.83 + rnd() * 0.17,
-                  h: 70 + rnd() * 120,
-                  leaves: 5 + Math.round(rnd() * 4),
+      kelp.push({ m: 18 + rnd() * 150,
+                  x: left ? 0.06 + rnd() * 0.15 : 0.79 + rnd() * 0.15,
+                  h: 58 + rnd() * 86,
+                  leaves: 0,
                   lean: (rnd() - 0.5) * 0.5,
                   ph: rnd() * 6.283 });
     }
@@ -2683,7 +2710,6 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
         g.textBaseline = 'bottom';
         g.fillText(nm, 8, Math.round(y) - 3);
         g.globalAlpha = 0.22;
-        g.fillText(NUMF(q.m) + ' m', 8, Math.round(y) + 13);
       }
     }
     g.globalAlpha = 1;
@@ -2699,9 +2725,12 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
      bed moves like one thing rather than fourteen separate plants.
      --------------------------------------------------------------- */
   function kelpie(t, yOf) {
+    /* Nothing grows out of the water. Without this the tallest fronds stood
+       up through the surface and into the sky. */
+    const surf = yOf(0) + 2;
     for (const k of kelp) {
       const base = yOf(k.m);
-      if (base < -k.h - 30 || base > H + 30) continue;
+      if (base < surf || base > H + 30) continue;
       const x0 = k.x * W;
       g.fillStyle = P.deep[Math.max(0, P.deep.length - 3)];
       g.globalAlpha = 0.62;
@@ -2718,27 +2747,30 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
                    + k.lean * k.h * f * f;
         px[i] = Math.round(x0 + sway);
         const y = Math.round(base - i);
-        if (y < -2 || y > H + 2) continue;
+        if (y < surf || y > H + 2) continue;
         const w = f < 0.7 ? 5 : f < 0.9 ? 4 : 2;           // tapering to the tip
         g.fillRect(px[i] - (w >> 1), y, w, 1);
       }
 
       /* Leaves: short blades stepping off the stalk, alternating sides and
          angling upward the way a real frond does. */
-      /* Blades, not twigs. The first pass drew one-pixel strokes and the
-         whole bed read as bare winter branches; kelp is broad, so each
-         blade is four pixels thick and angles up off the stalk. */
-      const every = Math.max(10, Math.round(N / (k.leaves + 2)));
-      for (let i = every; i < N - 4; i += every) {
+      /* A feather, not a branch. Blades come in pairs off the same point
+         and sweep up steeply, close together, all the way to the tip --
+         which is what makes a kelp frond read as one dense plant rather
+         than a bare winter twig. Alternating single blades, which is what
+         the first two passes drew, never will. */
+      const every = 8;
+      for (let i = 6; i < N - 3; i += every) {
         const f = i / N, y = Math.round(base - i);
-        if (y < -14 || y > H + 14) continue;
-        const left = ((i / every) | 0) % 2 === 0;
-        const len = Math.round(13 - f * 6);
-        for (let j = 1; j <= len; j++) {
-          const yy = y - Math.round(j * 0.6);
-          if (yy < -4 || yy > H + 4) continue;
-          const th = j < len - 2 ? 4 : 2;            // the blade narrows at its tip
-          g.fillRect(px[i] + (left ? -2 - j : 1 + j), yy, 1, th);
+        if (y < surf || y > H + 18) continue;
+        const len = Math.round(11 - f * 4);          // shorter towards the tip
+        for (const side of [-1, 1]) {
+          for (let j = 1; j <= len; j++) {
+            const yy = y - Math.round(j * 0.95);     // steeply up, near 45 degrees
+            if (yy < surf || yy > H + 4) continue;
+            const th = j < len - 1 ? 3 : 2;
+            g.fillRect(px[i] + side * (1 + j) - (side < 0 ? 1 : 0), yy, 1, th);
+          }
         }
       }
       g.globalAlpha = 1;
