@@ -1679,7 +1679,9 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
       function size() {
         const box = wrap.getBoundingClientRect();
         dpr = Math.min(2, window.devicePixelRatio || 1);
-        W = Math.max(220, Math.floor(box.width)); H = 250;
+        /* 250 everywhere left a tall screen mostly empty. */
+        W = Math.max(220, Math.floor(box.width));
+        H = Math.round(Math.min(Math.max(250, innerHeight * 0.28), 310));
         cv.width = W * dpr; cv.height = H * dpr;
         cv.style.width = W + 'px'; cv.style.height = H + 'px';
       }
@@ -1694,41 +1696,65 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
 
         const base = H - 34, room = base - 16;
         const L = lin();
-        // Framing on height alone sends things off the side: the Sun at a
-        // hundred Earths was cut in half by the right edge, and a whale is
-        // nearly three of its own heights long. Each thing says how wide it
-        // is per unit of height, and the view backs off until the wider of
-        // the two fits its half of the picture. A bar asks for no width.
+        /* Each thing says how wide it is per unit of height. Russia is six
+           and a half times wider than it is tall, and side by side -- each
+           thing in its own half of the panel -- that one number dragged
+           BOTH down to 37 pixels of the 200 on offer. The picture was using
+           a fifth of its own frame.
+
+           So the layout is chosen rather than fixed: measure what each
+           arrangement would give and take the better. Compact things stay
+           side by side on one floor, which is the clearer reading. Long
+           things stack, and each gets the full width instead of half. */
         const asA = window.SCARA ? SCARA.aspect(r, 'a') : 1;
         const asB = window.SCARA ? SCARA.aspect(r, 'b') : 1;
-        const span = Math.max(asA, asB * L);      // the widest, in height units
-        const kh = room / Math.max(1, L);
-        const kw = span > 0 ? (W * 0.44) / span : Infinity;
-        const k = Math.min(kh, kw);               // the view backs off
+        const A1 = Math.max(0.001, asA), B1 = Math.max(0.001, asB * L);
+        const PAD = 12, LBL = 30, GAP = 14;
+        const colA = get('--val2', '#2f6f93'), colB = get('--cyan', '#4de3ff');
+        const nameA = ((S.lang === 'en' && r.en && r.en.a) || r.a) || '';
+        const nameB = ((S.lang === 'en' && r.en && r.en.b) || r.b) || '';
+        const valA  = r.av != null ? NUM(r.av) + ' ' + (r.unit || '') : '';
+
+        const halfW = W * 0.46 - 6, fullW = W - PAD * 2;
+        const kSide  = Math.min(room / Math.max(1, L), halfW / A1, halfW / B1);
+        const kStack = Math.min((room - 2 * LBL - GAP) / (1 + L), fullW / A1, fullW / B1);
+        const stack  = kStack > kSide;
+        const k  = Math.max(1, stack ? kStack : kSide);
         const ha = Math.max(1, k), hb = Math.max(1, L * k);
-        // When width is what holds the view back -- a whale is three of its
-        // own heights long -- the picture has vertical slack and the pair
-        // sinks to the floor of an empty box. Sit them in the middle of it.
-        const floor = base - Math.max(0, (room - Math.max(ha, hb)) / 2);
-        const xa = W * 0.27, xb = W * 0.72;
-
-        g.strokeStyle = get('--linie', '#1b2c47'); g.lineWidth = 1;
-        g.beginPath(); g.moveTo(8, floor + .5); g.lineTo(W - 8, floor + .5); g.stroke();
-
-        if (window.SCARA) {
-          SCARA.thing(g, r, 'a', xa, floor, ha, get('--val2', '#2f6f93'));
-          SCARA.thing(g, r, 'b', xb, floor, hb, get('--cyan', '#4de3ff'));
-        }
 
         g.font = '11px ' + get('--px', 'monospace');
         g.textAlign = 'center';
-        g.fillStyle = get('--scrum', '#7f93b5');
-        g.fillText(((S.lang === 'en' && r.en && r.en.a) || r.a) || '', xa, floor + 15);
-        g.fillText((r.av != null ? NUM(r.av) + ' ' + (r.unit || '') : ''), xa, floor + 28);
-        g.fillStyle = get('--spuma', '#e8f1ff');
-        g.fillText(((S.lang === 'en' && r.en && r.en.b) || r.b) || '', xb, floor + 15);
-        g.fillStyle = get('--scrum', '#7f93b5');
-        g.fillText('= ?', xb, floor + 28);
+        g.strokeStyle = get('--linie', '#1b2c47'); g.lineWidth = 1;
+        const label = (x, y, n, v, lit) => {
+          g.fillStyle = lit ? get('--spuma', '#e8f1ff') : get('--scrum', '#7f93b5');
+          g.fillText(n, x, y + 15);
+          g.fillStyle = get('--scrum', '#7f93b5');
+          g.fillText(v, x, y + 28);
+        };
+
+        if (stack) {
+          const total = ha + hb + GAP + LBL * 2;
+          let y = 16 + Math.max(0, (room - total) / 2) + ha;
+          g.beginPath(); g.moveTo(PAD, y + .5); g.lineTo(W - PAD, y + .5); g.stroke();
+          if (window.SCARA) SCARA.thing(g, r, 'a', W / 2, y, ha, colA);
+          label(W / 2, y, nameA, valA, false);
+          y += LBL + GAP + hb;
+          g.beginPath(); g.moveTo(PAD, y + .5); g.lineTo(W - PAD, y + .5); g.stroke();
+          if (window.SCARA) SCARA.thing(g, r, 'b', W / 2, y, hb, colB);
+          label(W / 2, y, nameB, '= ?', true);
+        } else {
+          // When width is what holds the view back the picture has vertical
+          // slack and the pair sinks to the floor of an empty box.
+          const floor = base - Math.max(0, (room - Math.max(ha, hb)) / 2);
+          g.beginPath(); g.moveTo(8, floor + .5); g.lineTo(W - 8, floor + .5); g.stroke();
+          const xa = W * 0.27, xb = W * 0.72;
+          if (window.SCARA) {
+            SCARA.thing(g, r, 'a', xa, floor, ha, colA);
+            SCARA.thing(g, r, 'b', xb, floor, hb, colB);
+          }
+          label(xa, floor, nameA, valA, false);
+          label(xb, floor, nameB, '= ?', true);
+        }
       }
 
       function show() {
