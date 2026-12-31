@@ -260,6 +260,7 @@ tr.top td{color:var(--t-krillion)}
 /* the zoom pair, sitting on the chart itself */
 .harta{position:relative}
 .tara.apa{color:var(--miss);opacity:.85}
+.tier.treapta{opacity:.5;transform:translateY(3px)}.tier.treapta.on{opacity:1;transform:none;animation:treapta .14s steps(2,end)}@keyframes treapta{from{opacity:.35;transform:translateY(4px)}to{opacity:1;transform:none}}
 .sug .nulist{color:var(--miss);font:400 var(--s1)/1.4 var(--px);cursor:default;opacity:.9}
 .zoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}
 .zoom button{width:40px;height:40px;padding:0;line-height:1;display:block;
@@ -491,19 +492,33 @@ const el = (t, c, x) => { const n = document.createElement(t); if (c) n.classNam
   // of the world half as much height again on a phone screen.
   const LAT0 = 84, LAT1 = -60;
 
+  /* The world is 360 degrees across and 144 tall once the poles are cut, so
+     it is two and a half times wider than it is high. The old projection
+     stretched longitude to the canvas width and latitude to its height
+     SEPARATELY, which on a phone -- where the map is roughly square -- blew
+     every country up to two and a half times its proper height. Africa came
+     out looking like South America.
+
+     One scale for both axes now, chosen to fit the sheet, and the world
+     centred in whatever is left over. Open sea above and below is what a
+     chart looks like anyway. */
+  const WORLD_W = 360, WORLD_H = LAT0 - LAT1;
+
   function mkView(w, h) {
-    return { w: w, h: h, z: 1, ox: 0, oy: 0 };
+    const s = Math.min(w / WORLD_W, h / WORLD_H);
+    return { w: w, h: h, z: 1, ox: 0, oy: 0, s: s,
+             bx: (w - WORLD_W * s) / 2, by: (h - WORLD_H * s) / 2 };
   }
   function toXY(v, lon, lat) {
-    const x = (lon + 180) / 360 * v.w;
-    const y = (LAT0 - lat) / (LAT0 - LAT1) * v.h;
+    const x = v.bx + (lon + 180) * v.s;
+    const y = v.by + (LAT0 - lat) * v.s;
     return [(x - v.w / 2) * v.z + v.w / 2 + v.ox,
             (y - v.h / 2) * v.z + v.h / 2 + v.oy];
   }
   function toLonLat(v, px, py) {
     const x = (px - v.w / 2 - v.ox) / v.z + v.w / 2;
     const y = (py - v.h / 2 - v.oy) / v.z + v.h / 2;
-    return [x / v.w * 360 - 180, LAT0 - y / v.h * (LAT0 - LAT1)];
+    return [(x - v.bx) / v.s - 180, LAT0 - (y - v.by) / v.s];
   }
 
   function inRing(ring, lon, lat) {
@@ -606,15 +621,15 @@ const el = (t, c, x) => { const n = document.createElement(t); if (c) n.classNam
 
     // latitude lines, so the eye has something to hold on to
     cx.strokeStyle = cols.grid; cx.lineWidth = 1;
-    for (let la = 60; la >= -40; la -= 20) {
-      const a = toXY(v, -180, la), b = toXY(v, 180, la);
+    for (let la = 80; la >= -60; la -= 20) {
+      const a = toXY(v, -180, la);
       cx.beginPath(); cx.moveTo(0, Math.round(a[1]) + 0.5);
-      cx.lineTo(v.w, Math.round(b[1]) + 0.5); cx.stroke();
+      cx.lineTo(v.w, Math.round(a[1]) + 0.5); cx.stroke();
     }
-    for (let lo = -120; lo <= 120; lo += 60) {
-      const a = toXY(v, lo, LAT0), b = toXY(v, lo, LAT1);
+    for (let lo = -180; lo <= 180; lo += 30) {
+      const a = toXY(v, lo, LAT0);
       cx.beginPath(); cx.moveTo(Math.round(a[0]) + 0.5, 0);
-      cx.lineTo(Math.round(b[0]) + 0.5, v.h); cx.stroke();
+      cx.lineTo(Math.round(a[0]) + 0.5, v.h); cx.stroke();
     }
 
     for (const iso in LUME) {
@@ -1148,6 +1163,10 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
     const me = (p.scores || {})[S.id];
     if (me != null) {
       S.depth = me;
+      // the sea behind the card follows the score down: every answer that
+      // pays sinks the whole scene, and a round worth nothing leaves it
+      // hanging exactly where it was
+      if (window.ADANC) ADANC(me);
       $('#pDepth').textContent = NUM(me);
       $('#sonda').classList.remove('hide');
       $('#sondaMe').style.top = Math.min(97, me / 12000 * 100) + '%';
@@ -1256,7 +1275,9 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
   const label = t => ({ rar: 'RAR', lumea: 'LUMEA', scara: 'SCARA', pariu: 'PARIU' })[t] || '';
 
   function buildBody(ph, r) {
+    if (S.cardTimers) { S.cardTimers.forEach(clearTimeout); S.cardTimers = null; }
     if (S.callTimers) { S.callTimers.forEach(clearTimeout); S.callTimers = null; }
+    if (S.cardTimers) { S.cardTimers.forEach(clearTimeout); S.cardTimers = null; }
     S.chart = null; S.pinned = null;
     const b = $('#pBody'); b.innerHTML = ''; $('#pNote').textContent = '';
 
@@ -1513,7 +1534,14 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
            just under three fifths of the window leaves the pin button on
            screen without scrolling on a small phone. */
         const w = Math.max(240, Math.round(wrap.clientWidth));
-        const h = Math.round(Math.min(Math.max(w * 1.05, 300), innerHeight * 0.58));
+        /* The world is two and a half times wider than it is tall, so a
+           near-square sheet leaves most of itself as open sea. Wide enough
+           to waste little, tall enough to stay a comfortable target. */
+        /* The world is 360 wide by 144 tall, so a square-ish panel fits it
+           by width and leaves half the panel as empty sea -- the map itself
+           is no bigger for it, because width is what sets the scale.
+           Give it the world's shape plus room to pan when zoomed in. */
+        const h = Math.round(Math.min(Math.max(w * 0.58, 185), innerHeight * 0.46));
         cv.width = w; cv.height = h; cv.style.height = h + 'px';
         const keep = v ? { z: v.z, ox: v.ox, oy: v.oy } : null;
         v = LUME.view(w, h);
@@ -1916,23 +1944,56 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
       b.appendChild(t);
       b.appendChild(el('div', 'muted urca', T('n-ai trimis nimic')));
     } else {
+      /* The verdict used to be slammed down in one frame. The map round has
+         climbed the ladder rung by rung for a while now, and there was no
+         reason the other three should not: the climb is the whole suspense,
+         and it is what makes a Hăul feel different from a Plancton.
+
+         A miss climbs the WHOLE ladder before it falls, so the length of
+         the animation never tells you the answer early. */
       const holder = el('div'); holder.style.position = 'relative';
       const tierWord = (S.lang === 'en' && mine.tierEn) ? mine.tierEn : (mine.tier || '');
-      const t = el('div', 'tier lovit' + (mine.gem ? ' foil' : ''), (mine.emoji || '') + ' ' + tierWord);
-      if (!mine.gem) t.style.color = mine.color || 'var(--spuma)';
+      const t = el('div', 'tier');
       holder.appendChild(t);
-      if (mine.gain > 0) {
-        const ring = el('div', 'inel');
-        ring.style.borderColor = mine.color || 'var(--t-krillion)';
-        holder.appendChild(ring);
-        setTimeout(() => ring.remove(), 900);
-      }
       b.appendChild(holder);
       const num = el('div', 'depthnum');
       b.appendChild(num);
-      countTo(num, mine.gain);
-      if (mine.why) b.appendChild(el('div', 'muted urca', mine.why));
-      if (navigator.vibrate) { try { navigator.vibrate(mine.gain > 600 ? [18, 50, 30] : mine.gain > 0 ? 18 : 6); } catch (e) {} }
+      const whyBox = el('div', 'muted'); whyBox.style.opacity = '0';
+      if (mine.why) b.appendChild(whyBox);
+
+      const lad = (S.lang === 'en' && p.ladderEn) ? p.ladderEn : (p.ladder || []);
+      const cols = p.colors || [];
+      const miss = !mine.tier || mine.rung == null || mine.rung < 0;
+      const rungs = miss ? lad.length : Math.min(lad.length, mine.rung + 1);
+      const STEP = 165, SETTLE = 210;
+      S.cardTimers = [];
+      const at = (ms, fn) => S.cardTimers.push(setTimeout(fn, ms));
+
+      for (let i = 0; i < rungs; i++) {
+        at(i * STEP, () => {
+          t.textContent = lad[i];
+          t.style.color = cols[i] || 'var(--spuma)';
+          t.className = 'tier treapta';
+          void t.offsetWidth;
+          t.className = 'tier treapta on';
+        });
+      }
+      at(rungs * STEP + SETTLE, () => {
+        t.textContent = (mine.emoji || '') + ' ' + (miss ? T('RATAT') : tierWord);
+        t.style.color = miss ? 'var(--miss)' : (mine.color || 'var(--spuma)');
+        t.className = 'tier lovit' + (mine.gem ? ' foil' : '') + (miss ? ' scutura' : '');
+        if (mine.gain > 0) {
+          const ring = el('div', 'inel');
+          ring.style.borderColor = mine.color || 'var(--t-krillion)';
+          holder.appendChild(ring);
+          setTimeout(() => ring.remove(), 900);
+        }
+        countTo(num, mine.gain);
+        if (mine.why) { whyBox.textContent = mine.why; whyBox.className = 'muted urca'; whyBox.style.opacity = ''; }
+        if (navigator.vibrate) {
+          try { navigator.vibrate(mine.gain > 600 ? [18, 50, 30] : mine.gain > 0 ? 18 : 6); } catch (e) {}
+        }
+      });
     }
     if (p.answer) $('#pNote').textContent = p.answer;
   }
@@ -2042,7 +2103,7 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
                     h: 5 + Math.round(rnd() * 4), v: 0.035 + rnd() * 0.05 });
     }
     bubbles = [];
-    for (let i = 0; i < 26; i++) {
+    for (let i = 0; i < 40; i++) {
       bubbles.push({ x: rnd() * W, y: HOR + rnd() * (H - HOR), r: rnd() < 0.72 ? 1 : 2,
                      v: 0.1 + rnd() * 0.22, w: rnd() * 6.28 });
     }
@@ -2053,6 +2114,7 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
     }
     rays = [];
     for (let i = 0; i < 4; i++) rays.push({ x: rnd() * W, w: 9 + rnd() * 16, p: rnd() * 6.28 });
+    seedDeep();
   }
 
   /* a pixel sprite from ascii — one char, one pixel */
@@ -2087,69 +2149,294 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
     }
   }
 
-  function drawMare(t) {
-    const band = Math.max(1, Math.floor(HOR / P.sky.length));
-    for (let i = 0; i < P.sky.length; i++) {
-      g.fillStyle = P.sky[i];
-      g.fillRect(0, i * band, W, i === P.sky.length - 1 ? HOR - i * band : band);
-    }
-    if (P.sun) {
-      g.fillStyle = P.sun; g.fillRect(W - 46, 6, 13, 13);
-      g.fillStyle = '#ffffff55';
-      g.fillRect(W - 49, 9, 19, 7); g.fillRect(W - 43, 3, 7, 19);
-    }
-    for (const c of clouds) {
-      c.x += c.v; if (c.x > W + 40) c.x = -c.w - 10;
-      const x = Math.round(c.x), y = Math.round(c.y), w = Math.round(c.w), h = c.h;
-      g.fillStyle = P.nor;
-      g.fillRect(x, y, w, h);
-      g.fillRect(x + Math.round(w * .2), y - 2, Math.round(w * .34), 2);
-      g.fillRect(x + Math.round(w * .55), y - 3, Math.round(w * .22), 3);
-      g.fillStyle = P.nor2; g.fillRect(x, y + h, w - 3, 1);
-    }
-    const ph = t * 0.0011, top = [];
-    for (let x = 0; x < W; x++) {
-      const a = Math.sin(x * 0.19 + ph * 2.2) + Math.sin(x * 0.07 - ph * 1.4) * 0.7;
-      top[x] = HOR + Math.round(a * 1.6);
-    }
-    const bx = Math.round(W * (W / H > 1 ? 0.5 : 0.66));
-    const bob = Math.round(Math.sin(t * 0.0014) * 1.4);
-    sprite(g, BOAT, bx, top[bx] - 9 + bob, { '#': P.hull, 'P': P.flag });
 
-    const deep = H - HOR;
-    bands(P.deep, HOR, H, 1.35);
-    for (let x = 0; x < W; x++) {
-      const y = top[x];
-      if (y < HOR) { g.fillStyle = P.deep[0]; g.fillRect(x, y, 1, HOR - y); }
-      else { g.fillStyle = P.sky[P.sky.length - 1]; g.fillRect(x, HOR, 1, y - HOR); }
-      g.fillStyle = '#ffffff40'; g.fillRect(x, y, 1, 1);
+  /* ----------------------------------------------------------------
+     THE DESCENT
+
+     The sea used to be one picture: a boat on the surface, a few fish,
+     and it looked exactly the same whether you were on nothing or on
+     twelve thousand metres. That is the opposite of the point. The
+     score is already measured in metres, so the scene follows it down.
+
+     Five zones, which are the real ones oceanographers use, with the
+     life and the light that actually belong to each. The camera eases
+     towards your depth rather than cutting, so a good answer is felt as
+     a drop, and a round where you score nothing leaves you hanging
+     exactly where you were.
+     ---------------------------------------------------------------- */
+  const ZONE = [
+    { m:     0, key: 'lumina',  water: ['#8dcbe6', '#6ab2d6', '#4a97c2'], life: 'pesti',   lit: 1.00 },
+    { m:   200, key: 'amurg',   water: ['#2f6f93', '#255b7c', '#1b4a6b'], life: 'meduze',  lit: 0.55 },
+    { m:  1200, key: 'noapte',  water: ['#1b4a6b', '#163c57', '#113048'], life: 'calmar',  lit: 0.22 },
+    { m:  4000, key: 'abis',    water: ['#113048', '#0e2639', '#0b1e2e'], life: 'undita',  lit: 0.09 },
+    { m:  8000, key: 'groapa',  water: ['#0b1e2e', '#091825', '#07131e'], life: 'gura',    lit: 0.04 },
+  ];
+  // what each zone is called, for the faint line written on the water
+  const ZNAME = {
+    lumina: ['ZONA LUMINII', 'SUNLIGHT ZONE'],
+    amurg:  ['ZONA CREPUSCULARĂ', 'TWILIGHT ZONE'],
+    noapte: ['ZONA DE MIEZUL NOPȚII', 'MIDNIGHT ZONE'],
+    abis:   ['ZONA ABISALĂ', 'ABYSSAL ZONE'],
+    groapa: ['GROAPA', 'THE TRENCH'],
+  };
+  /* A metre near the surface is worth far more drawing than a metre at the
+     bottom. Flat pixels-per-metre gave the entire sunlight zone eighteen
+     pixels, so the boat was gone before the first answer landed and the
+     whole early game happened in black water.
+
+     Every zone gets the same height of sheet instead. Two hundred metres
+     of sunlight and six thousand of trench each read as one stretch, which
+     is how a cross-section in a book draws it, and it means the first
+     hundred-metre answer visibly moves you. */
+  const BAND = 430;             // pixels per zone
+  const HEAD = 170;             // sky kept above the surface at the start
+
+  let depthTarget = 0, depthNow = 0;
+  let snow = [], critters = [], vents = [];
+
+  const NUMF = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  // metres -> an absolute pixel on the whole water column
+  function pxOf(m) {
+    for (let i = 0; i < ZONE.length; i++) {
+      const lo = ZONE[i], hi = ZONE[i + 1];
+      if (!hi) return i * BAND + Math.min(BAND * 1.6, (m - lo.m) / 7000 * BAND);
+      if (m < hi.m) return i * BAND + (m - lo.m) / (hi.m - lo.m) * BAND;
     }
-    g.globalAlpha = 0.07;
-    for (const r of rays) {
-      const dx = Math.sin(t * 0.00032 + r.p) * 7;
-      g.fillStyle = P.ray;
-      const h = Math.round(deep * 0.62);
-      for (let i = 0; i < h; i += 2) {
-        const w = Math.max(1, Math.round(r.w * (1 - i / h)));
-        g.fillRect(Math.round(r.x + dx + i * 0.12), HOR + i, w, 2);
+    return 0;
+  }
+  function zoneAt(m) {
+    let z = ZONE[0];
+    for (const q of ZONE) if (m >= q.m) z = q;
+    return z;
+  }
+  // the water colour anywhere, blended across the boundary so the descent
+  // is a gradient and not five flat rooms
+  function waterAt(m, i) {
+    let lo = ZONE[0], hi = ZONE[0];
+    for (let k = 0; k < ZONE.length; k++) {
+      if (m >= ZONE[k].m) { lo = ZONE[k]; hi = ZONE[Math.min(ZONE.length - 1, k + 1)]; }
+    }
+    const span = Math.max(1, hi.m - lo.m);
+    const f = hi === lo ? 1 : Math.max(0, Math.min(1, (m - lo.m) / span));
+    return mix(lo.water[i], hi.water[i], f);
+  }
+  function mix(a, b, f) {
+    const pa = hx(a), pb = hx(b);
+    return '#' + [0,1,2].map(i =>
+      Math.round(pa[i] + (pb[i] - pa[i]) * f).toString(16).padStart(2, '0')).join('');
+  }
+  function hx(h) {
+    h = h.replace('#', '');
+    return [parseInt(h.slice(0,2),16), parseInt(h.slice(2,4),16), parseInt(h.slice(4,6),16)];
+  }
+
+  function seedDeep() {
+    snow = []; critters = []; vents = [];
+    for (let i = 0; i < 90; i++) {
+      snow.push({ x: rnd() * W, y: rnd() * H * 3, r: rnd() < 0.78 ? 1 : 2,
+                  v: 0.10 + rnd() * 0.34, w: rnd() * 6.283 });
+    }
+    // every creature owns a depth, so you meet it on the way past
+    for (let i = 0; i < 26; i++) {
+      const m = rnd() * 14000;
+      critters.push({ m: m, x: rnd() * W, v: 0.10 + rnd() * 0.42,
+                      d: rnd() < 0.5 ? -1 : 1, w: rnd() * 6.283,
+                      kind: zoneAt(m).life, big: rnd() < 0.3, p: rnd() * 6.283 });
+    }
+    for (let i = 0; i < 5; i++) vents.push({ m: 8600 + rnd() * 6000, x: rnd() * W, w: rnd() * 6.283 });
+  }
+
+  /* Small pixel bodies, drawn straight rather than from a sprite sheet so
+     each zone's animal can move the way that animal moves. */
+  function critter(c, x, y, t, col, glow) {
+    const s = c.big ? 2 : 1;
+    g.fillStyle = col;
+    if (c.kind === 'pesti') {
+      g.fillRect(x, y, 5 * s, 2 * s);
+      g.fillRect(x + (c.d > 0 ? -2 * s : 5 * s), y, 2 * s, 2 * s);
+      g.fillRect(x + 1 * s, y - 1 * s, 2 * s, 1 * s);
+    } else if (c.kind === 'meduze') {
+      const b = Math.sin(t * 0.0022 + c.w);
+      const w = 6 * s + Math.round(b * 1.5);
+      g.fillRect(x, y, w, 2 * s);
+      g.fillRect(x + 1, y - 1 * s, w - 2, 1 * s);
+      g.globalAlpha *= 0.55;
+      for (let i = 0; i < 4; i++) {
+        const tl = 4 * s + Math.round(Math.sin(t * 0.003 + i + c.w) * 2);
+        g.fillRect(x + 1 + i * Math.max(1, Math.round((w - 2) / 4)), y + 2 * s, 1, tl);
+      }
+      g.globalAlpha /= 0.55;
+    } else if (c.kind === 'calmar') {
+      g.fillRect(x + 1, y - 3 * s, 3 * s, 4 * s);
+      g.fillRect(x, y + 1 * s, 5 * s, 1 * s);
+      for (let i = 0; i < 5; i++) {
+        const tl = 3 * s + Math.round(Math.sin(t * 0.0035 + i * 1.3 + c.w) * 2);
+        g.fillRect(x + i, y + 2 * s, 1, tl);
+      }
+    } else if (c.kind === 'undita') {
+      // the anglerfish: a body you can barely see and a lamp you cannot miss
+      g.fillRect(x, y, 7 * s, 4 * s);
+      g.fillRect(x + (c.d > 0 ? -2 : 7 * s), y + 1, 2, 2 * s);
+      g.fillStyle = glow;
+      const bob = Math.round(Math.sin(t * 0.0026 + c.p) * 2);
+      g.fillRect(x + 2, y - 5 * s + bob, 1, 5 * s);
+      g.fillRect(x + 1, y - 7 * s + bob, 3, 2);
+    } else {
+      // the gulper: all mouth
+      g.fillRect(x, y, 2 * s, 5 * s);
+      g.fillRect(x + 2 * s, y + 1, 7 * s, 2 * s);
+      g.fillStyle = glow;
+      g.fillRect(x + 9 * s, y + 1, 1, 1);
+    }
+  }
+
+  function drawMare(t) {
+    // ease towards the score, so every answer is a visible drop
+    depthNow += (depthTarget - depthNow) * 0.035;
+    if (Math.abs(depthTarget - depthNow) < 0.6) depthNow = depthTarget;
+    const cam = pxOf(depthNow) - HEAD;        // pixel at the top of the sheet
+    const yOf = m => pxOf(m) - cam;
+    // what depth a given line of the sheet is at, by walking back through
+    // the bands -- needed for the water colour, which is per line
+    const mAt = y => {
+      const px = y + cam, i = Math.max(0, Math.min(ZONE.length - 1, Math.floor(px / BAND)));
+      const lo = ZONE[i], hi = ZONE[i + 1];
+      const f = (px - i * BAND) / BAND;
+      return hi ? lo.m + f * (hi.m - lo.m) : lo.m + f * 7000;
+    };
+    const top = Math.max(0, mAt(0)), bot = mAt(H);
+
+    // ---- the water itself, a band every eight pixels so the gradient is
+    // honest to the depth at that line rather than to the zone as a whole
+    for (let y = 0; y < H; y += 8) {
+      g.fillStyle = waterAt(Math.max(0, mAt(y)), 1);
+      g.fillRect(0, y, W, 8);
+    }
+    // a lighter wash near the top of the sheet and a darker one at the foot
+    const gr = g.createLinearGradient(0, 0, 0, H);
+    gr.addColorStop(0, waterAt(top, 0));
+    gr.addColorStop(0.5, 'rgba(0,0,0,0)');
+    gr.addColorStop(1, waterAt(bot, 2));
+    g.globalAlpha = 0.55; g.fillStyle = gr; g.fillRect(0, 0, W, H); g.globalAlpha = 1;
+
+    const lit = zoneAt(top).lit;
+
+    // ---- the surface, only while it is still in sight
+    const ySurf = yOf(0);
+    if (ySurf > -80 && ySurf < H + 40) {
+      const band = Math.max(1, Math.floor(Math.max(1, ySurf) / P.sky.length));
+      for (let i = 0; i < P.sky.length; i++) {
+        g.fillStyle = P.sky[i];
+        const y0 = Math.round(ySurf) - (P.sky.length - i) * band;
+        g.fillRect(0, y0, W, band + 1);
+      }
+      if (P.sun && ySurf > 40) {
+        g.fillStyle = P.sun; g.fillRect(W - 46, Math.round(ySurf) - 150, 13, 13);
+        g.fillStyle = '#ffffff55';
+        g.fillRect(W - 49, Math.round(ySurf) - 147, 19, 7);
+        g.fillRect(W - 43, Math.round(ySurf) - 153, 7, 19);
+      }
+      for (const c of clouds) {
+        c.x += c.v; if (c.x > W + 40) c.x = -c.w - 10;
+        const y = Math.round(ySurf) - 190 + Math.round(c.y * 0.4);
+        if (y < -10) continue;
+        const x = Math.round(c.x), w = Math.round(c.w);
+        g.fillStyle = P.nor; g.fillRect(x, y, w, c.h);
+        g.fillRect(x + Math.round(w * .2), y - 2, Math.round(w * .34), 2);
+        g.fillStyle = P.nor2; g.fillRect(x, y + c.h, w - 3, 1);
+      }
+      // the swell, and the boat you left behind riding it
+      const ph = t * 0.0011, line = [];
+      for (let x = 0; x < W; x++) {
+        const a = Math.sin(x * 0.19 + ph * 2.2) + Math.sin(x * 0.07 - ph * 1.4) * 0.7;
+        line[x] = Math.round(ySurf + a * 1.6);
+      }
+      const bx = Math.round(W * 0.5);
+      const bob = Math.round(Math.sin(t * 0.0014) * 1.4);
+      sprite(g, BOAT, bx, line[bx] - 9 + bob, { '#': P.hull, 'P': P.flag });
+      for (let x = 0; x < W; x++) {
+        const y = line[x];
+        if (y < ySurf) { g.fillStyle = waterAt(0, 0); g.fillRect(x, y, 1, Math.round(ySurf) - y); }
+        g.fillStyle = '#ffffff55'; g.fillRect(x, y, 1, 1);
+      }
+      // sunbeams, which only exist near the surface
+      g.globalAlpha = 0.08 * lit;
+      for (const r of rays) {
+        const dx = Math.sin(t * 0.00032 + r.p) * 7;
+        g.fillStyle = P.ray;
+        const hh = Math.round(260 * lit);
+        for (let i = 0; i < hh; i += 2) {
+          const w = Math.max(1, Math.round(r.w * (1 - i / hh)));
+          g.fillRect(Math.round(r.x + dx + i * 0.12), Math.round(ySurf) + i, w, 2);
+        }
+      }
+      g.globalAlpha = 1;
+    }
+
+    // ---- marine snow: the one thing that falls at every depth, and the
+    // thing that tells you the sheet is moving at all
+    for (const f of snow) {
+      f.y += f.v;
+      const y = ((f.y - cam * 0.5) % (H + 40) + H + 40) % (H + 40) - 20;
+      g.globalAlpha = 0.10 + 0.26 * (1 - lit * 0.6);
+      g.fillStyle = P.spark;
+      g.fillRect(Math.round(f.x + Math.sin(t * 0.0008 + f.w) * 2), Math.round(y), f.r, f.r);
+    }
+    g.globalAlpha = 1;
+
+    // ---- whatever lives at this depth, met on the way past
+    for (const c of critters) {
+      const y = yOf(c.m);
+      if (y < -24 || y > H + 24) continue;
+      c.x += c.v * c.d;
+      if (c.x > W + 12) c.x = -12;
+      if (c.x < -12) c.x = W + 12;
+      const yy = Math.round(y + Math.sin(t * 0.0013 + c.w) * 2);
+      g.globalAlpha = 0.62 + 0.34 * Math.min(1, (H - Math.abs(y - H / 2)) / H);
+      critter(c, Math.round(c.x), yy, t, P.motif, P.flag);
+      g.globalAlpha = 1;
+    }
+
+    // ---- the floor of the trench, if you have got that far down
+    for (const vt of vents) {
+      const y = yOf(vt.m);
+      if (y < -40 || y > H + 20) continue;
+      g.fillStyle = '#05080e';
+      g.fillRect(Math.round(vt.x) - 9, Math.round(y), 18, 22);
+      g.fillRect(Math.round(vt.x) - 5, Math.round(y) - 7, 10, 8);
+      for (let i = 0; i < 7; i++) {
+        const pu = Math.sin(t * 0.0016 + i * 0.8 + vt.w);
+        g.globalAlpha = 0.20 + 0.3 * (1 - i / 7);
+        g.fillStyle = '#b9c6d4';
+        g.fillRect(Math.round(vt.x) - 2 + Math.round(pu * (1 + i)), Math.round(y) - 10 - i * 5, 3, 4);
+      }
+      g.globalAlpha = 1;
+    }
+
+    // ---- how deep you are, written faintly on the water
+    g.fillStyle = P.motif;
+    for (const q of ZONE) {
+      const y = yOf(q.m);
+      if (y < 10 || y > H - 10) continue;
+      g.globalAlpha = 0.18;
+      for (let x = 0; x < W; x += 6) g.fillRect(x, Math.round(y), 3, 1);
+      const nm = (ZNAME[q.key] || ['', ''])[document.documentElement.lang === 'en' ? 1 : 0];
+      if (nm) {
+        g.globalAlpha = 0.30;
+        g.font = '10px ' + (getComputedStyle(document.documentElement)
+          .getPropertyValue('--px').trim() || 'monospace');
+        g.textBaseline = 'bottom';
+        g.fillText(nm, 8, Math.round(y) - 3);
+        g.globalAlpha = 0.22;
+        g.fillText(NUMF(q.m) + ' m', 8, Math.round(y) + 13);
       }
     }
     g.globalAlpha = 1;
-    for (const f of fish) {
-      f.x += f.v * f.d;
-      if (f.x > W + 8) f.x = -8; if (f.x < -8) f.x = W + 8;
-      const y = Math.round(f.y + Math.sin(t * 0.0013 + f.w) * 1.6);
-      g.globalAlpha = 0.3 + Math.min(1, (H - y) / (deep * 0.9)) * 0.45;
-      sprite(g, f.big ? PESTE2 : PESTE, Math.round(f.x), y, { '#': P.motif });
-      g.globalAlpha = 1;
-    }
-    for (const b of bubbles) {
-      b.y -= b.v;
-      if (b.y < HOR) { b.y = H + 2; b.x = rnd() * W; }
-      g.fillStyle = P.spark;
-      g.fillRect(Math.round(b.x + Math.sin(t * 0.0018 + b.w) * 2), Math.round(b.y), b.r, b.r);
-    }
   }
+
+  /* The score, in metres, is where the camera wants to be. Called from the
+     player page whenever a round pays out. */
+  function setAdanc(m) { depthTarget = Math.max(0, +m || 0); }
 
   /* A flat field with its own ornament drifting across it. The chart,
      the measuring sheet and the card table are the same picture wearing
@@ -2217,6 +2504,7 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
     }, 210);
   }
   window.TEMA = setTema;
+  window.ADANC = setAdanc;
 
   let last = 0;
   function loop(t) {
