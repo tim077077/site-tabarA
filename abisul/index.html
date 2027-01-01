@@ -838,18 +838,33 @@ body[data-rev="sondaj"] #pCeas,body[data-rev="sondaj"] .hint{display:none}
   body[data-joined="1"] .panou.spread{padding:10px 10px 4px}body[data-joined="1"] .panou .spread-track,body[data-joined="1"] .panou .spread-n{margin-top:5px}
   body[data-joined="1"] .panou .spread-track{height:12px}}
 
-/* podium */
-.podium{display:flex;align-items:flex-end;justify-content:center;gap:12px;height:min(56vh,620px);margin-top:10px}
-.podium .loc{flex:1;min-width:0;text-align:center;display:flex;flex-direction:column;justify-content:flex-end;height:100%;
-  animation:raspuns-sus .5s cubic-bezier(.2,.9,.3,1) both}
-.podium .nume{font-size:clamp(24px,2.9vw,48px);line-height:1.05;padding-bottom:10px;overflow-wrap:anywhere;color:var(--spuma)}
-.podium .stalp{display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:14px;color:#fff;
-  background:var(--k);box-shadow:inset 0 6px 0 #ffffff3d;transform-origin:bottom;animation:stalp .6s cubic-bezier(.2,.9,.3,1) both}
-.podium .stalp b{font:400 clamp(54px,6vw,96px)/.9 var(--px)}.podium .stalp span{font-size:var(--s2)}
-.loc1{--k:#a86f00;order:0}.loc2{--k:#56708f}.loc3{--k:#8a4a22}
-.loc1 .stalp{height:68%}.loc2 .stalp{height:50%}.loc3 .stalp{height:38%}
-.loc3,.loc3 .stalp{animation-delay:.4s}.loc2,.loc2 .stalp{animation-delay:1.9s}.loc1,.loc1 .stalp{animation-delay:3.9s}
-@keyframes stalp{from{transform:scaleY(0)}}
+/* podium: a small canvas blown up, with real text over it */
+.podv{position:fixed;inset:0;z-index:5;overflow:hidden;background:#0b1220;font-family:var(--px)}
+.podv canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.podv>div{position:absolute;transform:translateX(-50%);text-align:center;color:#fff}
+.podv .pod-titlu{top:3.2vh;left:50%;font-size:clamp(40px,9vh,104px);line-height:1;letter-spacing:.06em;color:#fff3c9;text-shadow:0 .07em 0 #00000073}
+.podv .pod-nume{transform:translate(-50%,-100%);font-size:clamp(20px,4vh,46px);line-height:1;padding:.14em .2em .1em;background:#06101cd9;border:2px solid #ffffff59;opacity:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.podv .pod-nume.p1{border-color:#f4c14d;color:#ffe08a;font-size:clamp(22px,4.5vh,52px)}
+.podv .pod-nume.on{opacity:1;animation:podnume .45s var(--snap) both}
+@keyframes podnume{0%{scale:.3}60%{scale:1.15}100%{scale:1}}
+.pod-r5 .pod-nr,.pod-r5 .pod-pct{color:#17414f;text-shadow:none}
+html[data-tema="r5"] .clasament .rand{background:#0a212b}html[data-tema="r5"] .clasament .rand.eu{background:#3d2a1c}
+.podv .pod-nr{font-size:clamp(40px,8.6vh,100px);line-height:.9;opacity:0;text-shadow:0 .06em 0 #0000008c}
+.podv .pod-nr.on,.podv .pod-pct.on{opacity:1}
+.podv .pod-pct{font-size:clamp(18px,3.5vh,40px);line-height:1;opacity:0;text-shadow:0 2px 0 #000000b3,0 0 6px #000000b3}
+.podv .pod-rest{transform:none;top:3.2vh;right:2vw;width:min(23vw,420px);text-align:left;font-size:clamp(17px,2.7vh,30px);line-height:1.1;visibility:hidden}
+.podv .pod-rest.on{visibility:visible}
+.podv .pod-rest div{display:grid;grid-template-columns:1.5em minmax(0,1fr) auto;gap:.4em;padding:.3em .5em .22em;margin-bottom:4px;background:#06101cd9}
+.podv .pod-rest.on div{animation:raspuns-sus .4s var(--out) both}
+.podv .pod-rest span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.podv .pod-rest span:first-child{color:#9fc3d6}.podv .pod-rest span:last-child{color:#ffe08a}
+.podv.mic{position:relative;inset:auto;height:clamp(200px,34vh,290px);border:2px solid #ffffff40;margin-bottom:10px}
+.podv.mic .pod-nume{font-size:17px;border-width:1px;padding:2px 2px 1px}.podv.mic .pod-nume.p1{font-size:19px}
+.podv.mic .pod-nr{font-size:26px}.podv.mic .pod-pct{font-size:16px}
+.clasament.tarziu{animation:raspuns-sus .5s var(--out) 7.4s both}
+body[data-phase="end"] .hostgrid{visibility:hidden}
+body[data-phase="end"] .host .comenzi{position:fixed;z-index:6;left:50%;bottom:2.4vh;transform:translateX(-50%);width:min(520px,60vw);margin:0}
+body[data-phase="end"] .unelte{left:16px;transform:none}
 body[data-phase="end"] #hGame>.row:first-child,body[data-phase="end"] .comenzi .mic,body[data-phase="end"] .ceasg,body[data-phase="end"] #hRevealCard{display:none}
 
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
@@ -885,6 +900,14 @@ body.cinci::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:
 /* the quiz pays into the counter */
 .quizv{text-align:center;margin-top:16px;min-height:112px}
 .quizw{font:400 clamp(32px,9vw,46px)/1.1 var(--px);animation:lovit .5s var(--snap) both}
+.flacara{display:inline-flex;align-items:center;gap:5px;color:#ffb03b;margin-left:8px;vertical-align:-.1em}
+.flacara svg{height:1.05em;width:auto;animation:palpaie .5s steps(2) infinite;transform-origin:50% 100%}
+.flacara b{font-weight:400}
+@keyframes palpaie{50%{transform:scaleY(1.12) scaleX(.94)}}
+.serie{display:table;margin:0 auto 10px;padding:6px 12px 5px;background:var(--fund);border:2px solid #ff8a3d;color:#ffd79a;font-size:17px;line-height:1.2}
+.serie .flacara{margin:0 7px 0 0}
+.serie.mare{margin:8px auto 0;font-size:21px;animation:lovit .45s var(--snap) both}
+.quizn.creste{animation:lovit .4s var(--snap) both}
 .quizw.da{color:var(--t-krillion)}.quizw.nu{color:var(--gresit)}
 .quizn{font:400 clamp(38px,11vw,56px)/1.15 var(--px);color:var(--spuma);white-space:nowrap;display:inline-block}
 .quizn.zbor{position:fixed;z-index:60;pointer-events:none;color:var(--t-krillion);will-change:transform}
@@ -1124,6 +1147,14 @@ const pollLive = (box, n, mine, cap) => {
 /* One answer option, the same on the phone and on the projector. */
 const tile = (tag, i, text, cls) =>
   el(tag, 'opt kh' + (cls ? ' ' + cls : ''), String.fromCharCode(65 + i) + '.  ' + text);
+
+/* a little pixel fire with how many right answers in a row */
+const FLACARA = n => {
+  const A = ['...a...', '..aa...', '..aab..', '.aabba.', 'aabbbaa', 'aabccba', '.abccb.', '..acb..'], C = { a: '#ff6b35', b: '#ffb03b', c: '#fff0b0' };
+  let r = ''; A.forEach((l, y) => [...l].forEach((c, x) => { if (C[c]) r += '<rect x="' + x + '" y="' + y + '" width="1.02" height="1.02" fill="' + C[c] + '"/>'; }));
+  const s = el('span', 'flacara'); s.innerHTML = '<svg viewBox="0 0 7 8" shape-rendering="crispEdges" aria-hidden="true">' + r + '</svg>';
+  s.appendChild(el('b', '', String(n))); return s;
+};
 
 /* THE BIG LISTS. A question can have twenty thousand right answers, far too
    many to send through the room every three seconds. Each list is a file of
@@ -1687,7 +1718,253 @@ LUME.load({"q":50,"arcs":[[1564,-1120,-10,5,-31,-1,-40,9,-15,-3],[1468,-1110,-13
   window.SCARA = { VEC: VEC, dimOf: dimOf, thing: thing, aspect: aspect };
 })();
 </script>
-<script>window.__UI__={"răspunde repede — viteza contează": "answer fast — speed counts", "corect și repede — amândouă": "right and quick — both", "răspunsurile rare te duc mai adânc": "rare answers take you deeper", "4 jocuri · cine ajunge cel mai adânc?": "4 games · who gets the deepest?", "adâncime": "depth", "scor": "place", " au trimis": " sent", " au mizat": " staked", "nu e pe listă": "not on the list", "SONDAJ": "POLL", "BIBLIC": "BIBLE", "RAR": "RARE", "LUMEA": "WORLD", "SCARA": "SCALE", "perla rundei: ": "the rarest: ", "ai greșit de ": "you were off by ", "răspuns corect: ": "right answer: ", "niciun ecou. mai încearcă": "no echo. try again", "se încarcă lista… o secundă": "loading the list… one second", "apă — atinge o țară": "water — tap a country", "atinge o țară": "tap a country", "RATAT": "MISS", " nu răspunde": " is not answering", "verifică codul de pe ecranul mare": "check the code on the big screen", "ALT COD": "ANOTHER CODE", "S-A DUS": "GONE", "AI CÂȘTIGAT": "YOU WON", "AI PIERDUT": "YOU LOST", "FIXEAZĂ": "LOCK IT IN", "FIXAT · ": "LOCKED · ", "FIXAT · ×": "LOCKED · ×", "TRIMITE": "SEND", "INTRĂ ÎN APĂ": "DIVE IN", "PARIU": "WAGER", "NIMIC": "NOTHING", "TOT": "ALL IN", "runda ": "round ", "așteaptă gazda…": "waiting for the host…", "mă conectez…": "connecting…", "conexiune pierdută — reîncerc…": "connection lost — retrying…", "scrie un nume": "type a name", "codul are 4-5 caractere": "the code is 4-5 characters", "scrie răspunsul…": "type your answer…", "n-ai trimis nimic": "you sent nothing", "locul ": "place ", "metri": "metres", "gata. ai ajuns la ": "done. you reached ", "trimis. nu se mai schimbă.": "sent. it cannot be changed.", "atinge o țară · + și − ca să mărești · trage ca să muți": "tap a country · + and - to zoom · drag to move", "trage în orice direcție ca să potrivești mărimea": "drag in any direction to set the size", "urmează o întrebare despre ": "a question is coming about ", "cultură generală": "general knowledge", "Nu vezi încă întrebarea — doar subiectul. ": "You cannot see the question yet — only the subject. ", "Alegi cât riști. Răspuns corect: câștigi atât. ": "You choose how much to risk. Right answer: you win it. ", "cât riști?": "how much do you risk?", "cât riști din cei ": "how much of your ", "nu ai ce risca — ești la suprafață": "nothing to risk — you are at the surface", "PRUDENT": "CAUTIOUS", "NORMAL": "NORMAL", "TOT PE-O CARTE": "ALL IN", "Greșit: pierzi atât.": "Wrong: you lose it.", "cât pariezi din cei ": "how much of your ", " m?": " m do you wager?", "nu ai adâncime încă — poți risca până la ": "no depth yet — you may risk up to ", "pariu trimis: ": "wager sent: ", "de câte ori?": "how many times?", " din ": " of ", " m": " m", "= ?": "= ?", "scufundarea de revelion": "new year's eve dive", "codul camerei": "room code", "numele tău": "your name", "cum îți zic prietenii": "what your friends call you", "răspunsurile rare te duc mai adânc.": "rare answers take you deeper.", "țările la care nu se gândește nimeni": "the countries nobody thinks of", "cât de mare, de fapt?": "how big, really?", "mizezi înainte să vezi întrebarea": "you stake before you see the question", "fără puncte · doar ce crede sala": "no points · just what the room thinks", "nu se dau puncte — spune ce crezi": "no points — say what you think", "ai ales ": "you chose ", "n-ai votat": "you did not vote", "gazda te-a trimis înapoi · alege alt nume": "the host sent you back · pick another name", "urmează": "next", "JOCURI": "GAMES", "votat · rezultatul vine când îl arată gazda": "voted · the host will show the result", "mai multe răspunsuri corecte — alege câte vrei": "several right answers — pick as many as you want", "N-AI RĂSPUNS": "NO ANSWER", "CORECT!": "CORRECT!", "CORECTE": "CORRECT", "GREȘIT": "WRONG", "fiecare răspuns greșit scade unul bun": "each wrong pick cancels a right one", "cele evidente abia te clatină.": "the obvious ones barely move you.", "abandonează": "give up", "SUNT GATA": "I'M READY", "camera ": "room ", "GATA ✓": "READY ✓", "apasă din nou ca să renunți": "tap again to take it back", "așteptăm pe ceilalți": "waiting for the others", " gata": " ready", "toată lumea e gata — așteptăm gazda": "everyone's ready — waiting for the host", "spune când ești gata": "say when you are ready", "se pregătește…": "getting ready…", "ROMÂNĂ": "ROMÂNĂ", "ENGLISH": "ENGLISH"};window.__CO__={"Afganistan": "Afghanistan", "Africa de Sud": "South Africa", "Arabia Saudită": "Saudi Arabia", "Azerbaidjan": "Azerbaijan", "Brazilia": "Brazil", "Cambodgia": "Cambodia", "Camerun": "Cameroon", "Cehia": "Czechia", "Ciad": "Chad", "Cipru": "Cyprus", "Coasta de Fildeș": "Ivory Coast", "Columbia": "Colombia", "Egipt": "Egypt", "Elveția": "Switzerland", "Emiratele Arabe Unite": "United Arab Emirates", "Eritreea": "Eritrea", "Etiopia": "Ethiopia", "Filipine": "Philippines", "Franța": "France", "Guineea": "Guinea", "Guineea Ecuatorială": "Equatorial Guinea", "Guineea-Bissau": "Guinea-Bissau", "Indonezia": "Indonesia", "Insulele Solomon": "Solomon Islands", "Iordania": "Jordan", "Irak": "Iraq", "Irlanda": "Ireland", "Islanda": "Iceland", "Italia": "Italy", "Japonia": "Japan", "Kazahstan": "Kazakhstan", "Kuweit": "Kuwait", "Kârgâzstan": "Kyrgyzstan", "Letonia": "Latvia", "Liban": "Lebanon", "Libia": "Libya", "Lituania": "Lithuania", "Luxemburg": "Luxembourg", "Macedonia de Nord": "North Macedonia", "Malaezia": "Malaysia", "Maroc": "Morocco", "Mauritania": "Mauritania", "Mexic": "Mexico", "Mozambic": "Mozambique", "Noua Zeelandă": "New Zealand", "Papua Noua Guinee": "Papua New Guinea", "Portugalia": "Portugal", "Regatul Unit": "United Kingdom", "Republica Centrafricană": "Central African Republic", "Republica Democrată Congo": "DR Congo", "Republica Dominicană": "Dominican Republic", "România": "Romania", "Rusia": "Russia", "Siria": "Syria", "Slovacia": "Slovakia", "Spania": "Spain", "Statele Unite": "United States", "Sudanul de Sud": "South Sudan", "Surinam": "Suriname", "Tadjikistan": "Tajikistan", "Thailanda": "Thailand", "Timorul de Est": "East Timor", "Trinidad și Tobago": "Trinidad and Tobago", "Turcia": "Turkey", "Ucraina": "Ukraine", "Ungaria": "Hungary", "Albania": "Albania", "Bosnia": "Bosnia", "Bulgaria": "Bulgaria", "Coreea de Nord": "North Korea", "Coreea de Sud": "South Korea", "Croația": "Croatia", "Danemarca": "Denmark", "Finlanda": "Finland", "Germania": "Germany", "Grecia": "Greece", "Groenlanda": "Greenland", "Muntenegru": "Montenegro", "Norvegia": "Norway", "Olanda": "Netherlands", "Polonia": "Poland", "Slovenia": "Slovenia", "Suedia": "Sweden", "Belgia": "Belgium", "Canada": "Canada", "Maldive": "Maldives", "Seychelles": "Seychelles", "Comore": "Comoros", "Mauritius": "Mauritius", "Capul Verde": "Cape Verde", "Malta": "Malta", "Sao Tome și Principe": "Sao Tome and Principe", "Singapore": "Singapore", "Bahrain": "Bahrain", "Barbados": "Barbados", "Belize": "Belize", "Bolivia": "Bolivia", "Kosovo": "Kosovo", "Palestina": "Palestine", "Antigua și Barbuda": "Antigua and Barbuda", "Insulele Marshall": "Marshall Islands", "Micronezia": "Micronesia", "Saint Kitts și Nevis": "Saint Kitts and Nevis", "Sfânta Lucia": "Saint Lucia", "Sfântul Vincențiu și Grenadinele": "Saint Vincent and the Grenadines", "São Tomé și Príncipe": "São Tomé and Príncipe", "Vatican": "Vatican City"};</script>
+<script>
+/* ============================================================
+   THE PODIUM. Three games keep score, so there are three of them, each
+   built in its own world and each arriving in its own way:
+     jocuri  divers let down on ropes onto sunken columns, a chest bursts
+     biblic  giant books stack up in a candlelit hall, a crown comes down
+     r5      snow blocks fly in, kids in hats climb them, then fireworks
+   Third, second, a held breath, first -- on the same beats as the music.
+   The picture is a small canvas blown up; names are real text over it.
+   ============================================================ */
+window.PODIUM = (() => {
+  const T3 = 1.0, T2 = 3.0, T1 = 6.0;
+  let viu = null;
+  const cl = (x, a, b) => Math.max(a, Math.min(b, x));
+  const iese = k => 1 - Math.pow(1 - cl(k, 0, 1), 3);
+
+  function gata() { if (viu) { viu.stop = true; viu.box.remove(); viu = null; } }
+
+  // top: [{n, d}] best first. o: {mic} for a phone, {rest} the places after third
+  function porneste(tinta, joc, top, o) {
+    gata(); o = o || {};
+    const mic = !!o.mic, box = document.createElement('div'); box.className = 'podv pod-' + joc + (mic ? ' mic' : '');
+    const cv = document.createElement('canvas'); box.appendChild(cv); tinta.appendChild(box);
+    const g = cv.getContext('2d'); let W, H, GY, PW, cx, bg, L = [], rnd, sd = 9;
+    rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+    const R = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+    const t0 = performance.now(), me = viu = { box: box, stop: false };
+    const P = [];                                        // everything that flies
+    const locuri = [1, 0, 2].filter(k => top[k]).map(k => ({ k: k, t: [T1, T2, T3][k], p: top[k] }));
+
+    const masura = () => {
+      const r = box.getBoundingClientRect(); H = mic ? 176 : 270; W = Math.max(150, Math.round(H * r.width / Math.max(1, r.height)));
+      cv.width = W; cv.height = H; GY = mic ? H - 14 : Math.round(H * 0.845); PW = mic ? Math.min(54, Math.floor((W - 14) / 3)) : 70; cx = Math.round(W / 2);
+      locuri.forEach(l => { l.h = (mic ? [70, 50, 34] : [98, 70, 48])[l.k]; l.x = cx + [0, -1, 1][l.k] * (PW + (mic ? 3 : 7)); });
+      bg = document.createElement('canvas'); bg.width = W; bg.height = H;
+      const s = g, q = bg.getContext('2d'); fundal((c, x, y, w, h) => { q.fillStyle = c; q.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); });
+      L.forEach(f => f());
+    };
+
+    // ---- what stands still -------------------------------------------------
+    function benzi(D, cols, y0, y1) {
+      const h = Math.ceil((y1 - y0) / cols.length);
+      cols.forEach((c, i) => { D(c, 0, y0 + i * h, W, h + 1); if (i) for (let y = 0; y < 4; y++) for (let x = (y * 3) % 4; x < W; x += 2 + y) D(cols[i - 1], x, y0 + i * h + y, 1, 1); });
+    }
+    function fundal(D) {
+      sd = 9;
+      if (joc === 'biblic') {
+        benzi(D, ['#1b1638', '#221c44', '#2a2350', '#322a5c', '#3a3168'], 0, GY);
+        for (let y = 0, r = 0; y < GY; y += 9, r++) for (let x = (r % 2) * -11; x < W; x += 22) { D('#00000026', x, y, 21, 1); D('#00000026', x, y, 1, 8); if (rnd() < 0.14) D('#ffffff0a', x + 1, y + 1, 20, 7); }
+        const n = Math.max(1, Math.round(W / 125));
+        for (let i = 0; i < n; i++) {                    // arched windows onto the night
+          const x = W * (i + 0.5) / n, w = mic ? 30 : 44, h = GY * 0.52, y = GY * 0.10;
+          for (let j = 0; j < h; j++) { const a = j < w / 2 ? Math.sqrt(1 - Math.pow(1 - j / (w / 2), 2)) : 1, hw = Math.round(w / 2 * a); D('#6b5aa0', x - hw - 3, y + j, hw * 2 + 6, 1); D(j < h * 0.45 ? '#0e1638' : j < h * 0.75 ? '#16224c' : '#233463', x - hw, y + j, hw * 2, 1); }
+          for (let j = 0; j < 12; j++) D(j % 4 ? '#c9d2ff' : '#fff3c9', x - w / 2 + 5 + rnd() * (w - 10), y + w * 0.4 + rnd() * h * 0.5, 1, 1);
+          D('#6b5aa0', x - 1, y + 2, 2, h); D('#6b5aa0', x - w / 2, y + h * 0.55, w, 2); D('#8674bd', x - w / 2 - 6, y + h, w + 12, 4); D('#4a3f78', x - w / 2 - 6, y + h + 4, w + 12, 2);
+        }
+        for (const x of [0, W - 14]) for (let y = 0; y < GY - 4; y++) { const f = Math.round(3 * Math.sin(y * 0.05)); for (let k = 0; k < 14; k += 4) D(k % 8 ? '#7a2f45' : '#9a3f55', x + (x ? -f : 0) + k, y, 4, 1); D('#f4c96b', x ? x - f - 1 : 14 + 0 * f, y, 1, 1); }
+        for (let y = GY; y < H; y += 6) { D((y / 6 | 0) % 2 ? '#4a3a2c' : '#55432f', 0, y, W, 6); D('#2e2319', 0, y, W, 1); for (let x = ((y / 6 | 0) % 3) * 23; x < W; x += 69) D('#2e2319', x, y, 1, 6); }
+        const cw = mic ? W * 0.9 : 280;                  // the rug the stacks stand on
+        for (let y = 0; y < 9; y++) { D('#7a2f45', cx - cw / 2 - y, GY + 2 + y, cw + y * 2, 1); } D('#f4c96b', cx - cw / 2 - 2, GY + 3, cw + 4, 1); D('#f4c96b', cx - cw / 2 - 8, GY + 9, cw + 16, 1);
+      } else if (joc === 'r5') {
+        benzi(D, ['#071a22', '#0a212b', '#0d2a35', '#123541', '#19434e', '#24545c', '#3b6a6a'], 0, GY);
+        for (let i = 0; i < W * 0.45; i++) D(rnd() < 0.7 ? '#6f95a8' : '#eef8f6', rnd() * W, rnd() * GY * 0.7, 1, 1);
+        const munti = (b, a, k, c, s1, s2) => { let pr = 0; for (let x = 0; x < W; x++) { const v = Math.abs(((x * k + 19) % 88) - 44) / 44, v2 = Math.abs(((x * k * 1.7 + 7) % 50) - 25) / 25, h = Math.round(a * (v * 0.7 + v2 * 0.3)); D(c, x, b - h, 1, GY - b + h + 4); const z = Math.round(h * 0.4 - a * 0.1 + (x * 13) % 6); if (z > 0) D(h >= pr ? s1 : s2, x, b - h, 1, z); pr = h; } };
+        munti(GY - 16, mic ? 52 : 84, 0.7, '#1c4351', '#7fa9b3', '#4f7f8d'); munti(GY - 5, mic ? 28 : 46, 1.2, '#163642', '#a9cbd0', '#5f909c');
+        for (let x = 0; x < W; x++) { const y = GY - 3 + Math.round(2 * Math.sin(x * 0.04)); D('#c4dfe1', x, y, 1, H - y); D('#f6fdfb', x, y, 1, 3); if ((x * 31) % 17 < 3) D('#e6f5f3', x, y + 7 + (x * 7) % 18, 3, 1); }
+        const brad = (x, y, h) => { D('#3a261a', x - 1, y - 3, 3, 4); for (let i = 0; i < h; i++) { const a = Math.round((i % 9) * 0.6 + i * 0.25) + 1; D(i % 9 > 6 ? '#123a33' : '#1d5346', x - a, y - 3 - h + i, a * 2 + 1, 1); if (i % 9 < 3) D('#e3f2f0', x - a, y - 3 - h + i, a + 1, 1); } };
+        (mic ? [[8, 44], [W - 9, 50]] : [[14, 82], [44, 60], [72, 44], [W - 16, 88], [W - 48, 58], [W - 78, 42]]).forEach(b => brad(b[0], GY + 5, b[1]));
+      } else {
+        benzi(D, ['#3f8fb5', '#327ca3', '#286a90', '#1f597c', '#184968', '#123a55', '#0e2e45'], 0, GY);
+        const bx = mic ? W * 0.16 : W * 0.13, by = GY + 3;     // a wreck asleep on the bottom
+        for (let i = 0; i < (mic ? 22 : 46); i++) { const w = (mic ? 46 : 104) - i * (i < 12 ? 0.2 : 1); D('#0d2a3e', bx - w / 2 + i * 0.5, by - i, w, 1); if (i % 7 === 0) D('#0a2233', bx - w / 2 + i * 0.5, by - i, w, 1); }
+        D('#0d2a3e', bx + 6, by - (mic ? 52 : 104), 3, mic ? 32 : 62); for (let j = 0; j < 2; j++) { const yy = by - (mic ? 48 : 96) + j * (mic ? 13 : 26), w = (mic ? 20 : 38) + j * 10; D('#0d2a3e', bx + 7 - w / 2, yy, w, 2); for (let i = 0; i < w - 4; i++) D('#1b4a66', bx + 9 - w / 2 + i, yy + 2, 1, (mic ? 4 : 9) + (i * 7 + j * 5) % (mic ? 5 : 9)); } for (let i = 0; i < (mic ? 32 : 62); i += 2) { D('#0d2a3e', bx + 8 + i * 0.5, by - (mic ? 52 : 104) + i, 1, 1); D('#0d2a3e', bx + 6 - i * 0.5, by - (mic ? 52 : 104) + i, 1, 1); } for (let i = 0; i < 4; i++) D('#1f597c', bx - 24 + i * 14, by - 18, 5, 5);
+        for (let x = 0; x < W; x++) { const y = GY - 2 + Math.round(3 * Math.sin(x * 0.035 + 2)); D('#c9b27c', x, y, 1, H - y); D('#e6d3a0', x, y, 1, 2); if ((x * 29) % 13 < 4) D('#b29a66', x, y + 6 + (x * 11) % 22, 4, 1); }
+        for (let i = 0; i < W / 13; i++) {               // coral, off to the sides
+          const s = i % 2, x = s ? W - rnd() * W * 0.26 : rnd() * W * 0.26, c = ['#ff7f6b', '#ffb35c', '#e86aa0', '#8f6bd1', '#f4d35e'][i % 5], h = 7 + rnd() * 16;
+          D(c, x, GY + 3 - h, 2, h); for (let k = 0; k < 3; k++) { const yy = GY + 3 - h * (0.35 + k * 0.25), d = k % 2 ? 1 : -1; D(c, d > 0 ? x + 2 : x - 4, yy, 4, 2); D(c, d > 0 ? x + 5 : x - 5, yy - 4, 2, 5); }
+        }
+      }
+    }
+
+    // ---- pillars, each put together in its own way -------------------------
+    const C3 = ['#f4c14d', '#cfd8dc', '#d08a52'], C3d = ['#a87413', '#8697a0', '#8a5228'];
+    function stalp(l, e) {
+      const k = cl((e - (l.t - (l.k ? 1.0 : 1.9))) / (l.k ? 0.95 : 1.5), 0, 1); l.sus = k; if (!k) return;
+      const x = l.x - PW / 2, n = Math.max(3, Math.round(l.h / 12)), bh = l.h / n;
+      if (joc === 'jocuri') {                            // rises out of the sand
+        const h = Math.round(l.h * iese(k)), y = GY + 2 - h;
+        R('#8fa3a0', x + 3, y + 7, PW - 6, h - 7); for (let i = 6; i < PW - 8; i += 7) { R('#6f8684', x + i, y + 8, 2, h - 10); R('#b3c4bf', x + i + 2, y + 8, 1, h - 10); }
+        R('#b3c4bf', x, y, PW, 5); R('#d5e0da', x, y, PW, 1); R('#6f8684', x + 1, y + 5, PW - 2, 2); R('#4f8f6b', x + 2, y + 5, 9, 3); R('#4f8f6b', x + 5, y + 8, 2, 7); R('#4f8f6b', x + PW - 12, y + 5, 7, 2);
+        R(C3[l.k], x, y + 1, PW, 2);
+        if (k < 1 && Math.random() < 0.8) for (let i = 0; i < 3; i++) P.push({ x: x + Math.random() * PW, y: GY + 1, vx: (Math.random() - 0.5) * 22, vy: -8 - Math.random() * 16, g: 14, a: e, d: 1.1, c: '#e6d3a0', s: 2 });
+      } else {
+        for (let i = 0; i < n; i++) {
+          const q = cl((k * (n + 1.5) - i) / 1.5, 0, 1); if (!q) continue;
+          const top = GY + 2 - (i + 1) * bh;
+          if (joc === 'biblic') {                        // a book falls onto the pile
+            const y = top - (1 - q * q) * (top + 20), c = [['#8b3f4b', '#6b2c38'], ['#3f6b5a', '#2c4f41'], ['#c08a3a', '#946522'], ['#4a5fa5', '#35467e'], ['#7a4f8f', '#5b386d']][(i + l.k * 2) % 5], of = [0, 2, -2, 1, -1][i % 5], w = PW - 4;
+            R(c[0], x + 2 + of, y, w, bh); R(c[1], x + 2 + of, y + bh - 2, w, 2); R('#f3e6c4', x + w - 2 + of, y + 2, 5, bh - 4); for (let j = 3; j < bh - 2; j += 2) R('#cdb98c', x + w - 2 + of, y + j, 5, 1);
+            R('#f4c96b', x + 7 + of, y, 2, bh); R('#f4c96b', x + w - 12 + of, y, 2, bh); R('#ffffff26', x + 2 + of, y, w, 1);
+          } else {                                       // a block of snow is thrown in
+            const d = l.k === 1 ? -1 : l.k === 2 ? 1 : i % 2 ? 1 : -1, a = 1 - q, xx = x + d * a * 130, y = top - Math.sin(q * 3.1416) * 36 * (q < 1 ? 1 : 0);
+            R('#dff0f0', xx, y, PW, bh); R('#f6fdfb', xx, y, PW, 2); R('#a9cbd0', xx, y + bh - 1, PW, 1); R('#a9cbd0', xx + (i % 2 ? PW * 0.3 : PW * 0.62), y, 1, bh); R('#c4dfe1', xx + PW - 3, y + 2, 3, bh - 2);
+          }
+        }
+        if (k >= 1) { const y = GY + 2 - l.h; if (joc === 'r5') { R('#ffffff', l.x - PW / 2 - 1, y - 2, PW + 2, 4); for (let i = 3; i < PW; i += 9) R('#dff4f6', l.x - PW / 2 + i, y + 2, 2, 3 + (i * 7) % 6); } else R(C3[l.k], l.x - PW / 2 + 1, y - 1, PW - 2, 2); }
+      }
+    }
+
+    // ---- who stands on them ------------------------------------------------
+    const HAINE = { r5: [['#e2592f', '#ffd166'], ['#2f7f86', '#f3f8f4'], ['#8b3f5b', '#ffb04d']], biblic: [['#f3e6c4', '#b5483f'], ['#6f8fc9', '#f4c96b'], ['#7fae7a', '#8b3f4b']], jocuri: [['#f4c14d', '#a87413'], ['#d9a06b', '#8a5228'], ['#b98a63', '#74482a']] };
+    function om(l, e) {
+      const y1 = GY + (joc === 'r5' ? 0 : 2) - l.h, c = HAINE[joc][l.k], u = e - l.t, f = mic ? 1 : 1.5;
+      if (u < (joc === 'jocuri' ? -1.5 : -0.65)) return;
+      let x = l.x, y = y1, br = false;
+      if (joc === 'jocuri') {
+        const q = iese((u + 1.5) / 1.5); y = -34 + (y1 + 34) * q + (u > 0 ? 0 : 0); const sw = (1 - q) * Math.sin(e * 3) * 7; x += sw;
+        R('#d9c79a', x, 0, 1, Math.max(0, y - 20 * f)); if (Math.random() < 0.10) P.push({ x: x + 5, y: y - 22 * f, vx: 0, vy: -26, g: -6, a: e, d: 2, c: '#cfeefa', s: Math.random() < 0.4 ? 2 : 1 });
+      } else if (u < 0) { const q = (u + 0.65) / 0.65, sx = l.k === 1 ? -1 : 1, x0 = l.x + sx * (PW * 1.2), y0 = GY; x = x0 + (l.x - x0) * q; y = y0 + (y1 - y0) * q - Math.sin(q * 3.1416) * 44; br = true; }
+      if (u > 0.25 && joc !== 'jocuri') { const j = Math.abs(Math.sin((u + l.k) * (l.k ? 3.4 : 5))) * (l.k ? 2 : 6); y -= j; br = l.k === 0 || Math.sin(u * 2.3 + l.k) > 0.3; }
+      if (joc === 'jocuri' && u > 0.2) br = Math.sin(u * 3 + l.k) > 0;
+      const B = (col, a, b, w, h) => R(col, x + a * f, y + b * f, Math.max(1, w * f), Math.max(1, h * f));
+      if (joc === 'jocuri') {                            // the old copper helmet
+        B('#3a3f46', -6, -3, 5, 3); B('#3a3f46', 1, -3, 5, 3); B('#9c7a55', -5, -13, 10, 11); B('#7d5f40', 2, -13, 3, 11); B('#5a4630', -5, -7, 10, 1); B('#dfe7ea', -2, -8, 4, 3);
+        if (br) { B('#9c7a55', -9, -19, 3, 9); B('#9c7a55', 6, -19, 3, 9); B('#3a3f46', -9, -21, 3, 2); B('#3a3f46', 6, -21, 3, 2); } else { B('#9c7a55', -8, -13, 3, 8); B('#9c7a55', 5, -13, 3, 8); }
+        B(c[1], -6, -15, 12, 2); B(c[0], -5, -24, 10, 9); B(c[0], -6, -22, 12, 6); B(c[1], 4, -22, 2, 6); B('#ffffff88', -5, -23, 2, 2); B('#123a55', -3, -22, 6, 5); B('#9fe3f5', -2, -21, 2, 2); B(c[1], -1, -26, 2, 2);
+      } else if (joc === 'biblic') {
+        B('#6b4630', -4, -1, 3, 1); B('#6b4630', 1, -1, 3, 1); B(c[0], -5, -5, 10, 4); B(c[0], -4, -14, 8, 10); B('#00000026', 2, -14, 2, 13); B(c[1], -4, -9, 8, 2); B(c[1], 1, -7, 1, 5);
+        if (br) { B(c[0], -8, -19, 3, 8); B(c[0], 5, -19, 3, 8); B('#eab98d', -8, -21, 3, 2); B('#eab98d', 5, -21, 3, 2); } else { B(c[0], -7, -14, 3, 7); B(c[0], 4, -14, 3, 7); B('#eab98d', -7, -7, 3, 2); B('#eab98d', 4, -7, 3, 2); }
+        B('#eab98d', -3, -20, 6, 6); B(['#5a3a26', '#2e2319', '#a8692f'][l.k], -4, -22, 8, 3); B(['#5a3a26', '#2e2319', '#a8692f'][l.k], -4, -20, 1, 4); B('#2e2319', -1, -18, 1, 1); B('#2e2319', 2, -18, 1, 1); B('#b5483f', 0, -16, 2, 1);
+        if (!l.k && u > 0.2) { const q = iese((u - 0.2) / 1.1), a = -60 + 36 * q; B('#f4c14d', -5, a, 10, 3); B('#fff0b0', -5, a - 3, 2, 3); B('#fff0b0', -1, a - 4, 2, 4); B('#fff0b0', 3, a - 3, 2, 3); B('#e0453a', -1, a + 1, 2, 1); }
+      } else {
+        B('#16262c', -4, -5, 3, 5); B('#16262c', 1, -5, 3, 5); B('#3a261a', -5, -1, 4, 1); B('#3a261a', 1, -1, 4, 1); B(c[0], -5, -14, 10, 9); B('#00000026', 3, -14, 2, 9); B('#ffffffaa', -1, -13, 1, 8);
+        if (br) { B(c[0], -8, -19, 3, 8); B(c[0], 5, -19, 3, 8); B(c[1], -8, -21, 3, 2); B(c[1], 5, -21, 3, 2); } else { B(c[0], -7, -13, 2, 7); B(c[0], 5, -13, 2, 7); B(c[1], -7, -6, 2, 2); B(c[1], 5, -6, 2, 2); }
+        B(c[1], -5, -15, 10, 2); B(c[1], 3, -13, 2, 5); B('#f0c39b', -3, -20, 6, 5); B('#2e2319', -1, -18, 1, 1); B('#2e2319', 2, -18, 1, 1); B('#e88f7a', -3, -17, 1, 1); B(c[0], -4, -24, 8, 4); B(c[1], -4, -21, 8, 1); B(c[1], -1, -26, 3, 2);
+        if (!l.k && u > 0.35) { B('#f4c14d', -4, -33, 8, 5); B('#a87413', 2, -33, 2, 5); B('#f4c14d', -6, -32, 2, 3); B('#f4c14d', 4, -32, 2, 3); B('#f4c14d', -1, -28, 2, 3); B('#a87413', -3, -25, 6, 1); B('#fff0b0', -3, -33, 1, 3); }
+      }
+    }
+
+    // ---- the living edges: candles, kelp, crowd ----------------------------
+    function viata(e, t) {
+      const win = e > T1;
+      if (joc === 'jocuri') {
+        for (let i = 0; i < 6; i++) { g.globalAlpha = 0.05 + 0.03 * Math.sin(t * 0.7 + i * 1.7); const x = W * (i + 0.3) / 6 + Math.sin(t * 0.2 + i) * 10; for (let y = 0; y < GY; y += 4) R('#dff7ff', x - y * 0.25, y, 12 + y * 0.10, 4); } g.globalAlpha = 1;
+        for (let i = 0; i < W / 22; i++) { const s = i % 2, x = s ? W - 6 - i * 7 : 4 + i * 7, h = 34 + (i * 23) % 50; if (x > W * 0.27 && x < W * 0.73) continue; for (let y = 0; y < h; y += 3) { const a = Math.round(Math.sin(t * 1.2 + y * 0.07 + i) * y * 0.06); R('#1d6b5b', x + a, GY + 2 - y, 2, 3); if (y % 9 === 0) R('#2c8a6f', x + a + ((y / 9) % 2 ? 2 : -4), GY + 1 - y, 4, 2); } }
+        for (let i = 0; i < (mic ? 7 : 20); i++) {       // a shoal; it circles the winner
+          const a = t * (win ? 1.5 : 0.35) + i * 0.62, c = ['#ffd166', '#ff8fa3', '#8fe3f0'][i % 3], x = win ? cx + Math.cos(a) * (PW * 1.9 + (i % 4) * 7) : ((i * 47 + t * 14 * (i % 2 ? 1 : -1)) % (W + 30) + W + 30) % (W + 30) - 15, y = win ? GY - (mic ? 105 : 150) + Math.sin(a) * (mic ? 14 : 26) : 24 + (i * 31) % (GY * 0.55), d = win ? (Math.sin(a) > 0 ? -1 : 1) : i % 2 ? 1 : -1;
+          R(c, x, y, 6, 3); R(c, x + (d > 0 ? -2 : 6), y - 1, 2, 5); R('#0e2e45', x + (d > 0 ? 4 : 1), y + 1, 1, 1);
+        }
+        if (!mic) for (const [i, x] of [[0, cx - PW * 2.1], [1, cx + PW * 2.1], [2, cx - PW * 2.65]]) { const q = Math.sin(t * (win ? 9 : 3) + i) > 0 ? 2 : 0, y = GY + 7 + i; R('#e8553c', x - 6, y - 5, 12, 5); R('#ff8a66', x - 5, y - 5, 10, 1); R('#e8553c', x - 11, y - 9 - q, 4, 4); R('#e8553c', x + 7, y - 9 - q, 4, 4); R('#e8553c', x - 8, y - 6, 2, 3); R('#e8553c', x + 6, y - 6, 2, 3); R('#fff', x - 3, y - 8, 2, 3); R('#fff', x + 2, y - 8, 2, 3); R('#111', x - 2, y - 7, 1, 1); R('#111', x + 2, y - 7, 1, 1); for (let k = 0; k < 3; k++) { R('#b53c25', x - 6 + k * 2, y, 1, 2); R('#b53c25', x + 1 + k * 2, y, 1, 2); } }
+      } else if (joc === 'biblic') {
+        const n = mic ? 2 : 6;
+        for (let i = 0; i < n; i++) {                    // the candles catch one by one, all of them for the winner
+          const s = i % 2, j = i >> 1, x = s ? W - 24 - j * 24 : 24 + j * 24, h = 40 + (2 - j) * 16, y = GY + 4 + j * 2, ap = win || e > 0.3 + i * 0.5;
+          R('#a87413', x - 1, y - h, 3, h); R('#f4c96b', x - 1, y - h, 1, h); R('#a87413', x - 6, y - 2, 13, 3); R('#f4c96b', x - 6, y - h, 13, 2); R('#f3e6c4', x - 2, y - h - 10, 5, 10); R('#cdb98c', x + 2, y - h - 10, 1, 10);
+          if (ap) { const f = Math.sin(t * 9 + i * 2) > 0 ? 1 : 0; g.globalAlpha = 0.10; for (const r of [26, 17, 9]) for (let b = -r; b <= r; b += 2) { const w = Math.sqrt(r * r - b * b); R('#ffc766', x - w, y - h - 14 + b, w * 2, 2); } g.globalAlpha = 1; R('#ff9d3c', x - 1, y - h - 16 - f, 3, 6 + f); R('#fff0b0', x, y - h - 14, 1, 3); }
+        }
+        for (let i = 0; i < (mic ? 2 : 6); i++) {        // the flock came too
+          const s = i % 2 ? 1 : -1, x = cx + s * (mic ? W * 0.43 : PW * 1.95 + (i >> 1) * 25), hop = Math.round(Math.abs(Math.sin(t * (win ? 7 : 1.6) + i)) * (win ? 6 : 1)), y = GY + 10 + (i >> 1) * 2 - hop;
+          R('#2e2319', x - 5, y - 3, 2, 3); R('#2e2319', x + 3, y - 3, 2, 3); R('#f6f0e0', x - 8, y - 11, 15, 8); R('#fffaf0', x - 7, y - 13, 12, 3); R('#d8cdb4', x - 8, y - 5, 15, 2); R('#3b2f2a', x - s * 9 - 2, y - 13, 6, 7); R('#fff', x - s * 9 - (s > 0 ? 1 : -2), y - 11, 1, 1); R('#fffaf0', x - s * 9 - 2, y - 15, 6, 3);
+        }
+        if (win) {                                       // the beam, and motes in it
+          const q = cl((e - T1) / 0.5, 0, 1); g.globalAlpha = 0.13 * q; for (let k = 0; k < 3; k++) for (let y = 0; y < GY - (mic ? 66 : 94); y += 3) { const w = 10 + k * 11 + y * 0.22; R('#fff0b0', cx - w, y, w * 2, 3); } g.globalAlpha = 1;
+          if (Math.random() < 0.5) P.push({ x: cx + (Math.random() - 0.5) * PW * 1.5, y: Math.random() * GY * 0.5, vx: 2, vy: 9, g: 0, a: e, d: 2.4, c: '#ffe9a8', s: 1 });
+          const dx = ((e - T1) * 46) % (W + 120) - 40, dy = GY * 0.2 + Math.sin(e * 2) * 9, w = Math.sin(e * 13) > 0; R('#fff', dx, dy, 11, 4); R('#fff', dx + 10, dy - 2, 4, 4); R('#f4a64d', dx + 14, dy, 2, 1); R('#e4e0f2', dx - 5, dy + 1, 5, 2); R('#fff', dx + 2, w ? dy - 8 : dy + 3, 6, w ? 8 : 6); R('#7fae7a', dx + 15, dy + 1, 1, 4);
+        }
+      } else {
+        const n = mic ? 2 : Math.min(16, Math.floor((W - PW * 3 - 30) / 17) & ~1);
+        for (let i = 0; i < n; i++) {                    // friends on both sides, jumping
+          const s = i % 2 ? 1 : -1, x = cx + s * (PW * 1.5 + 18 + (i >> 1) * 17), c = ['#2f7f86', '#d98b2b', '#8b3f5b', '#4a6fa5', '#57834f', '#e2592f'][(i * 5) % 6], c2 = ['#ffd166', '#f3f8f4', '#ff8a66'][i % 3], j = Math.round(Math.abs(Math.sin(t * (win ? 7 : 2.2) + i * 1.4)) * (win ? 7 : 1)), y = GY + 9 + (i % 4) * 3 - j;
+          if (x < 2 || x > W - 9) continue;
+          R('#16262c', x, y - 5, 3, 5); R('#16262c', x + 4, y - 5, 3, 5); R(c, x - 1, y - 14, 9, 9); R(c2, x - 1, y - 15, 9, 2); R('#f0c39b', x + 1, y - 20, 5, 5); R(c, x, y - 23, 7, 4); R(c2, x + 2, y - 25, 3, 2);
+          if (win || i % 3 === 0) { R(c, x - 3, y - 20, 2, 8); R(c, x + 8, y - 20, 2, 8); if (win && i % 4 < 2) { R('#8a8f94', x + 9, y - 27, 1, 7); R(Math.sin(t * 30 + i) > 0 ? '#fff3c9' : '#ffb04d', x + 8, y - 30, 3, 3); if (Math.random() < 0.3) P.push({ x: x + 9, y: y - 29, vx: (Math.random() - 0.5) * 30, vy: -14 * Math.random(), g: 40, a: e, d: 0.5, c: '#ffe9a8', s: 1 }); } }
+        }
+        if ((win && Math.random() < (mic ? 0.05 : 0.09)) || (e > 0.5 && Math.random() < 0.008)) foc(e, W * (0.06 + Math.random() * 0.88), H * (0.08 + Math.random() * 0.3), 1);
+        if (Math.random() < 0.5) P.push({ x: Math.random() * W, y: -2, vx: 4, vy: 15 + Math.random() * 12, g: 0, a: e, d: 14, c: '#f6fdfb', s: Math.random() < 0.3 ? 2 : 1 });
+      }
+    }
+    function foc(e, x, y, m) {
+      const c = [['#ffd166', '#fff3c9'], ['#ff6b4a', '#ffd9a8'], ['#7ff0cf', '#eafff8'], ['#ff8fc0', '#ffe3f0']][Math.floor(Math.random() * 4)], n = mic ? 22 : 40;
+      for (let i = 0; i < n; i++) { const a = i / n * 6.2832, v = (i % 2 ? 34 : 60) * (mic ? 0.65 : 1) * m; P.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 16, f: 1.6, a: e, d: 1.3 + Math.random() * 0.7, c: c[i % 2], s: i % 3 ? 2 : 1, tr: 1 }); }
+    }
+    function aterizare(l, e) {
+      const y = GY + 2 - l.h, c = joc === 'jocuri' ? ['#cfeefa', '#e6d3a0'] : joc === 'biblic' ? ['#f4c96b', '#f3e6c4'] : ['#f6fdfb', '#dff0f0'];
+      for (let i = 0; i < 20; i++) P.push({ x: l.x + (Math.random() - 0.5) * PW, y: y, vx: (Math.random() - 0.5) * 70, vy: -20 - Math.random() * 34, g: 90, a: e, d: 0.8, c: c[i % 2], s: 1 + i % 2 });
+      if (l.k) return;
+      if (joc === 'r5') { foc(e, W * 0.24, H * 0.24, 1.2); foc(e, W * 0.76, H * 0.2, 1.2); foc(e, W * 0.5, H * 0.12, 1); }
+      else for (let i = 0; i < (mic ? 50 : 130); i++) {  // coins out of the chest, or gold leaf
+        const a = -1.5708 + (Math.random() - 0.5) * 2, v = 50 + Math.random() * (mic ? 70 : 125);
+        P.push({ x: l.x + (joc === 'jocuri' ? PW * 0.3 : 0), y: y - 8, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: joc === 'jocuri' ? 62 : 46, f: 0.7, a: e + Math.random() * 0.4, d: 2.4 + Math.random() * 1.6, c: ['#f4c14d', '#fff0b0', '#ffb03b'][i % 3], s: 2, mon: 1 });
+      }
+    }
+    function cufar(l, e) {                               // stands by the winner, shut until they land
+      if (l.sus < 1) return; const x = l.x + PW * 0.30, y = GY + 2 - l.h, o = iese((e - T1) / 0.3), f = mic ? 0.8 : 1.15, B = (c, a, b, w, h) => R(c, x + a * f, y + b * f, w * f, h * f);
+      B('#6b3f22', -9, -8, 18, 8); B('#8a5530', -9, -8, 18, 1); B('#f4c14d', -9, -4, 18, 1); B('#f4c14d', -7, -8, 2, 8); B('#f4c14d', 5, -8, 2, 8); B('#fff0b0', -1, -6, 3, 3);
+      if (o < 0.5) { B('#7d4b29', -9, -13, 18, 5); B('#f4c14d', -7, -13, 2, 5); B('#f4c14d', 5, -13, 2, 5); }
+      else { B('#4d2c17', -9, -18, 18, 7); B('#f4c14d', -9, -18, 18, 1); B('#ffd766', -7, -11, 14, 3); B('#fff0b0', -4, -12, 3, 1); B('#fff0b0', 2, -12, 3, 1); g.globalAlpha = 0.10 + 0.04 * Math.sin(e * 5); for (let k = -3; k <= 3; k++) for (let j = 0; j < 60; j += 3) R('#fff0b0', x + k * j * 0.26 - 2, y - 14 * f - j, 4, 3); g.globalAlpha = 1; }
+    }
+
+    // ---- the words ---------------------------------------------------------
+    const pune = (n, x, y, w) => { n.style.left = (x / W * 100) + '%'; n.style.top = (y / H * 100) + '%'; n.style.width = (w / W * 100) + '%'; };
+    const scris = (c, x) => { const n = document.createElement('div'); n.className = c; n.textContent = x; box.appendChild(n); return n; };
+    if (!mic) scris('pod-titlu', o.titlu || 'PODIUM');
+    locuri.forEach(l => {
+      l.nume = scris('pod-nume p' + (l.k + 1), l.p.n); l.nr = scris('pod-nr p' + (l.k + 1), String(l.k + 1)); l.pct = scris('pod-pct', l.p.d.toLocaleString('ro-RO') + ' m');
+      L.push(() => { const y = GY + 2 - l.h, hd = (mic ? 31 : joc === 'jocuri' ? 42 : 43) + (l.k ? 0 : joc === 'jocuri' ? 2 : mic ? 9 : 17); pune(l.nume, l.x, y - hd, PW + (mic ? 2 : 6)); pune(l.nr, l.x, y + (mic ? 5 : 8), PW); pune(l.pct, l.x, y + (mic ? 20 : 31), PW); });
+    });
+    let rest = null;
+    if (o.rest && o.rest.length) { rest = document.createElement('div'); rest.className = 'pod-rest'; o.rest.slice(0, 7).forEach((r, i) => { const d = document.createElement('div'); [[String(i + 4)], [r.n], [r.d.toLocaleString('ro-RO') + ' m']].forEach(x => { const s = document.createElement('span'); s.textContent = x[0]; d.appendChild(s); }); d.style.animationDelay = i * 0.09 + 's'; rest.appendChild(d); }); box.appendChild(rest); }
+
+    masura(); const rs = () => { if (me.stop || !box.isConnected) return removeEventListener('resize', rs); masura(); }; addEventListener('resize', rs);
+    const sare = o.gata || (window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches) ? 20 : 0;
+    let ult = 0, zg = 0;
+    function cadru(now) {
+      if (me.stop || !box.isConnected) return;
+      requestAnimationFrame(cadru);
+      if (now - ult < 38) return; const dt = Math.min(0.1, (now - ult) / 1000); ult = now;
+      const e = (now - t0) / 1000 + sare, t = now / 1000;
+      g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;
+      if (zg > 0) { zg -= dt; g.setTransform(1, 0, 0, 1, Math.round((Math.random() - 0.5) * 3), Math.round((Math.random() - 0.5) * 4)); }
+      g.drawImage(bg, 0, 0); viata(e, t);
+      locuri.forEach(l => stalp(l, e));
+      if (joc === 'jocuri') locuri.forEach(l => { if (!l.k) cufar(l, e); });
+      locuri.forEach(l => {
+        om(l, e);
+        if (e >= l.t && !l.sosit) { l.sosit = 1; if (!sare) { zg = l.k ? 0.18 : 0.4; aterizare(l, e); } [l.nume, l.pct].forEach(n => n.classList.add('on')); }
+        if (l.sus >= 1) l.nr.classList.add('on');
+      });
+      if (rest && e > T1 + 1.8) rest.classList.add('on');
+      for (let i = P.length - 1; i >= 0; i--) {
+        const p = P[i], u = e - p.a; if (u < 0) continue; if (u > p.d || p.y > H + 4) { P.splice(i, 1); continue; }
+        if (p.f) { const k = Math.exp(-p.f * dt); p.vx *= k; p.vy *= k; } p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+        g.globalAlpha = Math.min(1, (p.d - u) / (p.d * 0.4)); R(p.c, p.x, p.y, p.mon ? (Math.sin(u * 11 + i) > 0 ? 2 : 1) : p.s, p.s); if (p.tr) { g.globalAlpha *= 0.4; R(p.c, p.x - p.vx * 0.05, p.y - p.vy * 0.05, 1, 1); }
+      }
+      g.globalAlpha = 1;
+      // the held breath before first: the room goes dark, two lights search it
+      const nu = e > T2 + 0.9 && e < T1 ? Math.min(1, (e - T2 - 0.9) / 0.5) : 0;
+      if (nu) { const s1 = cx + Math.sin(e * 2.4) * W * 0.34, s2 = cx - Math.sin(e * 2.4 + 0.5) * W * 0.34, rz = mic ? 22 : 34; for (let y = 0; y < H; y += 3) { const q = y / H, a = cx + (s1 - cx) * q, b = cx + (s2 - cx) * q, w = 4 + rz * q; let x0 = Math.min(a, b) - w, x1 = Math.min(a, b) + w, x2 = Math.max(a, b) - w, x3 = Math.max(a, b) + w; g.globalAlpha = 0.66 * nu; R('#02060c', 0, y, x0, 3); if (x2 > x1) R('#02060c', x1, y, x2 - x1, 3); R('#02060c', x3, y, W - x3, 3); } g.globalAlpha = 1; }
+      if (e > T1 && e < T1 + 0.35 && !sare) { g.globalAlpha = 0.75 * (1 - (e - T1) / 0.35); R('#fffbe6', 0, 0, W, H); g.globalAlpha = 1; }
+    }
+    requestAnimationFrame(cadru);
+    return me;
+  }
+  return { porneste: porneste, gata: gata, T1: T1 };
+})();
+</script>
+<script>window.__UI__={"răspunde repede — viteza contează": "answer fast — speed counts", "corect și repede — amândouă": "right and quick — both", "răspunsurile rare te duc mai adânc": "rare answers take you deeper", "4 jocuri · cine ajunge cel mai adânc?": "4 games · who gets the deepest?", "adâncime": "depth", "scor": "place", " au trimis": " sent", " au mizat": " staked", "nu e pe listă": "not on the list", "SONDAJ": "POLL", "BIBLIC": "BIBLE", "RAR": "RARE", "LUMEA": "WORLD", "SCARA": "SCALE", "perla rundei: ": "the rarest: ", "ai greșit de ": "you were off by ", "răspuns corect: ": "right answer: ", "la rând": "in a row", "următorul corect:": "next right answer:", "seria s-a oprit la": "your streak ended at", "niciun ecou. mai încearcă": "no echo. try again", "se încarcă lista… o secundă": "loading the list… one second", "apă — atinge o țară": "water — tap a country", "atinge o țară": "tap a country", "RATAT": "MISS", " nu răspunde": " is not answering", "verifică codul de pe ecranul mare": "check the code on the big screen", "ALT COD": "ANOTHER CODE", "S-A DUS": "GONE", "AI CÂȘTIGAT": "YOU WON", "AI PIERDUT": "YOU LOST", "FIXEAZĂ": "LOCK IT IN", "FIXAT · ": "LOCKED · ", "FIXAT · ×": "LOCKED · ×", "TRIMITE": "SEND", "INTRĂ ÎN APĂ": "DIVE IN", "PARIU": "WAGER", "NIMIC": "NOTHING", "TOT": "ALL IN", "runda ": "round ", "așteaptă gazda…": "waiting for the host…", "mă conectez…": "connecting…", "conexiune pierdută — reîncerc…": "connection lost — retrying…", "scrie un nume": "type a name", "codul are 4-5 caractere": "the code is 4-5 characters", "scrie răspunsul…": "type your answer…", "n-ai trimis nimic": "you sent nothing", "locul ": "place ", "metri": "metres", "gata. ai ajuns la ": "done. you reached ", "trimis. nu se mai schimbă.": "sent. it cannot be changed.", "atinge o țară · + și − ca să mărești · trage ca să muți": "tap a country · + and - to zoom · drag to move", "trage în orice direcție ca să potrivești mărimea": "drag in any direction to set the size", "urmează o întrebare despre ": "a question is coming about ", "cultură generală": "general knowledge", "Nu vezi încă întrebarea — doar subiectul. ": "You cannot see the question yet — only the subject. ", "Alegi cât riști. Răspuns corect: câștigi atât. ": "You choose how much to risk. Right answer: you win it. ", "cât riști?": "how much do you risk?", "cât riști din cei ": "how much of your ", "nu ai ce risca — ești la suprafață": "nothing to risk — you are at the surface", "PRUDENT": "CAUTIOUS", "NORMAL": "NORMAL", "TOT PE-O CARTE": "ALL IN", "Greșit: pierzi atât.": "Wrong: you lose it.", "cât pariezi din cei ": "how much of your ", " m?": " m do you wager?", "nu ai adâncime încă — poți risca până la ": "no depth yet — you may risk up to ", "pariu trimis: ": "wager sent: ", "de câte ori?": "how many times?", " din ": " of ", " m": " m", "= ?": "= ?", "scufundarea de revelion": "new year's eve dive", "codul camerei": "room code", "numele tău": "your name", "cum îți zic prietenii": "what your friends call you", "răspunsurile rare te duc mai adânc.": "rare answers take you deeper.", "țările la care nu se gândește nimeni": "the countries nobody thinks of", "cât de mare, de fapt?": "how big, really?", "mizezi înainte să vezi întrebarea": "you stake before you see the question", "fără puncte · doar ce crede sala": "no points · just what the room thinks", "nu se dau puncte — spune ce crezi": "no points — say what you think", "ai ales ": "you chose ", "n-ai votat": "you did not vote", "gazda te-a trimis înapoi · alege alt nume": "the host sent you back · pick another name", "urmează": "next", "JOCURI": "GAMES", "votat · rezultatul vine când îl arată gazda": "voted · the host will show the result", "mai multe răspunsuri corecte — alege câte vrei": "several right answers — pick as many as you want", "N-AI RĂSPUNS": "NO ANSWER", "CORECT!": "CORRECT!", "CORECTE": "CORRECT", "GREȘIT": "WRONG", "fiecare răspuns greșit scade unul bun": "each wrong pick cancels a right one", "cele evidente abia te clatină.": "the obvious ones barely move you.", "abandonează": "give up", "SUNT GATA": "I'M READY", "camera ": "room ", "GATA ✓": "READY ✓", "apasă din nou ca să renunți": "tap again to take it back", "așteptăm pe ceilalți": "waiting for the others", " gata": " ready", "toată lumea e gata — așteptăm gazda": "everyone's ready — waiting for the host", "spune când ești gata": "say when you are ready", "se pregătește…": "getting ready…", "ROMÂNĂ": "ROMÂNĂ", "ENGLISH": "ENGLISH"};window.__CO__={"Afganistan": "Afghanistan", "Africa de Sud": "South Africa", "Arabia Saudită": "Saudi Arabia", "Azerbaidjan": "Azerbaijan", "Brazilia": "Brazil", "Cambodgia": "Cambodia", "Camerun": "Cameroon", "Cehia": "Czechia", "Ciad": "Chad", "Cipru": "Cyprus", "Coasta de Fildeș": "Ivory Coast", "Columbia": "Colombia", "Egipt": "Egypt", "Elveția": "Switzerland", "Emiratele Arabe Unite": "United Arab Emirates", "Eritreea": "Eritrea", "Etiopia": "Ethiopia", "Filipine": "Philippines", "Franța": "France", "Guineea": "Guinea", "Guineea Ecuatorială": "Equatorial Guinea", "Guineea-Bissau": "Guinea-Bissau", "Indonezia": "Indonesia", "Insulele Solomon": "Solomon Islands", "Iordania": "Jordan", "Irak": "Iraq", "Irlanda": "Ireland", "Islanda": "Iceland", "Italia": "Italy", "Japonia": "Japan", "Kazahstan": "Kazakhstan", "Kuweit": "Kuwait", "Kârgâzstan": "Kyrgyzstan", "Letonia": "Latvia", "Liban": "Lebanon", "Libia": "Libya", "Lituania": "Lithuania", "Luxemburg": "Luxembourg", "Macedonia de Nord": "North Macedonia", "Malaezia": "Malaysia", "Maroc": "Morocco", "Mauritania": "Mauritania", "Mexic": "Mexico", "Mozambic": "Mozambique", "Noua Zeelandă": "New Zealand", "Papua Noua Guinee": "Papua New Guinea", "Portugalia": "Portugal", "Regatul Unit": "United Kingdom", "Republica Centrafricană": "Central African Republic", "Republica Democrată Congo": "DR Congo", "Republica Dominicană": "Dominican Republic", "România": "Romania", "Rusia": "Russia", "Siria": "Syria", "Slovacia": "Slovakia", "Spania": "Spain", "Statele Unite": "United States", "Sudanul de Sud": "South Sudan", "Surinam": "Suriname", "Tadjikistan": "Tajikistan", "Thailanda": "Thailand", "Timorul de Est": "East Timor", "Trinidad și Tobago": "Trinidad and Tobago", "Turcia": "Turkey", "Ucraina": "Ukraine", "Ungaria": "Hungary", "Albania": "Albania", "Bosnia": "Bosnia", "Bulgaria": "Bulgaria", "Coreea de Nord": "North Korea", "Coreea de Sud": "South Korea", "Croația": "Croatia", "Danemarca": "Denmark", "Finlanda": "Finland", "Germania": "Germany", "Grecia": "Greece", "Groenlanda": "Greenland", "Muntenegru": "Montenegro", "Norvegia": "Norway", "Olanda": "Netherlands", "Polonia": "Poland", "Slovenia": "Slovenia", "Suedia": "Sweden", "Belgia": "Belgium", "Canada": "Canada", "Maldive": "Maldives", "Seychelles": "Seychelles", "Comore": "Comoros", "Mauritius": "Mauritius", "Capul Verde": "Cape Verde", "Malta": "Malta", "Sao Tome și Principe": "Sao Tome and Principe", "Singapore": "Singapore", "Bahrain": "Bahrain", "Barbados": "Barbados", "Belize": "Belize", "Bolivia": "Bolivia", "Kosovo": "Kosovo", "Palestina": "Palestine", "Antigua și Barbuda": "Antigua and Barbuda", "Insulele Marshall": "Marshall Islands", "Micronezia": "Micronesia", "Saint Kitts și Nevis": "Saint Kitts and Nevis", "Sfânta Lucia": "Saint Lucia", "Sfântul Vincențiu și Grenadinele": "Saint Vincent and the Grenadines", "São Tomé și Príncipe": "São Tomé and Príncipe", "Vatican": "Vatican City"};</script>
 <div class="wrap">
 
   <div id="pJoin">
@@ -1879,7 +2156,7 @@ LUME.load({"q":50,"arcs":[[1564,-1120,-10,5,-31,-1,-40,9,-15,-3],[1468,-1110,-13
      does not know today's rounds. The host names the build; if it is not
      this one, fetch the right page under a new address and walk back in
      under the same name and id, once per build so it can never loop. */
-  const VERS = '9a157f1c';
+  const VERS = '58f12df7';
   function stale(v) {
     if (!v || v === VERS) return false;
     try {
@@ -1919,6 +2196,7 @@ LUME.load({"q":50,"arcs":[[1564,-1120,-10,5,-31,-1,-40,9,-15,-3],[1468,-1110,-13
   function render(p) {
     S.last = p;
     if (p.seen && p.seen.indexOf(S.id) >= 0) { acked = true; clearTimeout(helloTimer); }
+    S.serie = (p.serii || {})[S.id] || 0;
     const me = (p.scores || {})[S.id];
     if (me != null) {
       S.depth = me;
@@ -1963,13 +2241,18 @@ LUME.load({"q":50,"arcs":[[1564,-1120,-10,5,-31,-1,-40,9,-15,-3],[1468,-1110,-13
       lobby(p);
       return;
     }
+    if (p.ph !== 'end' && S.final) { S.final = ''; if (window.PODIUM) PODIUM.gata(); }
     if (p.ph === 'end') {
+      // the host repeats itself every three seconds; the podium plays once
+      const semn = S.lang + JSON.stringify(p.board || []), iar = !!S.final;
+      if (S.final === semn) return;
+      S.final = semn;
       /* The last screen of the night is the one the whole room looks at, and
          it used to be a single sentence with the round's furniture still
          standing around it: pips, "runda 8 din 8", the rarity line, and a
          clock with nothing left to count. */
       stopTick();
-      if (window.TEMA) TEMA('rar');
+      if (window.TEMA) TEMA(p.joc === 'biblic' || p.joc === 'r5' ? p.joc : 'rar');
       document.body.dataset.rtype = 'final'; document.body.dataset.rev = ''; document.body.dataset.joc = '';
       if (window.ADANC) ADANC(S.depth);
       const zone = ZONA(S.depth);
@@ -1989,7 +2272,8 @@ LUME.load({"q":50,"arcs":[[1564,-1120,-10,5,-31,-1,-40,9,-15,-3],[1468,-1110,-13
       /* Everyone, in order, with your own row lit. A party wants to see the
          whole list, not a top three: the person who came eleventh is in the
          room and wants to find their name. */
-      const t = el('div', 'clasament');
+      PODIUM.porneste(b, p.joc || 'jocuri', board.slice(0, 3).map(r => ({ n: r.n, d: r.d })), { mic: true, gata: iar });
+      const t = el('div', 'clasament' + (iar ? '' : ' tarziu'));
       board.forEach((row, i) => {
         const line = el('div', 'rand' + (row.i === S.id ? ' eu' : ''));
         line.appendChild(el('span', 'loc', String(i + 1)));
@@ -2237,6 +2521,7 @@ LUME.load({"q":50,"arcs":[[1564,-1120,-10,5,-31,-1,-40,9,-15,-3],[1468,-1110,-13
     if (r.type === 'biblic') {
       b.appendChild(el('div', 'rule'));
       b.appendChild(el('label', r.multi ? 'multe' : '', T(r.multi ? 'mai multe răspunsuri corecte — alege câte vrei' : 'răspunde repede — viteza contează')));
+      if (S.serie > 1) { const s = el('div', 'serie'); s.appendChild(FLACARA(S.serie)); s.appendChild(el('span', '', T('la rând') + ' · ' + T('următorul corect:') + ' +' + Math.min(200, 50 * S.serie) + ' m')); b.appendChild(s); }
       const g = el('div', 'grid');
       const opts = (S.lang === 'en' && r.en && r.en.options) ? r.en.options : (r.options || []);
       if (r.multi) {
@@ -3571,9 +3856,16 @@ LUME.load({"q":50,"arcs":[[1564,-1120,-10,5,-31,-1,-40,9,-15,-3],[1468,-1110,-13
       const t = el('div', 'quizw ' + (gain > 0 ? 'da' : 'nu scutura'), word); box.appendChild(t);
       if (good && bad) box.appendChild(el('div', 'muted', T('fiecare răspuns greșit scade unul bun')));
       if (navigator.vibrate) try { navigator.vibrate(gain > 0 ? 18 : 6); } catch (e) {}
+      if (mine && mine.rupta > 1) box.appendChild(el('div', 'muted rupta', T('seria s-a oprit la') + ' ' + mine.rupta));
       if (gain <= 0) return;
-      const num = el('div', 'quizn', '+' + NUM(gain) + ' m'); box.appendChild(num);
-      at(1000, () => {
+      const bon = mine.bonus || 0;
+      const num = el('div', 'quizn', '+' + NUM(gain - bon) + ' m'); box.appendChild(num);
+      // the streak lands second and is added to the number in front of you
+      if (bon) at(700, () => {
+        const s = el('div', 'serie mare'); s.appendChild(FLACARA(mine.serie)); s.appendChild(el('span', '', T('la rând') + ' · +' + bon + ' m')); box.appendChild(s);
+        at(450, () => { num.textContent = '+' + NUM(gain) + ' m'; num.classList.add('creste'); });
+      });
+      at(bon ? 2100 : 1000, () => {
         const a = num.getBoundingClientRect(), pill = dep.closest('.pastila'), z = dep.getBoundingClientRect();
         const fly = el('div', 'quizn zbor', num.textContent);
         fly.style.left = a.left + 'px'; fly.style.top = a.top + 'px'; document.body.appendChild(fly);
