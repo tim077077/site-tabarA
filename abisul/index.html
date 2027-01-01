@@ -2156,7 +2156,7 @@ window.PODIUM = (() => {
      does not know today's rounds. The host names the build; if it is not
      this one, fetch the right page under a new address and walk back in
      under the same name and id, once per build so it can never loop. */
-  const VERS = '58f12df7';
+  const VERS = '672df78d';
   function stale(v) {
     if (!v || v === VERS) return false;
     try {
@@ -2212,7 +2212,11 @@ window.PODIUM = (() => {
       $('#sondaMe').style.top = Math.min(97, me / 12000 * 100) + '%';
       const all = Object.values(p.scores || {}).sort((a, b) => b - a);
       const rank = all.indexOf(me) + 1;
-      $('#pRank').textContent = rank + '/' + all.length;
+      /* Nobody's place is shown until the podium has named the winner: a
+         phone saying 1/70 gave the ending away to everyone beside it. */
+      S.loc = rank + '/' + all.length;
+      if (p.ph !== 'end') S.aflat = false;
+      $('#pRank').textContent = S.aflat ? S.loc : '?/' + all.length;
     }
     S.phase = p.ph;
 
@@ -2247,6 +2251,8 @@ window.PODIUM = (() => {
       const semn = S.lang + JSON.stringify(p.board || []), iar = !!S.final;
       if (S.final === semn) return;
       S.final = semn;
+      const spune = () => { if (S.final) { S.aflat = true; if (S.loc) $('#pRank').textContent = S.loc; } };
+      clearTimeout(S.tLoc); if (iar) { if (S.aflat) spune(); } else S.tLoc = setTimeout(spune, 7400);
       /* The last screen of the night is the one the whole room looks at, and
          it used to be a single sentence with the round's furniture still
          standing around it: pips, "runda 8 din 8", the rarity line, and a
@@ -2272,8 +2278,8 @@ window.PODIUM = (() => {
       /* Everyone, in order, with your own row lit. A party wants to see the
          whole list, not a top three: the person who came eleventh is in the
          room and wants to find their name. */
-      PODIUM.porneste(b, p.joc || 'jocuri', board.slice(0, 3).map(r => ({ n: r.n, d: r.d })), { mic: true, gata: iar });
-      const t = el('div', 'clasament' + (iar ? '' : ' tarziu'));
+      PODIUM.porneste(b, p.joc || 'jocuri', board.slice(0, 3).map(r => ({ n: r.n, d: r.d })), { mic: true, gata: iar && S.aflat });
+      const t = el('div', 'clasament' + (iar && S.aflat ? '' : ' tarziu'));
       board.forEach((row, i) => {
         const line = el('div', 'rand' + (row.i === S.id ? ' eu' : ''));
         line.appendChild(el('span', 'loc', String(i + 1)));
