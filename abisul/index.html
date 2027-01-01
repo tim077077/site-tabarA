@@ -863,6 +863,22 @@ body[data-phase="end"] .host .row.comenzi{grid-template-columns:1fr}
 body.cinci::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:29;animation:stransa 1s ease-out infinite;
   box-shadow:inset 0 0 90px 10px var(--roz)}
 @keyframes stransa{0%{opacity:.75}100%{opacity:.2}}
+/* several right answers: it has to be impossible to miss */
+.multe{color:var(--t-krillion);font:400 clamp(18px,5vw,24px)/1.2 var(--px);text-align:center;letter-spacing:0;text-transform:none}
+#pBody>label.multe{color:var(--t-krillion);font-size:clamp(18px,5vw,24px);letter-spacing:0;text-transform:none;text-align:center}
+#hGame .multe{font-size:clamp(22px,2vw,34px);margin:10px 0;text-align:left}
+.opt.kh.bifat{position:relative;padding-left:46px}
+.opt.kh.bifat::before{content:"";position:absolute;left:14px;top:50%;width:20px;height:20px;margin-top:-10px;border:2px solid currentColor}
+.opt.kh.bifat.sel::after{content:"";position:absolute;left:20px;top:50%;width:12px;height:12px;margin-top:-4px;margin-top:-6px;background:currentColor}
+/* the quiz pays into the counter */
+.quizv{text-align:center;margin-top:16px;min-height:112px}
+.quizw{font:400 clamp(32px,9vw,46px)/1.1 var(--px);animation:lovit .5s var(--snap) both}
+.quizw.da{color:var(--t-krillion)}.quizw.nu{color:var(--gresit)}
+.quizn{font:400 clamp(38px,11vw,56px)/1.15 var(--px);color:var(--spuma);white-space:nowrap;display:inline-block}
+.quizn.zbor{position:fixed;z-index:60;pointer-events:none;color:var(--t-krillion);will-change:transform}
+.pastila.primeste{animation:primeste .7s var(--out)}
+@keyframes primeste{0%{transform:scale(1)}25%{transform:scale(1.16);border-color:var(--t-krillion);box-shadow:0 0 0 6px color-mix(in srgb,var(--t-krillion) 35%,transparent)}100%{transform:scale(1)}}
+@media (max-height:700px){.quizv{margin-top:8px;min-height:84px}.quizw{font-size:28px}.quizn{font-size:34px}}
 </style>
 
 </head>
@@ -1004,32 +1020,39 @@ const pollBox = (opts, cap, onPick) => {
   });
   return box;
 };
-/* rows: [{pc, color}] in the options' own order. The bar and its number are
-   driven by the same clock, so they always agree. */
-const pollOpen = (box, rows, mine, cap) => {
-  box.querySelector('.spread-cap').textContent = cap;
-  const R = [...box.querySelectorAll('.vota')];
-  R.forEach((n, i) => { n.disabled = true; n.classList.toggle('sel', i === mine);
-    n.querySelector('.spread-bar').style.background = rows[i].color; });
-  void box.offsetWidth; box.classList.add('open');
+/* The panel is alive: give it the votes so far and every bar glides from
+   wherever it stands now to where it belongs. Called again mid-glide it
+   simply changes course, so votes landing together never make it jump. */
+const POLL_TINTS = ['var(--t-schooler)', 'var(--t-rare)', 'var(--t-krillion)', 'var(--t-deepcut)'];
+const pollLive = (box, n, mine, cap) => {
+  if (cap != null) box.querySelector('.spread-cap').textContent = cap;
+  const R = [...box.querySelectorAll('.vota')], sum = n.reduce((a, b) => a + b, 0);
+  const to = R.map((_, i) => sum ? (n[i] || 0) / sum * 100 : 0);
+  const first = !box.classList.contains('open');
+  if (first) {
+    R.forEach((r, i) => { r.disabled = true; r.querySelector('.spread-bar').style.background = POLL_TINTS[i % 4]; });
+    void box.offsetWidth; box.classList.add('open'); box._at = R.map(() => 0);
+  }
+  R.forEach((r, i) => r.classList.toggle('sel', i === mine));
+  if (box._to && to.every((v, i) => v === box._to[i])) return;
+  box._to = to; box.classList.remove('gata');
+  const from = box._at.slice(), wait = first ? 300 : 0, RUN = first ? 1300 : 900, t0 = performance.now(), me = box._run = {};
   const draw = k => {
-    const e = 1 - Math.pow(1 - k, 3);
-    R.forEach((n, i) => {
-      const pc = rows[i].pc;
-      n.querySelector('.spread-bar').style.transform =
-        'scaleX(' + Math.max(0.035 * Math.min(1, k * 5), pc / 100 * e) + ')';
-      n.querySelector('.spread-n').textContent = Math.round(pc * e) + '%';
+    const e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+    R.forEach((r, i) => {
+      const v = box._at[i] = from[i] + (to[i] - from[i]) * (first ? 1 - Math.pow(1 - k, 3) : e);
+      r.querySelector('.spread-bar').style.transform = 'scaleX(' + v / 100 + ')';
+      r.querySelector('.spread-n').textContent = Math.round(v) + '%';
     });
   };
-  const OPEN = 450, RUN = 1900, t0 = performance.now();
   const step = () => {
-    if (!box.isConnected || box.classList.contains('gata')) return;
-    const k = Math.min(1, Math.max(0, (performance.now() - t0 - OPEN) / RUN));
+    if (box._run !== me || !box.isConnected) return;
+    const k = Math.min(1, Math.max(0, (performance.now() - t0 - wait) / RUN));
     draw(k); if (k < 1) requestAnimationFrame(step); else box.classList.add('gata');
   };
   requestAnimationFrame(step);
   // a phone whose screen was off still ends on the true numbers
-  setTimeout(() => { draw(1); box.classList.add('gata'); }, OPEN + RUN + 250);
+  setTimeout(() => { if (box._run === me) { draw(1); box.classList.add('gata'); } }, wait + RUN + 250);
 };
 
 /* One answer option, the same on the phone and on the projector. */
@@ -1611,7 +1634,7 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
   window.SCARA = { VEC: VEC, dimOf: dimOf, thing: thing, aspect: aspect };
 })();
 </script>
-<script>window.__UI__={"răspunde repede — viteza contează": "answer fast — speed counts", "corect și repede — amândouă": "right and quick — both", "răspunsurile rare te duc mai adânc": "rare answers take you deeper", "6 jocuri · cine ajunge cel mai adânc?": "6 games · who gets the deepest?", "adâncime": "depth", "scor": "place", " au trimis": " sent", " au mizat": " staked", "nu e pe listă": "not on the list", "SONDAJ": "POLL", "BIBLIC": "BIBLE", "RAR": "RARE", "LUMEA": "WORLD", "SCARA": "SCALE", "perla rundei: ": "the rarest: ", "ai greșit de ": "you were off by ", "răspuns corect: ": "right answer: ", "niciun ecou. mai încearcă": "no echo. try again", "apă — atinge o țară": "water — tap a country", "atinge o țară": "tap a country", "RATAT": "MISS", " nu răspunde": " is not answering", "verifică codul de pe ecranul mare": "check the code on the big screen", "ALT COD": "ANOTHER CODE", "S-A DUS": "GONE", "AI CÂȘTIGAT": "YOU WON", "AI PIERDUT": "YOU LOST", "FIXEAZĂ": "LOCK IT IN", "FIXAT · ": "LOCKED · ", "FIXAT · ×": "LOCKED · ×", "TRIMITE": "SEND", "INTRĂ ÎN APĂ": "DIVE IN", "PARIU": "WAGER", "NIMIC": "NOTHING", "TOT": "ALL IN", "runda ": "round ", "așteaptă gazda…": "waiting for the host…", "mă conectez…": "connecting…", "conexiune pierdută — reîncerc…": "connection lost — retrying…", "scrie un nume": "type a name", "codul are 4-5 caractere": "the code is 4-5 characters", "scrie răspunsul…": "type your answer…", "n-ai trimis nimic": "you sent nothing", "locul ": "place ", "metri": "metres", "gata. ai ajuns la ": "done. you reached ", "trimis. nu se mai schimbă.": "sent. it cannot be changed.", "atinge o țară · + și − ca să mărești · trage ca să muți": "tap a country · + and - to zoom · drag to move", "trage în orice direcție ca să potrivești mărimea": "drag in any direction to set the size", "urmează o întrebare despre ": "a question is coming about ", "cultură generală": "general knowledge", "Nu vezi încă întrebarea — doar subiectul. ": "You cannot see the question yet — only the subject. ", "Alegi cât riști. Răspuns corect: câștigi atât. ": "You choose how much to risk. Right answer: you win it. ", "cât riști?": "how much do you risk?", "cât riști din cei ": "how much of your ", "nu ai ce risca — ești la suprafață": "nothing to risk — you are at the surface", "PRUDENT": "CAUTIOUS", "NORMAL": "NORMAL", "TOT PE-O CARTE": "ALL IN", "Greșit: pierzi atât.": "Wrong: you lose it.", "cât pariezi din cei ": "how much of your ", " m?": " m do you wager?", "nu ai adâncime încă — poți risca până la ": "no depth yet — you may risk up to ", "pariu trimis: ": "wager sent: ", "de câte ori?": "how many times?", " din ": " of ", " m": " m", "= ?": "= ?", "scufundarea de revelion": "new year's eve dive", "codul camerei": "room code", "numele tău": "your name", "cum îți zic prietenii": "what your friends call you", "răspunsurile rare te duc mai adânc.": "rare answers take you deeper.", "țările la care nu se gândește nimeni": "the countries nobody thinks of", "cât de mare, de fapt?": "how big, really?", "mizezi înainte să vezi întrebarea": "you stake before you see the question", "fără puncte · doar ce crede sala": "no points · just what the room thinks", "nu se dau puncte — spune ce crezi": "no points — say what you think", "ai ales ": "you chose ", "n-ai votat": "you did not vote", "cele evidente abia te clatină.": "the obvious ones barely move you.", "abandonează": "give up", "SUNT GATA": "I'M READY", "camera ": "room ", "GATA ✓": "READY ✓", "apasă din nou ca să renunți": "tap again to take it back", "așteptăm pe ceilalți": "waiting for the others", " gata": " ready", "toată lumea e gata — începem": "everyone's ready — here we go", "spune când ești gata": "say when you are ready", "se pregătește…": "getting ready…", "ROMÂNĂ": "ROMÂNĂ", "ENGLISH": "ENGLISH"};window.__CO__={"Afganistan": "Afghanistan", "Africa de Sud": "South Africa", "Arabia Saudită": "Saudi Arabia", "Azerbaidjan": "Azerbaijan", "Brazilia": "Brazil", "Cambodgia": "Cambodia", "Camerun": "Cameroon", "Cehia": "Czechia", "Ciad": "Chad", "Cipru": "Cyprus", "Coasta de Fildeș": "Ivory Coast", "Columbia": "Colombia", "Egipt": "Egypt", "Elveția": "Switzerland", "Emiratele Arabe Unite": "United Arab Emirates", "Eritreea": "Eritrea", "Etiopia": "Ethiopia", "Filipine": "Philippines", "Franța": "France", "Guineea": "Guinea", "Guineea Ecuatorială": "Equatorial Guinea", "Guineea-Bissau": "Guinea-Bissau", "Indonezia": "Indonesia", "Insulele Solomon": "Solomon Islands", "Iordania": "Jordan", "Irak": "Iraq", "Irlanda": "Ireland", "Islanda": "Iceland", "Italia": "Italy", "Japonia": "Japan", "Kazahstan": "Kazakhstan", "Kuweit": "Kuwait", "Kârgâzstan": "Kyrgyzstan", "Letonia": "Latvia", "Liban": "Lebanon", "Libia": "Libya", "Lituania": "Lithuania", "Luxemburg": "Luxembourg", "Macedonia de Nord": "North Macedonia", "Malaezia": "Malaysia", "Maroc": "Morocco", "Mauritania": "Mauritania", "Mexic": "Mexico", "Mozambic": "Mozambique", "Noua Zeelandă": "New Zealand", "Papua Noua Guinee": "Papua New Guinea", "Portugalia": "Portugal", "Regatul Unit": "United Kingdom", "Republica Centrafricană": "Central African Republic", "Republica Democrată Congo": "DR Congo", "Republica Dominicană": "Dominican Republic", "România": "Romania", "Rusia": "Russia", "Siria": "Syria", "Slovacia": "Slovakia", "Spania": "Spain", "Statele Unite": "United States", "Sudanul de Sud": "South Sudan", "Surinam": "Suriname", "Tadjikistan": "Tajikistan", "Thailanda": "Thailand", "Timorul de Est": "East Timor", "Trinidad și Tobago": "Trinidad and Tobago", "Turcia": "Turkey", "Ucraina": "Ukraine", "Ungaria": "Hungary", "Albania": "Albania", "Bosnia": "Bosnia", "Bulgaria": "Bulgaria", "Coreea de Nord": "North Korea", "Coreea de Sud": "South Korea", "Croația": "Croatia", "Danemarca": "Denmark", "Finlanda": "Finland", "Germania": "Germany", "Grecia": "Greece", "Groenlanda": "Greenland", "Muntenegru": "Montenegro", "Norvegia": "Norway", "Olanda": "Netherlands", "Polonia": "Poland", "Slovenia": "Slovenia", "Suedia": "Sweden", "Belgia": "Belgium", "Canada": "Canada", "Maldive": "Maldives", "Seychelles": "Seychelles", "Comore": "Comoros", "Mauritius": "Mauritius", "Capul Verde": "Cape Verde", "Malta": "Malta", "Sao Tome și Principe": "Sao Tome and Principe", "Singapore": "Singapore", "Bahrain": "Bahrain", "Barbados": "Barbados", "Belize": "Belize", "Bolivia": "Bolivia", "Kosovo": "Kosovo", "Palestina": "Palestine"};</script>
+<script>window.__UI__={"răspunde repede — viteza contează": "answer fast — speed counts", "corect și repede — amândouă": "right and quick — both", "răspunsurile rare te duc mai adânc": "rare answers take you deeper", "6 jocuri · cine ajunge cel mai adânc?": "6 games · who gets the deepest?", "adâncime": "depth", "scor": "place", " au trimis": " sent", " au mizat": " staked", "nu e pe listă": "not on the list", "SONDAJ": "POLL", "BIBLIC": "BIBLE", "RAR": "RARE", "LUMEA": "WORLD", "SCARA": "SCALE", "perla rundei: ": "the rarest: ", "ai greșit de ": "you were off by ", "răspuns corect: ": "right answer: ", "niciun ecou. mai încearcă": "no echo. try again", "apă — atinge o țară": "water — tap a country", "atinge o țară": "tap a country", "RATAT": "MISS", " nu răspunde": " is not answering", "verifică codul de pe ecranul mare": "check the code on the big screen", "ALT COD": "ANOTHER CODE", "S-A DUS": "GONE", "AI CÂȘTIGAT": "YOU WON", "AI PIERDUT": "YOU LOST", "FIXEAZĂ": "LOCK IT IN", "FIXAT · ": "LOCKED · ", "FIXAT · ×": "LOCKED · ×", "TRIMITE": "SEND", "INTRĂ ÎN APĂ": "DIVE IN", "PARIU": "WAGER", "NIMIC": "NOTHING", "TOT": "ALL IN", "runda ": "round ", "așteaptă gazda…": "waiting for the host…", "mă conectez…": "connecting…", "conexiune pierdută — reîncerc…": "connection lost — retrying…", "scrie un nume": "type a name", "codul are 4-5 caractere": "the code is 4-5 characters", "scrie răspunsul…": "type your answer…", "n-ai trimis nimic": "you sent nothing", "locul ": "place ", "metri": "metres", "gata. ai ajuns la ": "done. you reached ", "trimis. nu se mai schimbă.": "sent. it cannot be changed.", "atinge o țară · + și − ca să mărești · trage ca să muți": "tap a country · + and - to zoom · drag to move", "trage în orice direcție ca să potrivești mărimea": "drag in any direction to set the size", "urmează o întrebare despre ": "a question is coming about ", "cultură generală": "general knowledge", "Nu vezi încă întrebarea — doar subiectul. ": "You cannot see the question yet — only the subject. ", "Alegi cât riști. Răspuns corect: câștigi atât. ": "You choose how much to risk. Right answer: you win it. ", "cât riști?": "how much do you risk?", "cât riști din cei ": "how much of your ", "nu ai ce risca — ești la suprafață": "nothing to risk — you are at the surface", "PRUDENT": "CAUTIOUS", "NORMAL": "NORMAL", "TOT PE-O CARTE": "ALL IN", "Greșit: pierzi atât.": "Wrong: you lose it.", "cât pariezi din cei ": "how much of your ", " m?": " m do you wager?", "nu ai adâncime încă — poți risca până la ": "no depth yet — you may risk up to ", "pariu trimis: ": "wager sent: ", "de câte ori?": "how many times?", " din ": " of ", " m": " m", "= ?": "= ?", "scufundarea de revelion": "new year's eve dive", "codul camerei": "room code", "numele tău": "your name", "cum îți zic prietenii": "what your friends call you", "răspunsurile rare te duc mai adânc.": "rare answers take you deeper.", "țările la care nu se gândește nimeni": "the countries nobody thinks of", "cât de mare, de fapt?": "how big, really?", "mizezi înainte să vezi întrebarea": "you stake before you see the question", "fără puncte · doar ce crede sala": "no points · just what the room thinks", "nu se dau puncte — spune ce crezi": "no points — say what you think", "ai ales ": "you chose ", "n-ai votat": "you did not vote", "mai multe răspunsuri corecte — alege câte vrei": "several right answers — pick as many as you want", "N-AI RĂSPUNS": "NO ANSWER", "CORECT!": "CORRECT!", "CORECTE": "CORRECT", "GREȘIT": "WRONG", "fiecare răspuns greșit scade unul bun": "each wrong pick cancels a right one", "cele evidente abia te clatină.": "the obvious ones barely move you.", "abandonează": "give up", "SUNT GATA": "I'M READY", "camera ": "room ", "GATA ✓": "READY ✓", "apasă din nou ca să renunți": "tap again to take it back", "așteptăm pe ceilalți": "waiting for the others", " gata": " ready", "toată lumea e gata — așteptăm gazda": "everyone's ready — waiting for the host", "spune când ești gata": "say when you are ready", "se pregătește…": "getting ready…", "ROMÂNĂ": "ROMÂNĂ", "ENGLISH": "ENGLISH"};window.__CO__={"Afganistan": "Afghanistan", "Africa de Sud": "South Africa", "Arabia Saudită": "Saudi Arabia", "Azerbaidjan": "Azerbaijan", "Brazilia": "Brazil", "Cambodgia": "Cambodia", "Camerun": "Cameroon", "Cehia": "Czechia", "Ciad": "Chad", "Cipru": "Cyprus", "Coasta de Fildeș": "Ivory Coast", "Columbia": "Colombia", "Egipt": "Egypt", "Elveția": "Switzerland", "Emiratele Arabe Unite": "United Arab Emirates", "Eritreea": "Eritrea", "Etiopia": "Ethiopia", "Filipine": "Philippines", "Franța": "France", "Guineea": "Guinea", "Guineea Ecuatorială": "Equatorial Guinea", "Guineea-Bissau": "Guinea-Bissau", "Indonezia": "Indonesia", "Insulele Solomon": "Solomon Islands", "Iordania": "Jordan", "Irak": "Iraq", "Irlanda": "Ireland", "Islanda": "Iceland", "Italia": "Italy", "Japonia": "Japan", "Kazahstan": "Kazakhstan", "Kuweit": "Kuwait", "Kârgâzstan": "Kyrgyzstan", "Letonia": "Latvia", "Liban": "Lebanon", "Libia": "Libya", "Lituania": "Lithuania", "Luxemburg": "Luxembourg", "Macedonia de Nord": "North Macedonia", "Malaezia": "Malaysia", "Maroc": "Morocco", "Mauritania": "Mauritania", "Mexic": "Mexico", "Mozambic": "Mozambique", "Noua Zeelandă": "New Zealand", "Papua Noua Guinee": "Papua New Guinea", "Portugalia": "Portugal", "Regatul Unit": "United Kingdom", "Republica Centrafricană": "Central African Republic", "Republica Democrată Congo": "DR Congo", "Republica Dominicană": "Dominican Republic", "România": "Romania", "Rusia": "Russia", "Siria": "Syria", "Slovacia": "Slovakia", "Spania": "Spain", "Statele Unite": "United States", "Sudanul de Sud": "South Sudan", "Surinam": "Suriname", "Tadjikistan": "Tajikistan", "Thailanda": "Thailand", "Timorul de Est": "East Timor", "Trinidad și Tobago": "Trinidad and Tobago", "Turcia": "Turkey", "Ucraina": "Ukraine", "Ungaria": "Hungary", "Albania": "Albania", "Bosnia": "Bosnia", "Bulgaria": "Bulgaria", "Coreea de Nord": "North Korea", "Coreea de Sud": "South Korea", "Croația": "Croatia", "Danemarca": "Denmark", "Finlanda": "Finland", "Germania": "Germany", "Grecia": "Greece", "Groenlanda": "Greenland", "Muntenegru": "Montenegro", "Norvegia": "Norway", "Olanda": "Netherlands", "Polonia": "Poland", "Slovenia": "Slovenia", "Suedia": "Sweden", "Belgia": "Belgium", "Canada": "Canada", "Maldive": "Maldives", "Seychelles": "Seychelles", "Comore": "Comoros", "Mauritius": "Mauritius", "Capul Verde": "Cape Verde", "Malta": "Malta", "Sao Tome și Principe": "Sao Tome and Principe", "Singapore": "Singapore", "Bahrain": "Bahrain", "Barbados": "Barbados", "Belize": "Belize", "Bolivia": "Bolivia", "Kosovo": "Kosovo", "Palestina": "Palestine"};</script>
 <div class="wrap">
 
   <div id="pJoin">
@@ -1801,7 +1824,7 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
      does not know today's rounds. The host names the build; if it is not
      this one, fetch the right page under a new address and walk back in
      under the same name and id, once per build so it can never loop. */
-  const VERS = 'a08d5cce';
+  const VERS = '4f716567';
   function stale(v) {
     if (!v || v === VERS) return false;
     try {
@@ -1818,6 +1841,7 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
     if (ev === 'st' && stale(p.v)) return;
     if (ev === 'st') return render(p);
     if (ev === 'rv') return reveal(p);
+    if (ev === 'lv') { if (p.rid === S.rid && S.phase === 'play') { S.live = p.n; viu(); } return; }
   }
 
   let endsAt = 0, tick = null;
@@ -1831,7 +1855,10 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
       // pays sinks the whole scene, and a round worth nothing leaves it
       // hanging exactly where it was
       if (window.ADANC) ADANC(me);
-      if (!S.rolling) $('#pDepth').textContent = NUM(me);
+      /* The score lands a breath before the verdict does. On the rounds that
+         animate it into the counter, printing it here gave the ending away. */
+      const early = p.ph === 'reveal' && S.phase !== 'reveal' && p.r && /biblic|rar/.test(p.r.type);
+      if (!S.rolling && !early) $('#pDepth').textContent = NUM(me);
       $('#sonda').classList.remove('hide');
       $('#sondaMe').style.top = Math.min(97, me / 12000 * 100) + '%';
       const all = Object.values(p.scores || {}).sort((a, b) => b - a);
@@ -1957,8 +1984,9 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
 
     const fresh = (r.id !== S.rid) || (p.ph !== lastPh);
     S.rid = r.id; lastPh = p.ph; lobbyBuilt = false;
+    if (r.live) S.live = r.live;
     if (fresh) {
-      S.sent = null;
+      S.sent = null; S.pend = null; S.need = 0; if (!r.live) S.live = null;
       S.list = r.list || [];
       S.alias = r.alias || {};
       // display only: the key stays Romanian, so scoring is untouched
@@ -1968,7 +1996,7 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
          that chart away a moment before the verdict arrived, which is why
          the call had nothing to stand on. */
       if (p.ph !== 'reveal') buildBody(p.ph, r);
-    }
+    } else if (r.live) viu();
     // p.t is milliseconds remaining, measured by the host. Turning it into a
     // local deadline here means the bar is right whatever this phone thinks
     // the time is; the host's 3s heartbeat re-syncs it as the round runs.
@@ -1990,8 +2018,8 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
 
   /* The lobby. Before this there was nothing to do here but wait, which on a
      phone looks exactly like a game that is broken. Now you say when you are
-     ready; when everyone has, the host starts by itself. The host can still
-     start it by hand, so one person who wandered off cannot hold up a party. */
+     ready; the host sees it, and only the host starts the game, so one person
+     who wandered off cannot hold up a party. */
   let lobbyBuilt = false;
   function lobby(p) {
     // "runda 0 / ?" says nothing. The room code does, and it is what people
@@ -2013,7 +2041,7 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
     const who = p.who || (p.seen || []).length;
     const all = who > 0 && ready.length >= who;
 
-    $('#pPrompt').textContent = all ? T('toată lumea e gata — începem')
+    $('#pPrompt').textContent = all ? T('toată lumea e gata — așteptăm gazda')
                                     : T('spune când ești gata');
 
     if (!lobbyBuilt) {
@@ -2059,6 +2087,7 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
 
   function buildBody(ph, r) {
     if (S.cardTimers) { S.cardTimers.forEach(clearTimeout); S.cardTimers = null; }
+    S.rolling = false; document.querySelectorAll('.zbor').forEach(x => x.remove());
     if (S.callTimers) { S.callTimers.forEach(clearTimeout); S.callTimers = null; }
     if (S.cardTimers) { S.cardTimers.forEach(clearTimeout); S.cardTimers = null; }
     S.chart = null; S.pinned = null;
@@ -2113,15 +2142,36 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
         if (S.sent != null) return;
         row.classList.add('sel'); box.classList.add('votat');
         submit(i, o, true);
+        // your own vote counts at once; the host's next count takes over
+        const n = (S.live || opts.map(() => 0)).slice(); n[i]++;
+        S.live = n; S.need = n.reduce((a, x) => a + x, 0); S.needT = Date.now() + 4000;
+        viu();
       }));
       return;
     }
 
     if (r.type === 'biblic') {
       b.appendChild(el('div', 'rule'));
-      b.appendChild(el('label', '', T('răspunde repede — viteza contează')));
+      b.appendChild(el('label', r.multi ? 'multe' : '', T(r.multi ? 'mai multe răspunsuri corecte — alege câte vrei' : 'răspunde repede — viteza contează')));
       const g = el('div', 'grid');
       const opts = (S.lang === 'en' && r.en && r.en.options) ? r.en.options : (r.options || []);
+      if (r.multi) {
+        /* Several are right, so a tap ticks and unticks, and nothing goes
+           until you say so. If the clock runs out first, what is ticked is
+           sent for you. */
+        const go = el('button', 'go', T('TRIMITE')); go.disabled = true;
+        const got = () => [...g.children].map((c, i) => c.classList.contains('sel') ? i : -1).filter(i => i >= 0);
+        const send = () => { const l = got(); S.pend = null;
+          if (l.length && S.sent == null) submit(l, l.map(i => String.fromCharCode(65 + i) + '. ' + opts[i]).join('  ·  ')); };
+        opts.forEach((o, i) => {
+          const btn = tile('button', i, o, 'bifat'); btn.setAttribute('aria-pressed', 'false');
+          btn.onclick = () => { btn.setAttribute('aria-pressed', String(btn.classList.toggle('sel')));
+            const n = got().length; go.disabled = !n; go.textContent = T('TRIMITE') + (n ? ' · ' + n : ''); S.pend = n ? send : null; };
+          g.appendChild(btn);
+        });
+        go.onclick = send;
+        b.appendChild(g); b.appendChild(go); return;
+      }
       opts.forEach((o, i) => {
         const btn = tile('button', i, o);
         btn.onclick = () => { if (S.sent != null) return;
@@ -2695,6 +2745,16 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
     go.onclick = attempt;
   }
 
+  /* The poll as it stands, on the phone of somebody who has voted. Before
+     that the bars stay shut: you say what you think, then see the room. */
+  function viu() {
+    const box = document.querySelector('#pBody .panou'), n = S.live;
+    if (!box || !n || S.sent == null) return;
+    const v = n.reduce((a, x) => a + x, 0);
+    if (v < S.need && Date.now() < S.needT) return;       // counted before your vote arrived
+    pollLive(box, n, Number(S.sent), (S.lang === 'en' ? 'live · votes: ' : 'live · voturi: ') + v);
+  }
+
   // keep: leave the body alone and let the round show its own confirmation.
   // The map round needs this — wiping the body would take the map away at
   // the exact moment the player wants to look at where they put the pin.
@@ -3221,7 +3281,7 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
       if (!box) { const b = $('#pBody'); b.innerHTML = '';
         box = pollBox(rows.map(x => (S.lang === 'en' && x.labelEn) || x.label), voted); b.appendChild(box); }
       $('#pNote').textContent = mineOpt >= 0 ? '' : T('n-ai votat');
-      if (rows.length) pollOpen(box, rows, mineOpt, voted);
+      if (rows.length) pollLive(box, rows.map(x => x.n), mineOpt, voted);
       return;
     }
 
@@ -3239,12 +3299,11 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
     if (p.type === 'biblic' && p.options) {
       const opts = (S.lang === 'en' && p.optionsEn) ? p.optionsEn : p.options;
       const ok = p.correct || [];
-      const mineOpt = (mine && mine.given !== '' && mine.given != null)
-        ? Number(mine.given) : -1;
+      const picks = (mine && mine.given) ? mine.given.split(',').map(Number) : [];
       const g = el('div', 'grid raspuns');
       opts.forEach((o, i) => {
         const right = ok.indexOf(i) >= 0;
-        const c = tile('div', i, o, (right ? 'bun' : '') + (i === mineOpt ? ' al-meu' : ''));
+        const c = tile('div', i, o, (right ? 'bun' : '') + (picks.indexOf(i) >= 0 ? ' al-meu' : ''));
         /* How many of the room picked it, on the option itself. The chart
            underneath was printing these same four labels a second time --
            on the rarity games it tells you something you cannot see, here
@@ -3252,11 +3311,15 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
         const row = (p.spread && p.spread.rows || []).find(x => x.key === String(i));
         if (row) c.appendChild(el('span', 'cati', String(row.n)));
         if (right) c.appendChild(el('span', 'bifa', '✓'));
-        else if (i === mineOpt) c.appendChild(el('span', 'bifa', '✗'));
+        else if (picks.indexOf(i) >= 0) c.appendChild(el('span', 'bifa', '✗'));
         c.style.animationDelay = (90 * i) + 'ms';
         g.appendChild(c);
       });
       b.appendChild(g);
+      $('#pNote').textContent = TX(p.answer || '');
+      document.body.dataset.rev = 'biblic';
+      quizScore(p, mine, picks, b);
+      return;
     }
 
     if (p.answer) $('#pNote').textContent = TX(p.answer);
@@ -3302,11 +3365,6 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
            so what arrives is its index -- and a pill reading „1" means
            nothing to anybody. Turn it back into the words on the button. */
         let said = mine.given;
-        if (p.type === 'biblic' && p.options) {
-          const oo = (S.lang === 'en' && p.optionsEn) ? p.optionsEn : p.options;
-          const k = Number(said);
-          if (oo[k] != null) said = String.fromCharCode(65 + k) + '. ' + oo[k];
-        }
         pil.textContent = '„' + said + '”  ▼';
         pil.style.setProperty('--c', mine.color || 'var(--miss)');
         b.appendChild(pil);
@@ -3368,7 +3426,7 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
         }
         // the rungs have done their job; put them away before the next round
         at(2600, () => { if (window.REPERE) REPERE([]); });
-        if (p.type !== 'biblic') showSpread(p, 1100);
+        showSpread(p, 1100);
       };
 
       /* The number follows the CAMERA, not a clock, so the digits and the
@@ -3389,6 +3447,58 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
       at(6000, land);
     }
 
+  }
+
+  /* THE QUIZ PAYS. Nothing here is rare or common, it is right or wrong, so
+     there is no ladder and no fall: the points appear, lift off, and land
+     in the counter at the top, which then counts them in. */
+  function quizScore(p, mine, picks, b) {
+    if (window.REPERE) REPERE([]);
+    const ok = p.correct || [], good = picks.filter(i => ok.indexOf(i) >= 0).length, bad = picks.length - good;
+    const gain = mine ? mine.gain : 0, full = good === ok.length && !bad;
+    const after = S.depth, before = Math.max(0, after - gain), dep = $('#pDepth');
+    S.cardTimers = []; const mineT = S.cardTimers;
+    const alive = () => S.cardTimers === mineT;
+    const at = (ms, fn) => mineT.push(setTimeout(() => { if (alive()) fn(); }, ms));
+    dep.textContent = NUM(before); S.rolling = gain > 0;
+
+    const box = el('div', 'quizv'); b.appendChild(box);
+    at(450, () => {
+      const word = !picks.length ? T('N-AI RĂSPUNS') : full ? T('CORECT!')
+        : gain > 0 ? good + ' / ' + ok.length + ' ' + T('CORECTE') : T('GREȘIT');
+      const t = el('div', 'quizw ' + (gain > 0 ? 'da' : 'nu scutura'), word); box.appendChild(t);
+      if (good && bad) box.appendChild(el('div', 'muted', T('fiecare răspuns greșit scade unul bun')));
+      if (navigator.vibrate) try { navigator.vibrate(gain > 0 ? 18 : 6); } catch (e) {}
+      if (gain <= 0) return;
+      const num = el('div', 'quizn', '+' + NUM(gain) + ' m'); box.appendChild(num);
+      at(1000, () => {
+        const a = num.getBoundingClientRect(), pill = dep.closest('.pastila'), z = dep.getBoundingClientRect();
+        const fly = el('div', 'quizn zbor', num.textContent);
+        fly.style.left = a.left + 'px'; fly.style.top = a.top + 'px'; document.body.appendChild(fly);
+        const dx = z.left + z.width / 2 - (a.left + a.width / 2), dy = z.top + z.height / 2 - (a.top + a.height / 2);
+        num.style.visibility = 'hidden';
+        const land = () => {
+          fly.remove(); if (!alive()) return;
+          pill.classList.remove('primeste'); void pill.offsetWidth; pill.classList.add('primeste');
+          const t0 = performance.now();
+          const roll = () => {
+            if (!alive()) return;
+            const k = Math.min(1, (performance.now() - t0) / 900);
+            dep.textContent = NUM(Math.round(before + gain * (1 - Math.pow(1 - k, 3))));
+            if (k < 1) requestAnimationFrame(roll); else S.rolling = false;
+          };
+          roll(); at(1200, () => { S.rolling = false; dep.textContent = NUM(after); });
+        };
+        const still = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
+        if (!fly.animate || still) { land(); return; }
+        // up and out a little first, then home: a throw, not a slide
+        fly.animate([
+          { transform: 'translate(0,0) scale(1)', easing: 'cubic-bezier(.3,0,.5,1)' },
+          { transform: 'translate(' + dx * 0.1 + 'px,' + (dy * 0.12 - 14) + 'px) scale(1.25)', offset: 0.28, easing: 'cubic-bezier(.5,0,.3,1)' },
+          { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.5)' }
+        ], { duration: 950, fill: 'forwards' }).onfinish = land;
+      });
+    });
   }
 
   function countTo(node, target) {
@@ -3433,6 +3543,7 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
       const pc = Math.max(0, Math.min(100, left / (total * 1000) * 100));
       arc.style.strokeDashoffset = RING * (1 - pc / 100);
       $('#pSec').textContent = Math.ceil(left / 1000);
+      if (left < 900 && S.pend) S.pend();
       ceas.className = 'ceas' + (pc < 18 ? ' crit' : pc < 40 ? ' warn' : '');
       if (left <= 0) stopTick();
     }, 200);
