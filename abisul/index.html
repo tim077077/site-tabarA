@@ -20,7 +20,7 @@
   /* ---- the ladder ------------------------------------------------ */
   --t-plankton:#d7e1f2; --t-tooclever:#ff9f43; --t-schooler:#7deaff;
   --t-rare:#ff7bac; --t-deepcut:#bfa7ff; --t-krillion:#ffd166;
-  --t-miss:#3d4f6e; --miss:#3d4f6e;
+  --t-miss:#3d4f6e; --miss:#3d4f6e; --gresit:#ff6b6b;
   /* ---- the ones that used to be written in by hand ---------------- */
   --fund:#050a14;        /* what an input or an unpressed button sits on */
   --hair:#121f35;        /* the faintest divider there is               */
@@ -89,7 +89,35 @@ html[data-tema="scara"]{--tus:#2b3142;--contur:#0e0f23;
 
 /* THE TABLE — felt and gold. Nothing else in the game is green, which
    is the point: you can tell a wager is coming from across the room. */
-html[data-tema="sondaj"]{--tus:#3a2230;--contur:#40202e;
+/* THE QUIZ'S ANSWER BOARD.
+   Not buttons any more -- the round is over -- so they sit flat, arrive one
+   after another, and only the right one carries any light. */
+.grid.raspuns .opt{cursor:default;opacity:.42;position:relative;
+  animation:raspuns-sus .34s cubic-bezier(.2,.9,.3,1) both}
+.grid.raspuns .opt.bun{opacity:1;border-color:var(--t-krillion);
+  color:var(--t-krillion);
+  background:color-mix(in srgb,var(--t-krillion) 14%,transparent)}
+.grid.raspuns .opt.al-meu{opacity:1;outline:2px solid var(--cyan);outline-offset:-2px}
+.grid.raspuns .opt.al-meu:not(.bun){color:var(--gresit);border-color:var(--gresit);
+  outline-color:var(--gresit);
+  background:color-mix(in srgb,var(--gresit) 13%,transparent)}
+.bifa{position:absolute;right:9px;top:50%;transform:translateY(-50%);opacity:.9}
+@keyframes raspuns-sus{from{opacity:0;transform:translateY(7px)}}
+
+/* BIBLIC -- an evening one, lamp on an open book: deep indigo and gold.
+   Not the ocean, not the chart paper, not the card table. */
+html[data-tema="biblic"]{--miss:#8a6fb5; --t-miss:#8a6fb5; --tus:#1a1630;--contur:#14112a;
+  --abis:#14112a; --adanc:#221c42; --larg:#322a5c; --linie:#5b4e92;
+  --val:#2a2350; --val2:#3a3168;
+  --cer:#ffe9bd; --cer2:#f0c97d; --nor:#fff3d9;
+  --cyan:#f4c96b; --roz:#c9a6ff;
+  --spuma:#fdf4e0; --scrum:#9288b8; --sare:#fff6e4;
+  --fund:#14112a; --hair:#3a3168; --umbra:#0b0918bb;
+  --pe:#14112a; --sters:#7d73a6;
+  --fisa:#221c42f0; --stral:#f4c96b33; --stral2:#f4c96b1a; --lustru:#ffffff12;
+}
+
+html[data-tema="sondaj"]{--miss:#c08a7e; --t-miss:#c08a7e; --tus:#3a2230;--contur:#40202e;
   --abis:#40202e; --adanc:#5d2a39; --larg:#7a3643; --linie:#a85a55;
   --val:#97444b; --val2:#b25452;
   --cer:#ffe3c0; --cer2:#ffc98d; --nor:#fff0dc;
@@ -1361,7 +1389,7 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
   window.SCARA = { VEC: VEC, dimOf: dimOf, thing: thing, aspect: aspect };
 })();
 </script>
-<script>window.__UI__={"niciun ecou. mai încearcă": "no echo. try again", "apă — atinge o țară": "water — tap a country", "atinge o țară": "tap a country", "RATAT": "MISS", "FIXEAZĂ": "LOCK IT IN", "FIXAT · ": "LOCKED · ", "FIXAT · ×": "LOCKED · ×", "TRIMITE": "SEND", "INTRĂ ÎN APĂ": "DIVE IN", "PARIU": "WAGER", "NIMIC": "NOTHING", "TOT": "ALL IN", "runda ": "round ", "așteaptă gazda…": "waiting for the host…", "mă conectez…": "connecting…", "conexiune pierdută — reîncerc…": "connection lost — retrying…", "scrie un nume": "type a name", "codul are 4-5 caractere": "the code is 4-5 characters", "scrie răspunsul…": "type your answer…", "n-ai trimis nimic": "you sent nothing", "locul ": "place ", "metri": "metres", "gata. ai ajuns la ": "done. you reached ", "trimis. nu se mai schimbă.": "sent. it cannot be changed.", "atinge o țară · + și − ca să mărești · trage ca să muți": "tap a country · + and - to zoom · drag to move", "trage în orice direcție ca să potrivești mărimea": "drag in any direction to set the size", "urmează o întrebare despre ": "a question is coming about ", "cultură generală": "general knowledge", "Nu vezi încă întrebarea — doar subiectul. ": "You cannot see the question yet — only the subject. ", "Alegi cât riști. Răspuns corect: câștigi atât. ": "You choose how much to risk. Right answer: you win it. ", "cât riști?": "how much do you risk?", "cât riști din cei ": "how much of your ", "nu ai ce risca — ești la suprafață": "nothing to risk — you are at the surface", "PRUDENT": "CAUTIOUS", "NORMAL": "NORMAL", "TOT PE-O CARTE": "ALL IN", "Greșit: pierzi atât.": "Wrong: you lose it.", "cât pariezi din cei ": "how much of your ", " m?": " m do you wager?", "nu ai adâncime încă — poți risca până la ": "no depth yet — you may risk up to ", "pariu trimis: ": "wager sent: ", "de câte ori?": "how many times?", " din ": " of ", " m": " m", "= ?": "= ?", "scufundarea de revelion": "new year's eve dive", "codul camerei": "room code", "numele tău": "your name", "cum îți zic prietenii": "what your friends call you", "răspunsurile rare te duc mai adânc.": "rare answers take you deeper.", "țările la care nu se gândește nimeni": "the countries nobody thinks of", "cât de mare, de fapt?": "how big, really?", "mizezi înainte să vezi întrebarea": "you stake before you see the question", "fără puncte · doar ce crede sala": "no points · just what the room thinks", "nu se dau puncte — spune ce crezi": "no points — say what you think", "ai ales ": "you chose ", "n-ai votat": "you did not vote", "cele evidente abia te clatină.": "the obvious ones barely move you.", "abandonează": "give up", "SUNT GATA": "I'M READY", "camera ": "room ", "GATA ✓": "READY ✓", "apasă din nou ca să renunți": "tap again to take it back", "așteptăm pe ceilalți": "waiting for the others", " gata": " ready", "toată lumea e gata — începem": "everyone's ready — here we go", "spune când ești gata": "say when you are ready", "se pregătește…": "getting ready…", "ROMÂNĂ": "ROMÂNĂ", "ENGLISH": "ENGLISH"};window.__CO__={"Afganistan": "Afghanistan", "Africa de Sud": "South Africa", "Arabia Saudită": "Saudi Arabia", "Azerbaidjan": "Azerbaijan", "Brazilia": "Brazil", "Cambodgia": "Cambodia", "Camerun": "Cameroon", "Cehia": "Czechia", "Ciad": "Chad", "Cipru": "Cyprus", "Coasta de Fildeș": "Ivory Coast", "Columbia": "Colombia", "Egipt": "Egypt", "Elveția": "Switzerland", "Emiratele Arabe Unite": "United Arab Emirates", "Eritreea": "Eritrea", "Etiopia": "Ethiopia", "Filipine": "Philippines", "Franța": "France", "Guineea": "Guinea", "Guineea Ecuatorială": "Equatorial Guinea", "Guineea-Bissau": "Guinea-Bissau", "Indonezia": "Indonesia", "Insulele Solomon": "Solomon Islands", "Iordania": "Jordan", "Irak": "Iraq", "Irlanda": "Ireland", "Islanda": "Iceland", "Italia": "Italy", "Japonia": "Japan", "Kazahstan": "Kazakhstan", "Kuweit": "Kuwait", "Kârgâzstan": "Kyrgyzstan", "Letonia": "Latvia", "Liban": "Lebanon", "Libia": "Libya", "Lituania": "Lithuania", "Luxemburg": "Luxembourg", "Macedonia de Nord": "North Macedonia", "Malaezia": "Malaysia", "Maroc": "Morocco", "Mauritania": "Mauritania", "Mexic": "Mexico", "Mozambic": "Mozambique", "Noua Zeelandă": "New Zealand", "Papua Noua Guinee": "Papua New Guinea", "Portugalia": "Portugal", "Regatul Unit": "United Kingdom", "Republica Centrafricană": "Central African Republic", "Republica Democrată Congo": "DR Congo", "Republica Dominicană": "Dominican Republic", "România": "Romania", "Rusia": "Russia", "Siria": "Syria", "Slovacia": "Slovakia", "Spania": "Spain", "Statele Unite": "United States", "Sudanul de Sud": "South Sudan", "Surinam": "Suriname", "Tadjikistan": "Tajikistan", "Thailanda": "Thailand", "Timorul de Est": "East Timor", "Trinidad și Tobago": "Trinidad and Tobago", "Turcia": "Turkey", "Ucraina": "Ukraine", "Ungaria": "Hungary", "Albania": "Albania", "Bosnia": "Bosnia", "Bulgaria": "Bulgaria", "Coreea de Nord": "North Korea", "Coreea de Sud": "South Korea", "Croația": "Croatia", "Danemarca": "Denmark", "Finlanda": "Finland", "Germania": "Germany", "Grecia": "Greece", "Groenlanda": "Greenland", "Muntenegru": "Montenegro", "Norvegia": "Norway", "Olanda": "Netherlands", "Polonia": "Poland", "Slovenia": "Slovenia", "Suedia": "Sweden", "Belgia": "Belgium", "Canada": "Canada", "Maldive": "Maldives", "Seychelles": "Seychelles", "Comore": "Comoros", "Mauritius": "Mauritius", "Capul Verde": "Cape Verde", "Malta": "Malta", "Sao Tome și Principe": "Sao Tome and Principe", "Singapore": "Singapore", "Bahrain": "Bahrain", "Barbados": "Barbados", "Belize": "Belize", "Bolivia": "Bolivia", "Kosovo": "Kosovo", "Palestina": "Palestine"};</script>
+<script>window.__UI__={"niciun ecou. mai încearcă": "no echo. try again", "apă — atinge o țară": "water — tap a country", "atinge o țară": "tap a country", "RATAT": "MISS", "FIXEAZĂ": "LOCK IT IN", "FIXAT · ": "LOCKED · ", "FIXAT · ×": "LOCKED · ×", "TRIMITE": "SEND", "INTRĂ ÎN APĂ": "DIVE IN", "PARIU": "WAGER", "NIMIC": "NOTHING", "TOT": "ALL IN", "runda ": "round ", "așteaptă gazda…": "waiting for the host…", "mă conectez…": "connecting…", "conexiune pierdută — reîncerc…": "connection lost — retrying…", "scrie un nume": "type a name", "codul are 4-5 caractere": "the code is 4-5 characters", "scrie răspunsul…": "type your answer…", "n-ai trimis nimic": "you sent nothing", "locul ": "place ", "metri": "metres", "gata. ai ajuns la ": "done. you reached ", "trimis. nu se mai schimbă.": "sent. it cannot be changed.", "atinge o țară · + și − ca să mărești · trage ca să muți": "tap a country · + and - to zoom · drag to move", "trage în orice direcție ca să potrivești mărimea": "drag in any direction to set the size", "urmează o întrebare despre ": "a question is coming about ", "cultură generală": "general knowledge", "Nu vezi încă întrebarea — doar subiectul. ": "You cannot see the question yet — only the subject. ", "Alegi cât riști. Răspuns corect: câștigi atât. ": "You choose how much to risk. Right answer: you win it. ", "cât riști?": "how much do you risk?", "cât riști din cei ": "how much of your ", "nu ai ce risca — ești la suprafață": "nothing to risk — you are at the surface", "PRUDENT": "CAUTIOUS", "NORMAL": "NORMAL", "TOT PE-O CARTE": "ALL IN", "Greșit: pierzi atât.": "Wrong: you lose it.", "cât pariezi din cei ": "how much of your ", " m?": " m do you wager?", "nu ai adâncime încă — poți risca până la ": "no depth yet — you may risk up to ", "pariu trimis: ": "wager sent: ", "de câte ori?": "how many times?", " din ": " of ", " m": " m", "= ?": "= ?", "scufundarea de revelion": "new year's eve dive", "codul camerei": "room code", "numele tău": "your name", "cum îți zic prietenii": "what your friends call you", "răspunsurile rare te duc mai adânc.": "rare answers take you deeper.", "țările la care nu se gândește nimeni": "the countries nobody thinks of", "cât de mare, de fapt?": "how big, really?", "mizezi înainte să vezi întrebarea": "you stake before you see the question", "fără puncte · doar ce crede sala": "no points · just what the room thinks", "nu se dau puncte — spune ce crezi": "no points — say what you think", "ai ales ": "you chose ", "n-ai votat": "you did not vote", "cele evidente abia te clatină.": "the obvious ones barely move you.", "abandonează": "give up", "SUNT GATA": "I'M READY", "camera ": "room ", "GATA ✓": "READY ✓", "apasă din nou ca să renunți": "tap again to take it back", "așteptăm pe ceilalți": "waiting for the others", " gata": " ready", "toată lumea e gata — începem": "everyone's ready — here we go", "spune când ești gata": "say when you are ready", "se pregătește…": "getting ready…", "ROMÂNĂ": "ROMÂNĂ", "ENGLISH": "ENGLISH"};window.__CO__={"Afganistan": "Afghanistan", "Africa de Sud": "South Africa", "Arabia Saudită": "Saudi Arabia", "Azerbaidjan": "Azerbaijan", "Brazilia": "Brazil", "Cambodgia": "Cambodia", "Camerun": "Cameroon", "Cehia": "Czechia", "Ciad": "Chad", "Cipru": "Cyprus", "Coasta de Fildeș": "Ivory Coast", "Columbia": "Colombia", "Egipt": "Egypt", "Elveția": "Switzerland", "Emiratele Arabe Unite": "United Arab Emirates", "Eritreea": "Eritrea", "Etiopia": "Ethiopia", "Filipine": "Philippines", "Franța": "France", "Guineea": "Guinea", "Guineea Ecuatorială": "Equatorial Guinea", "Guineea-Bissau": "Guinea-Bissau", "Indonezia": "Indonesia", "Insulele Solomon": "Solomon Islands", "Iordania": "Jordan", "Irak": "Iraq", "Irlanda": "Ireland", "Islanda": "Iceland", "Italia": "Italy", "Japonia": "Japan", "Kazahstan": "Kazakhstan", "Kuweit": "Kuwait", "Kârgâzstan": "Kyrgyzstan", "Letonia": "Latvia", "Liban": "Lebanon", "Libia": "Libya", "Lituania": "Lithuania", "Luxemburg": "Luxembourg", "Macedonia de Nord": "North Macedonia", "Malaezia": "Malaysia", "Maroc": "Morocco", "Mauritania": "Mauritania", "Mexic": "Mexico", "Mozambic": "Mozambique", "Noua Zeelandă": "New Zealand", "Papua Noua Guinee": "Papua New Guinea", "Portugalia": "Portugal", "Regatul Unit": "United Kingdom", "Republica Centrafricană": "Central African Republic", "Republica Democrată Congo": "DR Congo", "Republica Dominicană": "Dominican Republic", "România": "Romania", "Rusia": "Russia", "Siria": "Syria", "Slovacia": "Slovakia", "Spania": "Spain", "Statele Unite": "United States", "Sudanul de Sud": "South Sudan", "Surinam": "Suriname", "Tadjikistan": "Tajikistan", "Thailanda": "Thailand", "Timorul de Est": "East Timor", "Trinidad și Tobago": "Trinidad and Tobago", "Turcia": "Turkey", "Ucraina": "Ukraine", "Ungaria": "Hungary", "Albania": "Albania", "Bosnia": "Bosnia", "Bulgaria": "Bulgaria", "Coreea de Nord": "North Korea", "Coreea de Sud": "South Korea", "Croația": "Croatia", "Danemarca": "Denmark", "Finlanda": "Finland", "Germania": "Germany", "Grecia": "Greece", "Groenlanda": "Greenland", "Muntenegru": "Montenegro", "Norvegia": "Norway", "Olanda": "Netherlands", "Polonia": "Poland", "Slovenia": "Slovenia", "Suedia": "Sweden", "Belgia": "Belgium", "Canada": "Canada", "Maldive": "Maldives", "Seychelles": "Seychelles", "Comore": "Comoros", "Mauritius": "Mauritius", "Capul Verde": "Cape Verde", "Malta": "Malta", "Sao Tome și Principe": "Sao Tome and Principe", "Singapore": "Singapore", "Bahrain": "Bahrain", "Barbados": "Barbados", "Belize": "Belize", "Bolivia": "Bolivia", "Kosovo": "Kosovo", "răspunde repede — viteza contează": "answer fast — speed counts", "corect și repede — amândouă": "right and quick — both", "Palestina": "Palestine"};</script>
 <div class="wrap">
 
   <div id="pJoin">
@@ -1740,9 +1768,10 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
     scara:  '▼ ' + T('cât de mare, de fapt?') + ' ▼',
     pariu:  '▼ ' + T('mizezi înainte să vezi întrebarea') + ' ▼',
     sondaj: T('fără puncte · doar ce crede sala'),
+    biblic: '▼ ' + T('corect și repede — amândouă') + ' ▼',
   })[t] || '';
 
-  const label = t => ({ rar: 'RAR', lumea: 'LUMEA', scara: 'SCARA', pariu: 'PARIU', sondaj: 'SONDAJ' })[t] || '';
+  const label = t => ({ rar: 'RAR', lumea: 'LUMEA', scara: 'SCARA', pariu: 'PARIU', sondaj: 'SONDAJ', biblic: 'BIBLIC' })[t] || '';
 
   function buildBody(ph, r) {
     if (S.cardTimers) { S.cardTimers.forEach(clearTimeout); S.cardTimers = null; }
@@ -1797,6 +1826,21 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
     if (r.type === 'sondaj') {
       b.appendChild(el('div', 'rule'));
       b.appendChild(el('label', '', T('nu se dau puncte — spune ce crezi')));
+      const g = el('div', 'grid');
+      const opts = (S.lang === 'en' && r.en && r.en.options) ? r.en.options : (r.options || []);
+      opts.forEach((o, i) => {
+        const btn = el('button', 'opt', String.fromCharCode(65 + i) + '.  ' + o);
+        btn.onclick = () => { if (S.sent != null) return;
+          [...g.children].forEach(c => c.classList.remove('sel')); btn.classList.add('sel');
+          submit(i, o); };
+        g.appendChild(btn);
+      });
+      b.appendChild(g); return;
+    }
+
+    if (r.type === 'biblic') {
+      b.appendChild(el('div', 'rule'));
+      b.appendChild(el('label', '', T('răspunde repede — viteza contează')));
       const g = el('div', 'grid');
       const opts = (S.lang === 'en' && r.en && r.en.options) ? r.en.options : (r.options || []);
       opts.forEach((o, i) => {
@@ -2904,6 +2948,34 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
     document.body.dataset.rev = '';
     const b = $('#pBody'); b.innerHTML = '';
     b.appendChild(el('div', 'rule'));
+
+    /* THE QUIZ'S OWN FIRST BEAT.
+       Before any tier is named, the room needs to see which option was
+       right -- that is the noise a Kahoot makes. So the options go up
+       first, the right one(s) lit, your own pick outlined whether it was
+       right or wrong, and only then does the ladder start climbing
+       underneath it. More than one can be right: Proverbe 3:9 names two
+       things, and both light. */
+    if (p.type === 'biblic' && p.options) {
+      const opts = (S.lang === 'en' && p.optionsEn) ? p.optionsEn : p.options;
+      const ok = p.correct || [];
+      const mineOpt = (mine && mine.given !== '' && mine.given != null)
+        ? Number(mine.given) : -1;
+      const g = el('div', 'grid raspuns');
+      opts.forEach((o, i) => {
+        const right = ok.indexOf(i) >= 0;
+        const c = el('div', 'opt' + (right ? ' bun' : '') + (i === mineOpt ? ' al-meu' : ''),
+                     String.fromCharCode(65 + i) + '.  ' + o);
+        if (right) c.appendChild(el('span', 'bifa', '✓'));
+        else if (i === mineOpt) c.appendChild(el('span', 'bifa', '✗'));
+        c.style.animationDelay = (90 * i) + 'ms';
+        g.appendChild(c);
+      });
+      b.appendChild(g);
+    }
+
+    if (p.answer) $('#pNote').textContent = p.answer;
+
     if (!mine) {
       const t = el('div', 'tier lovit scutura', T('RATAT')); t.style.color = 'var(--miss)';
       b.appendChild(t);
@@ -2941,7 +3013,16 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
       const quiet = !mine.given;
       const pil = el('div', 'pilula');
       if (!quiet) {
-        pil.textContent = '„' + mine.given + '”  ▼';
+        /* What sinks is what you SAID. On the quiz you tapped an option,
+           so what arrives is its index -- and a pill reading „1" means
+           nothing to anybody. Turn it back into the words on the button. */
+        let said = mine.given;
+        if (p.type === 'biblic' && p.options) {
+          const oo = (S.lang === 'en' && p.optionsEn) ? p.optionsEn : p.options;
+          const k = Number(said);
+          if (oo[k] != null) said = String.fromCharCode(65 + k) + '. ' + oo[k];
+        }
+        pil.textContent = '„' + said + '”  ▼';
         pil.style.setProperty('--c', mine.color || 'var(--miss)');
         b.appendChild(pil);
         requestAnimationFrame(() => pil.classList.add('on'));
@@ -3023,7 +3104,6 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
       at(6000, land);
     }
 
-    if (p.answer) $('#pNote').textContent = p.answer;
   }
 
   function countTo(node, target) {
@@ -3101,8 +3181,31 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
        at a card table: a warm dusk, the hour people actually talk to each
        other. Nothing here is a depth, so the gradient goes up into the
        light rather than down into the dark. */
+    /* BIBLIC -- night, but a lit one: indigo above, lamplight low down.
+       The room is about to read, so the light comes from under, not above. */
+    biblic: {
+      kind: 'mare', hor: true,
+      // lamplight at the top, going to ink: an evening, not a sea
+      apa: [['#4a4080', '#3c3468', '#2f2a52'],
+            ['#2f2a52', '#262246', '#1f1b3a'],
+            ['#1f1b3a', '#191630', '#141128'],
+            ['#141128', '#100e20', '#0c0a19'],
+            ['#0c0a19', '#080713', '#05040d']],
+      sky: ['#2a2350', '#221c42', '#1c1738', '#14112a'],
+      deep: ['#322a5c', '#2a2350', '#241e47', '#1e193c', '#181430', '#131026', '#0e0c1d'],
+      nor: '#3a3168', nor2: '#2a2350',
+      hull: '#0e0c1d', flag: '#f4c96b',
+      motif: '#5b4e92', spark: '#f4c96b4a', ray: '#ffe9bd', sun: '#fff3d9'
+    },
+
     sondaj: {
       kind: 'mare', hor: true,
+      // sunset on the water, down into the last of the red
+      apa: [['#f0a878', '#e08f68', '#cc7a5e'],
+            ['#cc7a5e', '#b36755', '#9a554c'],
+            ['#9a554c', '#824543', '#6b373a'],
+            ['#6b373a', '#562c31', '#422228'],
+            ['#422228', '#2f1920', '#1f1018']],
       sky: ['#ffd9a8', '#ffc98d', '#f9b277', '#ec9a६b'.replace('६','6')],
       deep: ['#d9795f', '#c76558', '#b25452', '#97444b', '#7a3643', '#5d2a39', '#40202e'],
       nor: '#fff0dc', nor2: '#ffd7ae',
@@ -3311,7 +3414,16 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
     }
     const span = Math.max(1, hi.m - lo.m);
     const f = hi === lo ? 1 : Math.max(0, Math.min(1, (m - lo.m) / span));
-    return mix(lo.water[i], hi.water[i], f);
+    /* ZONE holds ONE ocean, and every underwater theme was drawing it --
+       so the poll's dusk and the quiz's lamplit evening were a different
+       sky over the same blue sea. A theme may carry its own column of the
+       same five steps; Krillion's ocean carries none and is untouched.
+       Tinting was tried first and made mud: a warm dusk mixed into cyan
+       comes out grey, because those are opposite sides of the wheel. */
+    const col = P.apa || null;
+    if (!col) return mix(lo.water[i], hi.water[i], f);
+    const li = ZONE.indexOf(lo), hj = ZONE.indexOf(hi);
+    return mix(col[li][i], col[hj][i], f);
   }
   function mix(a, b, f) {
     const pa = hx(a), pb = hx(b);
