@@ -89,6 +89,18 @@ html[data-tema="scara"]{--tus:#2b3142;--contur:#0e0f23;
 
 /* THE TABLE — felt and gold. Nothing else in the game is green, which
    is the point: you can tell a wager is coming from across the room. */
+html[data-tema="sondaj"]{--tus:#3a2230;--contur:#40202e;
+  --abis:#40202e; --adanc:#5d2a39; --larg:#7a3643; --linie:#a85a55;
+  --val:#97444b; --val2:#b25452;
+  --cer:#ffe3c0; --cer2:#ffc98d; --nor:#fff0dc;
+  --cyan:#ffd166; --roz:#ff8fa3;
+  --spuma:#fff4e6; --scrum:#b08a84; --sare:#ffe9d2;
+  --fund:#40202e; --hair:#6d3340; --umbra:#2a1420bb;
+  --pe:#40202e; --sters:#8a5a5e;
+
+  --fisa:#4a2533f0; --stral:#ffd16633; --stral2:#ffd1661a; --lustru:#ffffff12;
+}
+
 html[data-tema="pariu"]{--tus:#061a10;--contur:#07150e;
   --abis:#07150e; --adanc:#0e2619; --larg:#143624; --linie:#235a3b;
   --val:#1b4a31; --val2:#2a6b47;
@@ -104,6 +116,14 @@ html[data-tema="pariu"]{--tus:#061a10;--contur:#07150e;
 /* The swap itself. Colour cannot be transitioned through a custom
    property, so the page is washed over instead: a sheet of the new
    background fades in and out across the change. */
+/* A poll scores nothing, so the depth and the standing have nothing to
+   report and saying "SCOR 1/3" under a question with no right answer
+   argues with the round. They step back and return when the game starts. */
+body[data-joc="sondaj"] .pastila{opacity:.3}
+/* the projector's poll bars */
+.pollbar{height:13px;margin-top:6px;background:color-mix(in srgb,var(--spuma) 15%,transparent)}
+.pollbar-fill{width:0;height:100%;transition:width .55s cubic-bezier(.3,0,.2,1)}
+
 #spalare{position:fixed;inset:0;z-index:40;pointer-events:none;opacity:0;
   background:var(--abis);transition:opacity .20s var(--io)}
 #spalare.on{opacity:1}
@@ -623,6 +643,15 @@ body[data-rtype="rezultat"] .pilula{margin-top:8px}
   padding:1px 4px;margin-left:-4px;margin-right:-4px}
 /* Your own rung. A chart of other people is trivia; finding yourself on it
    is the part worth looking at. */
+/* A poll option is a sentence, not a word. The shared row gives the label a
+   third of the width and an ellipsis, which for "Nu are o viață de rugăciune
+   sau de studiu personal" shows four words and a dot. On a poll the label
+   takes its own line above its bar. */
+.spread.poll .spread-row{flex-wrap:wrap;row-gap:3px;margin:0 0 9px;padding:3px 4px}
+.spread.poll .spread-name{flex:0 0 100%;text-align:left;white-space:normal;
+  overflow:visible;text-overflow:clip;line-height:1.3}
+.spread.poll .spread-n{flex:0 0 3.1em}
+.spread.poll .spread-row.eu .spread-name{color:var(--cyan)}
 .spread-row.eu{background:color-mix(in srgb,var(--spuma) 12%,transparent)}
 .spread-row.eu .spread-name{color:var(--cyan)}
 .spread-row.eu .spread-n{color:var(--cyan)}
@@ -1332,7 +1361,7 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
   window.SCARA = { VEC: VEC, dimOf: dimOf, thing: thing, aspect: aspect };
 })();
 </script>
-<script>window.__UI__={"niciun ecou. mai încearcă": "no echo. try again", "apă — atinge o țară": "water — tap a country", "atinge o țară": "tap a country", "RATAT": "MISS", "FIXEAZĂ": "LOCK IT IN", "FIXAT · ": "LOCKED · ", "FIXAT · ×": "LOCKED · ×", "TRIMITE": "SEND", "INTRĂ ÎN APĂ": "DIVE IN", "PARIU": "WAGER", "NIMIC": "NOTHING", "TOT": "ALL IN", "runda ": "round ", "așteaptă gazda…": "waiting for the host…", "mă conectez…": "connecting…", "conexiune pierdută — reîncerc…": "connection lost — retrying…", "scrie un nume": "type a name", "codul are 4-5 caractere": "the code is 4-5 characters", "scrie răspunsul…": "type your answer…", "n-ai trimis nimic": "you sent nothing", "locul ": "place ", "metri": "metres", "gata. ai ajuns la ": "done. you reached ", "trimis. nu se mai schimbă.": "sent. it cannot be changed.", "atinge o țară · + și − ca să mărești · trage ca să muți": "tap a country · + and - to zoom · drag to move", "trage în orice direcție ca să potrivești mărimea": "drag in any direction to set the size", "urmează o întrebare despre ": "a question is coming about ", "cultură generală": "general knowledge", "Nu vezi încă întrebarea — doar subiectul. ": "You cannot see the question yet — only the subject. ", "Alegi cât riști. Răspuns corect: câștigi atât. ": "You choose how much to risk. Right answer: you win it. ", "cât riști?": "how much do you risk?", "cât riști din cei ": "how much of your ", "nu ai ce risca — ești la suprafață": "nothing to risk — you are at the surface", "PRUDENT": "CAUTIOUS", "NORMAL": "NORMAL", "TOT PE-O CARTE": "ALL IN", "Greșit: pierzi atât.": "Wrong: you lose it.", "cât pariezi din cei ": "how much of your ", " m?": " m do you wager?", "nu ai adâncime încă — poți risca până la ": "no depth yet — you may risk up to ", "pariu trimis: ": "wager sent: ", "de câte ori?": "how many times?", " din ": " of ", " m": " m", "= ?": "= ?", "scufundarea de revelion": "new year's eve dive", "codul camerei": "room code", "numele tău": "your name", "cum îți zic prietenii": "what your friends call you", "răspunsurile rare te duc mai adânc.": "rare answers take you deeper.", "cele evidente abia te clatină.": "the obvious ones barely move you.", "abandonează": "give up", "SUNT GATA": "I'M READY", "camera ": "room ", "GATA ✓": "READY ✓", "apasă din nou ca să renunți": "tap again to take it back", "așteptăm pe ceilalți": "waiting for the others", " gata": " ready", "toată lumea e gata — începem": "everyone's ready — here we go", "spune când ești gata": "say when you are ready", "se pregătește…": "getting ready…", "ROMÂNĂ": "ROMÂNĂ", "ENGLISH": "ENGLISH"};window.__CO__={"Afganistan": "Afghanistan", "Africa de Sud": "South Africa", "Arabia Saudită": "Saudi Arabia", "Azerbaidjan": "Azerbaijan", "Brazilia": "Brazil", "Cambodgia": "Cambodia", "Camerun": "Cameroon", "Cehia": "Czechia", "Ciad": "Chad", "Cipru": "Cyprus", "Coasta de Fildeș": "Ivory Coast", "Columbia": "Colombia", "Egipt": "Egypt", "Elveția": "Switzerland", "Emiratele Arabe Unite": "United Arab Emirates", "Eritreea": "Eritrea", "Etiopia": "Ethiopia", "Filipine": "Philippines", "Franța": "France", "Guineea": "Guinea", "Guineea Ecuatorială": "Equatorial Guinea", "Guineea-Bissau": "Guinea-Bissau", "Indonezia": "Indonesia", "Insulele Solomon": "Solomon Islands", "Iordania": "Jordan", "Irak": "Iraq", "Irlanda": "Ireland", "Islanda": "Iceland", "Italia": "Italy", "Japonia": "Japan", "Kazahstan": "Kazakhstan", "Kuweit": "Kuwait", "Kârgâzstan": "Kyrgyzstan", "Letonia": "Latvia", "Liban": "Lebanon", "Libia": "Libya", "Lituania": "Lithuania", "Luxemburg": "Luxembourg", "Macedonia de Nord": "North Macedonia", "Malaezia": "Malaysia", "Maroc": "Morocco", "Mauritania": "Mauritania", "Mexic": "Mexico", "Mozambic": "Mozambique", "Noua Zeelandă": "New Zealand", "Papua Noua Guinee": "Papua New Guinea", "Portugalia": "Portugal", "Regatul Unit": "United Kingdom", "Republica Centrafricană": "Central African Republic", "Republica Democrată Congo": "DR Congo", "Republica Dominicană": "Dominican Republic", "România": "Romania", "Rusia": "Russia", "Siria": "Syria", "Slovacia": "Slovakia", "Spania": "Spain", "Statele Unite": "United States", "Sudanul de Sud": "South Sudan", "Surinam": "Suriname", "Tadjikistan": "Tajikistan", "Thailanda": "Thailand", "Timorul de Est": "East Timor", "Trinidad și Tobago": "Trinidad and Tobago", "Turcia": "Turkey", "Ucraina": "Ukraine", "Ungaria": "Hungary", "Albania": "Albania", "Bosnia": "Bosnia", "Bulgaria": "Bulgaria", "Coreea de Nord": "North Korea", "Coreea de Sud": "South Korea", "Croația": "Croatia", "Danemarca": "Denmark", "Finlanda": "Finland", "Germania": "Germany", "Grecia": "Greece", "Groenlanda": "Greenland", "Muntenegru": "Montenegro", "Norvegia": "Norway", "Olanda": "Netherlands", "Polonia": "Poland", "Slovenia": "Slovenia", "Suedia": "Sweden", "Belgia": "Belgium", "Canada": "Canada", "Maldive": "Maldives", "Seychelles": "Seychelles", "Comore": "Comoros", "Mauritius": "Mauritius", "Capul Verde": "Cape Verde", "Malta": "Malta", "Sao Tome și Principe": "Sao Tome and Principe", "Singapore": "Singapore", "Bahrain": "Bahrain", "Barbados": "Barbados", "Belize": "Belize", "Bolivia": "Bolivia", "Kosovo": "Kosovo", "Palestina": "Palestine"};</script>
+<script>window.__UI__={"niciun ecou. mai încearcă": "no echo. try again", "apă — atinge o țară": "water — tap a country", "atinge o țară": "tap a country", "RATAT": "MISS", "FIXEAZĂ": "LOCK IT IN", "FIXAT · ": "LOCKED · ", "FIXAT · ×": "LOCKED · ×", "TRIMITE": "SEND", "INTRĂ ÎN APĂ": "DIVE IN", "PARIU": "WAGER", "NIMIC": "NOTHING", "TOT": "ALL IN", "runda ": "round ", "așteaptă gazda…": "waiting for the host…", "mă conectez…": "connecting…", "conexiune pierdută — reîncerc…": "connection lost — retrying…", "scrie un nume": "type a name", "codul are 4-5 caractere": "the code is 4-5 characters", "scrie răspunsul…": "type your answer…", "n-ai trimis nimic": "you sent nothing", "locul ": "place ", "metri": "metres", "gata. ai ajuns la ": "done. you reached ", "trimis. nu se mai schimbă.": "sent. it cannot be changed.", "atinge o țară · + și − ca să mărești · trage ca să muți": "tap a country · + and - to zoom · drag to move", "trage în orice direcție ca să potrivești mărimea": "drag in any direction to set the size", "urmează o întrebare despre ": "a question is coming about ", "cultură generală": "general knowledge", "Nu vezi încă întrebarea — doar subiectul. ": "You cannot see the question yet — only the subject. ", "Alegi cât riști. Răspuns corect: câștigi atât. ": "You choose how much to risk. Right answer: you win it. ", "cât riști?": "how much do you risk?", "cât riști din cei ": "how much of your ", "nu ai ce risca — ești la suprafață": "nothing to risk — you are at the surface", "PRUDENT": "CAUTIOUS", "NORMAL": "NORMAL", "TOT PE-O CARTE": "ALL IN", "Greșit: pierzi atât.": "Wrong: you lose it.", "cât pariezi din cei ": "how much of your ", " m?": " m do you wager?", "nu ai adâncime încă — poți risca până la ": "no depth yet — you may risk up to ", "pariu trimis: ": "wager sent: ", "de câte ori?": "how many times?", " din ": " of ", " m": " m", "= ?": "= ?", "scufundarea de revelion": "new year's eve dive", "codul camerei": "room code", "numele tău": "your name", "cum îți zic prietenii": "what your friends call you", "răspunsurile rare te duc mai adânc.": "rare answers take you deeper.", "țările la care nu se gândește nimeni": "the countries nobody thinks of", "cât de mare, de fapt?": "how big, really?", "mizezi înainte să vezi întrebarea": "you stake before you see the question", "fără puncte · doar ce crede sala": "no points · just what the room thinks", "nu se dau puncte — spune ce crezi": "no points — say what you think", "ai ales ": "you chose ", "n-ai votat": "you did not vote", "cele evidente abia te clatină.": "the obvious ones barely move you.", "abandonează": "give up", "SUNT GATA": "I'M READY", "camera ": "room ", "GATA ✓": "READY ✓", "apasă din nou ca să renunți": "tap again to take it back", "așteptăm pe ceilalți": "waiting for the others", " gata": " ready", "toată lumea e gata — începem": "everyone's ready — here we go", "spune când ești gata": "say when you are ready", "se pregătește…": "getting ready…", "ROMÂNĂ": "ROMÂNĂ", "ENGLISH": "ENGLISH"};window.__CO__={"Afganistan": "Afghanistan", "Africa de Sud": "South Africa", "Arabia Saudită": "Saudi Arabia", "Azerbaidjan": "Azerbaijan", "Brazilia": "Brazil", "Cambodgia": "Cambodia", "Camerun": "Cameroon", "Cehia": "Czechia", "Ciad": "Chad", "Cipru": "Cyprus", "Coasta de Fildeș": "Ivory Coast", "Columbia": "Colombia", "Egipt": "Egypt", "Elveția": "Switzerland", "Emiratele Arabe Unite": "United Arab Emirates", "Eritreea": "Eritrea", "Etiopia": "Ethiopia", "Filipine": "Philippines", "Franța": "France", "Guineea": "Guinea", "Guineea Ecuatorială": "Equatorial Guinea", "Guineea-Bissau": "Guinea-Bissau", "Indonezia": "Indonesia", "Insulele Solomon": "Solomon Islands", "Iordania": "Jordan", "Irak": "Iraq", "Irlanda": "Ireland", "Islanda": "Iceland", "Italia": "Italy", "Japonia": "Japan", "Kazahstan": "Kazakhstan", "Kuweit": "Kuwait", "Kârgâzstan": "Kyrgyzstan", "Letonia": "Latvia", "Liban": "Lebanon", "Libia": "Libya", "Lituania": "Lithuania", "Luxemburg": "Luxembourg", "Macedonia de Nord": "North Macedonia", "Malaezia": "Malaysia", "Maroc": "Morocco", "Mauritania": "Mauritania", "Mexic": "Mexico", "Mozambic": "Mozambique", "Noua Zeelandă": "New Zealand", "Papua Noua Guinee": "Papua New Guinea", "Portugalia": "Portugal", "Regatul Unit": "United Kingdom", "Republica Centrafricană": "Central African Republic", "Republica Democrată Congo": "DR Congo", "Republica Dominicană": "Dominican Republic", "România": "Romania", "Rusia": "Russia", "Siria": "Syria", "Slovacia": "Slovakia", "Spania": "Spain", "Statele Unite": "United States", "Sudanul de Sud": "South Sudan", "Surinam": "Suriname", "Tadjikistan": "Tajikistan", "Thailanda": "Thailand", "Timorul de Est": "East Timor", "Trinidad și Tobago": "Trinidad and Tobago", "Turcia": "Turkey", "Ucraina": "Ukraine", "Ungaria": "Hungary", "Albania": "Albania", "Bosnia": "Bosnia", "Bulgaria": "Bulgaria", "Coreea de Nord": "North Korea", "Coreea de Sud": "South Korea", "Croația": "Croatia", "Danemarca": "Denmark", "Finlanda": "Finland", "Germania": "Germany", "Grecia": "Greece", "Groenlanda": "Greenland", "Muntenegru": "Montenegro", "Norvegia": "Norway", "Olanda": "Netherlands", "Polonia": "Poland", "Slovenia": "Slovenia", "Suedia": "Sweden", "Belgia": "Belgium", "Canada": "Canada", "Maldive": "Maldives", "Seychelles": "Seychelles", "Comore": "Comoros", "Mauritius": "Mauritius", "Capul Verde": "Cape Verde", "Malta": "Malta", "Sao Tome și Principe": "Sao Tome and Principe", "Singapore": "Singapore", "Bahrain": "Bahrain", "Barbados": "Barbados", "Belize": "Belize", "Bolivia": "Bolivia", "Kosovo": "Kosovo", "Palestina": "Palestine"};</script>
 <div class="wrap">
 
   <div id="pJoin">
@@ -1589,6 +1618,12 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
     document.body.dataset.rtype = (p.ph === 'wager')  ? 'miza'
                                 : (p.ph === 'reveal') ? 'rezultat'
                                 : (r.type || '');
+    /* "rare answers take you deeper" is the rarity game's promise and it
+       was printed under every round of all five, including the poll --
+       where nothing is scored and nothing takes you anywhere. It also
+       tells a new player what the round in front of them actually is. */
+    document.body.dataset.joc = r.type || '';
+    $('#pTag').textContent = TAG(r.type);
     /* A verdict belongs to the round that earned it. This used to slam the
        theme to the dark ocean on every reveal, whatever had just been
        played -- so the map round's parchment was thrown away at the exact
@@ -1699,7 +1734,15 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
     $('#pNote').textContent = mine && !all ? T('apasă din nou ca să renunți') : '';
   }
 
-  const label = t => ({ rar: 'RAR', lumea: 'LUMEA', scara: 'SCARA', pariu: 'PARIU' })[t] || '';
+  const TAG = t => ({
+    rar:    '▼ ' + T('răspunsurile rare te duc mai adânc') + ' ▼',
+    lumea:  '▼ ' + T('țările la care nu se gândește nimeni') + ' ▼',
+    scara:  '▼ ' + T('cât de mare, de fapt?') + ' ▼',
+    pariu:  '▼ ' + T('mizezi înainte să vezi întrebarea') + ' ▼',
+    sondaj: T('fără puncte · doar ce crede sala'),
+  })[t] || '';
+
+  const label = t => ({ rar: 'RAR', lumea: 'LUMEA', scara: 'SCARA', pariu: 'PARIU', sondaj: 'SONDAJ' })[t] || '';
 
   function buildBody(ph, r) {
     if (S.cardTimers) { S.cardTimers.forEach(clearTimeout); S.cardTimers = null; }
@@ -1750,6 +1793,21 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
     }
 
     if (ph !== 'play') return;
+
+    if (r.type === 'sondaj') {
+      b.appendChild(el('div', 'rule'));
+      b.appendChild(el('label', '', T('nu se dau puncte — spune ce crezi')));
+      const g = el('div', 'grid');
+      const opts = (S.lang === 'en' && r.en && r.en.options) ? r.en.options : (r.options || []);
+      opts.forEach((o, i) => {
+        const btn = el('button', 'opt', String.fromCharCode(65 + i) + '.  ' + o);
+        btn.onclick = () => { if (S.sent != null) return;
+          [...g.children].forEach(c => c.classList.remove('sel')); btn.classList.add('sel');
+          submit(i, o); };
+        g.appendChild(btn);
+      });
+      b.appendChild(g); return;
+    }
 
     if (r.type === 'pariu') {
       b.appendChild(el('div', 'rule'));
@@ -2468,28 +2526,33 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
        on the wager it is the option you picked. Finding yourself in the
        room is the part that matters -- a chart of other people is trivia. */
     let myKey = null;
-    if (sp.kind === 'optiuni') myKey = mine && mine.given ? String(mine.given) : '-';
+    if (sp.kind === 'procent' || sp.kind === 'optiuni')
+      myKey = (mine && mine.given !== '' && mine.given != null) ? String(mine.given) : '-';
     else if (mine) myKey = (mine.rung != null && mine.rung >= 0 && p.ladderKeys)
       ? p.ladderKeys[mine.rung] : 'ratat';
 
     const box = mk('spread');
-    box.appendChild(mk('spread-cap',
-      (S.lang === 'en' ? 'the room · ' : 'sala · ') + sp.total));
+    box.appendChild(mk('spread-cap', sp.kind === 'procent'
+      ? (S.lang === 'en' ? 'the room voted · ' : 'sala a votat · ') + (sp.voted || 0)
+      : (S.lang === 'en' ? 'the room · ' : 'sala · ') + sp.total));
 
     /* No second slice here. The host sends the whole chart already capped;
        slicing again to six cut off exactly the two rows that carry the
        people nobody else accounted for. */
     const shown = sp.rows;
+    const pct = sp.kind === 'procent';
+    if (pct) box.classList.add('poll');
     const max = Math.max.apply(null, shown.map(r => r.n)) || 1;
     shown.forEach((r, i) => {
       const row = mk('spread-row' + (r.key === myKey ? ' eu' : ''));
+      const nm = (S.lang === 'en' && r.labelEn) ? r.labelEn : r.label;
       row.appendChild(mk('spread-name',
-        (S.lang === 'en' && r.labelEn) ? r.labelEn : r.label));
+        (pct && r.key !== '-') ? (String.fromCharCode(65 + i) + '.  ' + nm) : nm));
       const track = mk('spread-track'), bar = mk('spread-bar');
       bar.style.background = r.color || 'var(--miss)';
       track.appendChild(bar);
       row.appendChild(track);
-      row.appendChild(mk('spread-n', r.n));
+      row.appendChild(mk('spread-n', pct ? (r.pc + '%') : r.n));
       box.appendChild(row);
       later((delay || 0) + 160 + i * 90,
         () => { bar.style.width = Math.max(4, Math.round(r.n / max * 100)) + '%'; });
@@ -2817,6 +2880,27 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
       return;
     }
 
+    /* A POLL HAS NO VERDICT.
+       Nothing was right, nothing was won, and there is no depth to move --
+       so there is no tier to name, no ladder to climb and no number to roll.
+       What the room wants is the thing it cannot see from inside itself:
+       what everyone else picked. The chart IS the reveal here, so it goes
+       up on its own, at once, and nothing else competes with it. */
+    if (p.type === 'sondaj') {
+      document.body.dataset.rev = 'sondaj';
+      const b = $('#pBody'); b.innerHTML = '';
+      b.appendChild(el('div', 'rule'));
+      const mineOpt = (mine && mine.given !== '' && mine.given != null)
+        ? Number(mine.given) : -1;
+      const opts = (S.lang === 'en' && p.spread && p.spread.rows)
+        ? p.spread.rows.map(x => x.labelEn) : (p.spread ? p.spread.rows.map(x => x.label) : []);
+      $('#pNote').textContent = mineOpt >= 0
+        ? T('ai ales ') + String.fromCharCode(65 + mineOpt) + '.  ' + (opts[mineOpt] || '')
+        : T('n-ai votat');
+      showSpread(p, 120);
+      return;
+    }
+
     document.body.dataset.rev = '';
     const b = $('#pBody'); b.innerHTML = '';
     b.appendChild(el('div', 'rule'));
@@ -3012,6 +3096,19 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
   const g = cv.getContext('2d', { alpha: false });
 
   const TEME = {
+    /* THE POLL. It opens the evening, before anyone has a score, so it is
+       the only one of the five that is not underwater, not on paper and not
+       at a card table: a warm dusk, the hour people actually talk to each
+       other. Nothing here is a depth, so the gradient goes up into the
+       light rather than down into the dark. */
+    sondaj: {
+      kind: 'mare', hor: true,
+      sky: ['#ffd9a8', '#ffc98d', '#f9b277', '#ec9a६b'.replace('६','6')],
+      deep: ['#d9795f', '#c76558', '#b25452', '#97444b', '#7a3643', '#5d2a39', '#40202e'],
+      nor: '#fff0dc', nor2: '#ffd7ae',
+      hull: '#3a2230', flag: '#ffd166',
+      motif: '#f0a97f', spark: '#ffe1b85c', ray: '#fff4e0', sun: '#fff1c4'
+    },
     rar: {
       kind: 'mare', hor: true,
       sky: ['#cfeaf7', '#bfe4f5', '#a9d9ef', '#8dcbe6'],
