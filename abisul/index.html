@@ -41,6 +41,8 @@
   --contur:#050a14;
   --i:0; --n:6; --step:40ms;
   --px:"Jersey 10",Px,ui-monospace,monospace;
+  /* the ink on a tier slab, chosen at run time from how light the slab is */
+  --ci:var(--abis);
   --s0:13px; --s1:16px; --s2:21px; --s3:28px; --s4:38px; --s5:54px;
   --tr1:.04em; --tr2:.09em; --tr3:.17em;
 }
@@ -323,7 +325,10 @@ label.auto select:focus{outline:none;border-color:var(--cyan)}label.auto .muted{
 .call{position:absolute;left:0;top:0;pointer-events:none;opacity:0;
  text-align:center;--c:var(--cyan);--tilt:-14deg;will-change:transform}
 .call.on{opacity:1}
-.call-word{font:400 clamp(30px,10vw,54px)/1 var(--px);letter-spacing:.06em;
+/* 41px on a phone, struck over a map carrying its own borders, coastlines
+   and country names: it measured a hundred pixels across and read as a
+   smudge rather than a verdict. A stamp has to beat what it is stamped on. */
+.call-word{font:400 clamp(44px,15vw,76px)/1 var(--px);letter-spacing:.06em;
  color:var(--c);white-space:nowrap;
  /* a true outline, not a drop shadow: the tier colours are bright and
     half the worlds this is struck onto are pale paper */
@@ -339,7 +344,7 @@ label.auto select:focus{outline:none;border-color:var(--cyan)}label.auto .muted{
 @keyframes izbeste{from{transform:scale(1.9);opacity:.2}to{transform:none;opacity:1}}
 .call-rule{height:3px;margin:6px auto 0;background:var(--c);
  width:calc(var(--n,6) * .62em);max-width:92%}
-.call-foot{margin-top:7px;font:400 var(--s2)/1 var(--px);color:var(--c);
+.call-foot{margin-top:7px;font:400 var(--s3)/1 var(--px);color:var(--c);
  letter-spacing:var(--tr1);
  text-shadow:1px 0 0 var(--contur),-1px 0 0 var(--contur),0 1px 0 var(--contur),
   0 -1px 0 var(--contur),3px 3px 0 var(--contur)}
@@ -485,7 +490,22 @@ body[data-rtype="lobby"] #pReadyN{margin-top:10px;text-align:center}
 /* THE VERDICT -- a stack, centred, with the clock out of the way. It was
    being laid out with the rule meant for an answer row, which put the
    metres and the reason into two narrow columns at the foot of the sheet. */
-body[data-rtype="rezultat"] #pBody{display:block;padding:0 0 10px;text-align:center}
+/* The prompt card floats in the middle of whatever space is free, which
+   on a rarity verdict put the question halfway down the ocean with two
+   hundred and seventy pixels of empty water above it, and pushed the
+   verdict itself hard against the bottom edge -- "perla rundei" was within
+   thirty pixels of falling off the screen. The question belongs at the top,
+   where it was while you answered it, and the verdict belongs in the middle
+   of what is left, which is where the eye goes. */
+body[data-rtype="rezultat"] #pStage{margin:0;flex:0 0 auto}
+body[data-rtype="rezultat"] #pBody{display:block;padding:0 0 10px;text-align:center;
+  margin:auto 0}
+/* ...but not when the body IS the chart: centring a three hundred pixel
+   map in the free space opened a hundred and sixty five pixel band of
+   blank paper between the question and the map it is asking about. */
+body[data-rev="harta"] #pBody{margin:0}
+/* the hint that told you to tap a country has no job once it is tapped */
+body[data-rev="harta"] .hint,body[data-rtype="rezultat"] .hint{display:none}
 /* The prompt card is centred in the free space (margin:auto 0), which is
    right when the body is one answer box. On the map round the verdict is
    struck onto a chart three hundred pixels tall, and that centring pushed
@@ -496,7 +516,12 @@ body[data-rtype="rezultat"] #pCeas{display:none}
 body[data-rtype="rezultat"] #pBody .tier{margin:6px 0 2px}
 body[data-rtype="rezultat"] #pBody .depthnum{margin:2px 0 8px}
 body[data-rtype="rezultat"] #pBody .muted{max-width:34ch;margin:0 auto}
-body[data-rtype="rezultat"] #pNote{text-align:center;padding:0 12px}
+/* The gem line is a footnote element, so it sat pinned to the bottom edge
+   of the phone with two hundred and eighty pixels between it and the
+   verdict it belongs to. It goes up with the verdict; only the chart keeps
+   it below, because there it sits under the map. */
+body[data-rtype="rezultat"] #pNote{text-align:center;padding:10px 12px 0;margin:0 auto auto}
+body[data-rev="harta"] #pNote{margin:0 auto}
 
 /* THE LAST SCREEN */
 /* the zone is a place name here, not a caption */
@@ -526,7 +551,7 @@ body[data-rev="scara"] #pStage{margin:0;flex:0 0 auto}
    nearly invisible. It rides a slab of that colour instead, so it reads the
    same on every theme the night moves through. */
 .verdict-scara .tier,.verdict-pariu .tier{display:inline-block;padding:4px 13px;
-  background:var(--c,var(--cyan));color:var(--abis,#050a14);
+  background:var(--c,var(--cyan));color:var(--ci,var(--abis));
   font:400 var(--s2)/1 var(--px);letter-spacing:var(--tr2)}
 .verdict-scara .depthnum{font:400 var(--s3)/1 var(--px);margin:4px 0 6px}
 .verdict-scara .muted{max-width:34ch;margin:0 auto}
@@ -552,6 +577,10 @@ body[data-rev="pariu"] #pStage{margin:0;flex:0 0 auto}
 .miza-chip.castigata{transform:translateY(-6px) scale(1.14);opacity:1;
   color:var(--cyan);border-color:var(--cyan)}
 .miza-chip.pierduta{transform:translateY(52px) scale(.7);opacity:0}
+
+/* The zoom buttons sat live on top of the verdict, on a map that is no
+   longer yours to move. */
+body[data-rev="harta"] .zoom,body[data-rev="harta"] .harta button{opacity:0;pointer-events:none}
 
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 </style>
@@ -1550,7 +1579,7 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
      screen is the name written on the water you stopped in. */
   const ZONE_END = [[8000, 'GROAPA', 'THE TRENCH'],
                     [4000, 'ZONA ABISALĂ', 'ABYSSAL ZONE'],
-                    [1200, 'ZONA DE MIEZUL NOPȚII', 'MIDNIGHT ZONE'],
+                    [1200, 'ZONA MIEZULUI NOPȚII', 'MIDNIGHT ZONE'],
                     [200,  'ZONA CREPUSCULARĂ', 'TWILIGHT ZONE'],
                     [0,    'ZONA LUMINII', 'SUNLIGHT ZONE']];
   const ZONA = m => {
@@ -1933,7 +1962,10 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
            sea underneath it. Once the camera is inside one country every
            pixel of height is map, so take the room that is going spare --
            still short of the half-screen the verdict needs to sit in. */
-        const h = Math.round(Math.min(Math.max(w * 0.78, 220), innerHeight * 0.52));
+        /* Still left three hundred pixels of blank paper under it on a tall
+           phone, and the verdict is struck ON this map, so every pixel it
+           gains the call gains too. */
+        const h = Math.round(Math.min(Math.max(w * 1.02, 240), innerHeight * 0.60));
         cv.width = w; cv.height = h; cv.style.height = h + 'px';
         const keep = v ? { z: v.z, ox: v.ox, oy: v.oy } : null;
         v = LUME.view(w, h);
@@ -2293,12 +2325,13 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
     const settle = () => {
       sc.set(to);
       card.style.setProperty('--c', col);
+      card.style.setProperty('--ci', inkOn(col));
       card.classList.add('on');
       word.textContent = miss ? T('RATAT')
         : ((S.lang === 'en' && mine.tierEn) ? mine.tierEn : (mine.tier || '')).toUpperCase();
       const g = mine ? mine.gain : 0;
       gain.textContent = (g < 0 ? '-' : '+') + NUM(Math.abs(g)) + ' m';
-      gain.style.color = col;
+      gain.style.color = readable(col);
       why.textContent = p.answer || '';
       if (navigator.vibrate) { try { navigator.vibrate(miss ? 6 : 18); } catch (e) {} }
     };
@@ -2318,6 +2351,60 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
       };
       requestAnimationFrame(step);
     });
+  }
+
+  /* A tier slab is painted in the tier's own colour, and those run from a
+     near-white plankton to the miss's dark navy. A fixed ink colour cannot
+     read on both: black on navy is what AI PIERDUT came out as. Choose the
+     ink from how light the slab actually is. */
+  function inkOn(col) {
+    const t = String(col || '').trim();
+    let hex = t;
+    if (t.startsWith('var(')) {
+      const nm = t.slice(4, t.indexOf(')')).split(',')[0].trim();
+      hex = getComputedStyle(document.documentElement).getPropertyValue(nm).trim();
+    }
+    const h = hex.replace('#', '');
+    if (!/^[0-9a-f]{6}$/i.test(h)) return DARK_INK;
+    const n = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+    // perceived lightness, not the plain average
+    const lin = n.map(v => v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4));
+    const L = .2126 * lin[0] + .7152 * lin[1] + .0722 * lin[2];
+    /* Literal colours, not theme tokens. The first version returned
+       var(--abis) for a light slab, and --abis is the background of
+       whichever world the round was played in -- on the two paper themes
+       that IS the pale paper, so "dark ink" came out nearly white and
+       PLANCTON was white lettering, white outlined, on a white country.
+       Contrast cannot be a thing the theme gets a vote on. */
+    return L > 0.38 ? DARK_INK : LIGHT_INK;
+  }
+  const DARK_INK = '#11161f', LIGHT_INK = '#f2f6ff';
+
+  /* Perceived lightness of a colour, 0..1, resolving a custom property. */
+  function lum(col) {
+    const t = String(col || '').trim();
+    let hex = t;
+    if (t.startsWith('var(')) {
+      const nm = t.slice(4, t.indexOf(')')).split(',')[0].trim();
+      hex = getComputedStyle(document.documentElement).getPropertyValue(nm).trim();
+    }
+    const h = hex.replace('#', '');
+    if (!/^[0-9a-f]{6}$/i.test(h)) return null;
+    const n = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+    const li = n.map(v => v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4));
+    return .2126 * li[0] + .7152 * li[1] + .0722 * li[2];
+  }
+
+  /* A tier colour used as TEXT has to beat the theme it is written on. The
+     miss navy on the wager's dark green came out almost invisible -- the
+     number is the thing you most want to read. Keep the colour where it
+     carries, swap to ink where it does not. */
+  function readable(col) {
+    const a = lum(col), b = lum('var(--abis)');
+    if (a == null || b == null) return col;
+    const ratio = (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
+    if (ratio >= 3) return col;
+    return b > 0.38 ? DARK_INK : LIGHT_INK;
   }
 
   /* THE WAGER'S OWN VERDICT.
@@ -2353,6 +2440,7 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
     if (!stake) {
       word.textContent = T('FĂRĂ MIZĂ');
       card.style.setProperty('--c', col);
+      card.style.setProperty('--ci', inkOn(col));
       why.textContent = p.answer || '';
       card.classList.add('on');
       return;
@@ -2367,7 +2455,8 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
       chip.classList.add(won ? 'castigata' : 'pierduta');
       word.textContent = won ? T('AI CÂȘTIGAT') : T('AI PIERDUT');
       card.style.setProperty('--c', col);
-      num.style.color = col;
+      card.style.setProperty('--ci', inkOn(col));
+      num.style.color = readable(col);
       num.textContent = (won ? '+' : '-') + NUM(stake) + ' m';
       why.textContent = p.answer || '';
       if (navigator.vibrate) { try { navigator.vibrate(won ? [18, 50, 30] : 8); } catch (e) {} }
@@ -2456,6 +2545,7 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
     const land = () => {
       const col = mine ? (mine.color || 'var(--miss)') : 'var(--miss)';
       call.style.setProperty('--c', col);
+      call.style.setProperty('--contur', inkOn(col));
       call.classList.add('is-land');
       const landed = miss ? T('RATAT')
         : ((S.lang === 'en' && mine.tierEn) ? mine.tierEn : (mine.tier || ''));
@@ -2478,7 +2568,13 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
           });
         }
       }
-      if (mine && mine.why) at(BEAT.slam + BEAT.count, () => { $('#pNote').textContent = mine.why; });
+      /* Two different facts were being written to one line: the round's gem
+         first, then your own reason a second and a half later, which simply
+         wiped it. They are both worth having -- why you scored what you did,
+         and what the rare answer was -- so they share the line. */
+      if (mine && mine.why) at(BEAT.slam + BEAT.count, () => {
+        $('#pNote').textContent = [mine.why, p.answer].filter(Boolean).join('  ·  ');
+      });
     };
 
     if (reduced) { land(); return; }
@@ -2508,12 +2604,18 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
            the map itself rather than only inside a card */
         const sc = solid(c);
         if (sc && ch.tint) ch.tint(sc, edgeOf(sc));
+        /* The stamp is painted in the tier's colour and the land underneath
+           has just BEEN painted the tier's colour -- on a miss that is dark
+           navy lettering on a dark navy country, and the metres under it
+           disappear entirely. Outline it in whatever reads against that. */
+        call.style.setProperty('--contur', inkOn(c));
       });
     }
     at(climbAt + rungs * BEAT.rung, () => {
       // it settles on the colour it earned, and keeps it
       const fin = solid(mine ? (mine.color || null) : null) || solid('var(--miss)');
       if (fin && ch.tint) ch.tint(fin, fin);
+      call.style.setProperty('--contur', inkOn(fin));
       land();
     });
   }
@@ -2539,7 +2641,10 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
       /* This verdict is three hundred pixels of chart, not one line of
          text, so the card above it must stop floating in the middle. */
       document.body.dataset.rev = 'harta';
-      if (p.answer) $('#pNote').textContent = p.answer;
+      /* Only set when there was something to say, so on a round with no gem
+         the note kept whatever the PLAY phase had left there -- the verdict
+         for South America sat under the words "nu e pe listă". */
+      $('#pNote').textContent = p.answer || '';
       callOnChart(p, mine);
       return;
     }
@@ -2826,7 +2931,7 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
   const ZNAME = {
     lumina: ['ZONA LUMINII', 'SUNLIGHT ZONE'],
     amurg:  ['ZONA CREPUSCULARĂ', 'TWILIGHT ZONE'],
-    noapte: ['ZONA DE MIEZUL NOPȚII', 'MIDNIGHT ZONE'],
+    noapte: ['ZONA MIEZULUI NOPȚII', 'MIDNIGHT ZONE'],
     abis:   ['ZONA ABISALĂ', 'ABYSSAL ZONE'],
     groapa: ['GROAPA', 'THE TRENCH'],
   };
