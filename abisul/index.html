@@ -879,6 +879,15 @@ body.cinci::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:
 .pastila.primeste{animation:primeste .7s var(--out)}
 @keyframes primeste{0%{transform:scale(1)}25%{transform:scale(1.16);border-color:var(--t-krillion);box-shadow:0 0 0 6px color-mix(in srgb,var(--t-krillion) 35%,transparent)}100%{transform:scale(1)}}
 @media (max-height:700px){.quizv{margin-top:8px;min-height:84px}.quizw{font-size:28px}.quizn{font-size:34px}}
+/* who voted for it */
+#hGame .cine{color:var(--spuma);opacity:.85;font:400 21px/1.2 var(--px);margin-top:4px;text-align:left;animation:raspuns-sus .5s 1.5s both}
+#hGame .cine:empty{display:none}
+#hGame .panou.doua{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#hGame .panou.doua .spread-cap{grid-column:1/-1;margin-bottom:2px}
+#hGame .panou.doua .vota{margin:0}
+.panou.masura .deschide{grid-template-rows:1fr!important;transition:none!important}
+@media (max-height:800px){#hGame .cine{margin-top:2px;line-height:1.12}
+  body[data-rtype="sondaj"][data-phase="reveal"] .ceasg{display:none}}
 </style>
 
 </head>
@@ -1020,9 +1029,8 @@ const pollBox = (opts, cap, onPick) => {
   });
   return box;
 };
-/* The panel is alive: give it the votes so far and every bar glides from
-   wherever it stands now to where it belongs. Called again mid-glide it
-   simply changes course, so votes landing together never make it jump. */
+/* Opens the panel on these counts. Bar and number run off one clock, so
+   they always agree; given new counts later it glides on to them. */
 const POLL_TINTS = ['var(--t-schooler)', 'var(--t-rare)', 'var(--t-krillion)', 'var(--t-deepcut)'];
 const pollLive = (box, n, mine, cap) => {
   if (cap != null) box.querySelector('.spread-cap').textContent = cap;
@@ -1634,7 +1642,7 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
   window.SCARA = { VEC: VEC, dimOf: dimOf, thing: thing, aspect: aspect };
 })();
 </script>
-<script>window.__UI__={"răspunde repede — viteza contează": "answer fast — speed counts", "corect și repede — amândouă": "right and quick — both", "răspunsurile rare te duc mai adânc": "rare answers take you deeper", "6 jocuri · cine ajunge cel mai adânc?": "6 games · who gets the deepest?", "adâncime": "depth", "scor": "place", " au trimis": " sent", " au mizat": " staked", "nu e pe listă": "not on the list", "SONDAJ": "POLL", "BIBLIC": "BIBLE", "RAR": "RARE", "LUMEA": "WORLD", "SCARA": "SCALE", "perla rundei: ": "the rarest: ", "ai greșit de ": "you were off by ", "răspuns corect: ": "right answer: ", "niciun ecou. mai încearcă": "no echo. try again", "apă — atinge o țară": "water — tap a country", "atinge o țară": "tap a country", "RATAT": "MISS", " nu răspunde": " is not answering", "verifică codul de pe ecranul mare": "check the code on the big screen", "ALT COD": "ANOTHER CODE", "S-A DUS": "GONE", "AI CÂȘTIGAT": "YOU WON", "AI PIERDUT": "YOU LOST", "FIXEAZĂ": "LOCK IT IN", "FIXAT · ": "LOCKED · ", "FIXAT · ×": "LOCKED · ×", "TRIMITE": "SEND", "INTRĂ ÎN APĂ": "DIVE IN", "PARIU": "WAGER", "NIMIC": "NOTHING", "TOT": "ALL IN", "runda ": "round ", "așteaptă gazda…": "waiting for the host…", "mă conectez…": "connecting…", "conexiune pierdută — reîncerc…": "connection lost — retrying…", "scrie un nume": "type a name", "codul are 4-5 caractere": "the code is 4-5 characters", "scrie răspunsul…": "type your answer…", "n-ai trimis nimic": "you sent nothing", "locul ": "place ", "metri": "metres", "gata. ai ajuns la ": "done. you reached ", "trimis. nu se mai schimbă.": "sent. it cannot be changed.", "atinge o țară · + și − ca să mărești · trage ca să muți": "tap a country · + and - to zoom · drag to move", "trage în orice direcție ca să potrivești mărimea": "drag in any direction to set the size", "urmează o întrebare despre ": "a question is coming about ", "cultură generală": "general knowledge", "Nu vezi încă întrebarea — doar subiectul. ": "You cannot see the question yet — only the subject. ", "Alegi cât riști. Răspuns corect: câștigi atât. ": "You choose how much to risk. Right answer: you win it. ", "cât riști?": "how much do you risk?", "cât riști din cei ": "how much of your ", "nu ai ce risca — ești la suprafață": "nothing to risk — you are at the surface", "PRUDENT": "CAUTIOUS", "NORMAL": "NORMAL", "TOT PE-O CARTE": "ALL IN", "Greșit: pierzi atât.": "Wrong: you lose it.", "cât pariezi din cei ": "how much of your ", " m?": " m do you wager?", "nu ai adâncime încă — poți risca până la ": "no depth yet — you may risk up to ", "pariu trimis: ": "wager sent: ", "de câte ori?": "how many times?", " din ": " of ", " m": " m", "= ?": "= ?", "scufundarea de revelion": "new year's eve dive", "codul camerei": "room code", "numele tău": "your name", "cum îți zic prietenii": "what your friends call you", "răspunsurile rare te duc mai adânc.": "rare answers take you deeper.", "țările la care nu se gândește nimeni": "the countries nobody thinks of", "cât de mare, de fapt?": "how big, really?", "mizezi înainte să vezi întrebarea": "you stake before you see the question", "fără puncte · doar ce crede sala": "no points · just what the room thinks", "nu se dau puncte — spune ce crezi": "no points — say what you think", "ai ales ": "you chose ", "n-ai votat": "you did not vote", "mai multe răspunsuri corecte — alege câte vrei": "several right answers — pick as many as you want", "N-AI RĂSPUNS": "NO ANSWER", "CORECT!": "CORRECT!", "CORECTE": "CORRECT", "GREȘIT": "WRONG", "fiecare răspuns greșit scade unul bun": "each wrong pick cancels a right one", "cele evidente abia te clatină.": "the obvious ones barely move you.", "abandonează": "give up", "SUNT GATA": "I'M READY", "camera ": "room ", "GATA ✓": "READY ✓", "apasă din nou ca să renunți": "tap again to take it back", "așteptăm pe ceilalți": "waiting for the others", " gata": " ready", "toată lumea e gata — așteptăm gazda": "everyone's ready — waiting for the host", "spune când ești gata": "say when you are ready", "se pregătește…": "getting ready…", "ROMÂNĂ": "ROMÂNĂ", "ENGLISH": "ENGLISH"};window.__CO__={"Afganistan": "Afghanistan", "Africa de Sud": "South Africa", "Arabia Saudită": "Saudi Arabia", "Azerbaidjan": "Azerbaijan", "Brazilia": "Brazil", "Cambodgia": "Cambodia", "Camerun": "Cameroon", "Cehia": "Czechia", "Ciad": "Chad", "Cipru": "Cyprus", "Coasta de Fildeș": "Ivory Coast", "Columbia": "Colombia", "Egipt": "Egypt", "Elveția": "Switzerland", "Emiratele Arabe Unite": "United Arab Emirates", "Eritreea": "Eritrea", "Etiopia": "Ethiopia", "Filipine": "Philippines", "Franța": "France", "Guineea": "Guinea", "Guineea Ecuatorială": "Equatorial Guinea", "Guineea-Bissau": "Guinea-Bissau", "Indonezia": "Indonesia", "Insulele Solomon": "Solomon Islands", "Iordania": "Jordan", "Irak": "Iraq", "Irlanda": "Ireland", "Islanda": "Iceland", "Italia": "Italy", "Japonia": "Japan", "Kazahstan": "Kazakhstan", "Kuweit": "Kuwait", "Kârgâzstan": "Kyrgyzstan", "Letonia": "Latvia", "Liban": "Lebanon", "Libia": "Libya", "Lituania": "Lithuania", "Luxemburg": "Luxembourg", "Macedonia de Nord": "North Macedonia", "Malaezia": "Malaysia", "Maroc": "Morocco", "Mauritania": "Mauritania", "Mexic": "Mexico", "Mozambic": "Mozambique", "Noua Zeelandă": "New Zealand", "Papua Noua Guinee": "Papua New Guinea", "Portugalia": "Portugal", "Regatul Unit": "United Kingdom", "Republica Centrafricană": "Central African Republic", "Republica Democrată Congo": "DR Congo", "Republica Dominicană": "Dominican Republic", "România": "Romania", "Rusia": "Russia", "Siria": "Syria", "Slovacia": "Slovakia", "Spania": "Spain", "Statele Unite": "United States", "Sudanul de Sud": "South Sudan", "Surinam": "Suriname", "Tadjikistan": "Tajikistan", "Thailanda": "Thailand", "Timorul de Est": "East Timor", "Trinidad și Tobago": "Trinidad and Tobago", "Turcia": "Turkey", "Ucraina": "Ukraine", "Ungaria": "Hungary", "Albania": "Albania", "Bosnia": "Bosnia", "Bulgaria": "Bulgaria", "Coreea de Nord": "North Korea", "Coreea de Sud": "South Korea", "Croația": "Croatia", "Danemarca": "Denmark", "Finlanda": "Finland", "Germania": "Germany", "Grecia": "Greece", "Groenlanda": "Greenland", "Muntenegru": "Montenegro", "Norvegia": "Norway", "Olanda": "Netherlands", "Polonia": "Poland", "Slovenia": "Slovenia", "Suedia": "Sweden", "Belgia": "Belgium", "Canada": "Canada", "Maldive": "Maldives", "Seychelles": "Seychelles", "Comore": "Comoros", "Mauritius": "Mauritius", "Capul Verde": "Cape Verde", "Malta": "Malta", "Sao Tome și Principe": "Sao Tome and Principe", "Singapore": "Singapore", "Bahrain": "Bahrain", "Barbados": "Barbados", "Belize": "Belize", "Bolivia": "Bolivia", "Kosovo": "Kosovo", "Palestina": "Palestine"};</script>
+<script>window.__UI__={"răspunde repede — viteza contează": "answer fast — speed counts", "corect și repede — amândouă": "right and quick — both", "răspunsurile rare te duc mai adânc": "rare answers take you deeper", "6 jocuri · cine ajunge cel mai adânc?": "6 games · who gets the deepest?", "adâncime": "depth", "scor": "place", " au trimis": " sent", " au mizat": " staked", "nu e pe listă": "not on the list", "SONDAJ": "POLL", "BIBLIC": "BIBLE", "RAR": "RARE", "LUMEA": "WORLD", "SCARA": "SCALE", "perla rundei: ": "the rarest: ", "ai greșit de ": "you were off by ", "răspuns corect: ": "right answer: ", "niciun ecou. mai încearcă": "no echo. try again", "apă — atinge o țară": "water — tap a country", "atinge o țară": "tap a country", "RATAT": "MISS", " nu răspunde": " is not answering", "verifică codul de pe ecranul mare": "check the code on the big screen", "ALT COD": "ANOTHER CODE", "S-A DUS": "GONE", "AI CÂȘTIGAT": "YOU WON", "AI PIERDUT": "YOU LOST", "FIXEAZĂ": "LOCK IT IN", "FIXAT · ": "LOCKED · ", "FIXAT · ×": "LOCKED · ×", "TRIMITE": "SEND", "INTRĂ ÎN APĂ": "DIVE IN", "PARIU": "WAGER", "NIMIC": "NOTHING", "TOT": "ALL IN", "runda ": "round ", "așteaptă gazda…": "waiting for the host…", "mă conectez…": "connecting…", "conexiune pierdută — reîncerc…": "connection lost — retrying…", "scrie un nume": "type a name", "codul are 4-5 caractere": "the code is 4-5 characters", "scrie răspunsul…": "type your answer…", "n-ai trimis nimic": "you sent nothing", "locul ": "place ", "metri": "metres", "gata. ai ajuns la ": "done. you reached ", "trimis. nu se mai schimbă.": "sent. it cannot be changed.", "atinge o țară · + și − ca să mărești · trage ca să muți": "tap a country · + and - to zoom · drag to move", "trage în orice direcție ca să potrivești mărimea": "drag in any direction to set the size", "urmează o întrebare despre ": "a question is coming about ", "cultură generală": "general knowledge", "Nu vezi încă întrebarea — doar subiectul. ": "You cannot see the question yet — only the subject. ", "Alegi cât riști. Răspuns corect: câștigi atât. ": "You choose how much to risk. Right answer: you win it. ", "cât riști?": "how much do you risk?", "cât riști din cei ": "how much of your ", "nu ai ce risca — ești la suprafață": "nothing to risk — you are at the surface", "PRUDENT": "CAUTIOUS", "NORMAL": "NORMAL", "TOT PE-O CARTE": "ALL IN", "Greșit: pierzi atât.": "Wrong: you lose it.", "cât pariezi din cei ": "how much of your ", " m?": " m do you wager?", "nu ai adâncime încă — poți risca până la ": "no depth yet — you may risk up to ", "pariu trimis: ": "wager sent: ", "de câte ori?": "how many times?", " din ": " of ", " m": " m", "= ?": "= ?", "scufundarea de revelion": "new year's eve dive", "codul camerei": "room code", "numele tău": "your name", "cum îți zic prietenii": "what your friends call you", "răspunsurile rare te duc mai adânc.": "rare answers take you deeper.", "țările la care nu se gândește nimeni": "the countries nobody thinks of", "cât de mare, de fapt?": "how big, really?", "mizezi înainte să vezi întrebarea": "you stake before you see the question", "fără puncte · doar ce crede sala": "no points · just what the room thinks", "nu se dau puncte — spune ce crezi": "no points — say what you think", "ai ales ": "you chose ", "n-ai votat": "you did not vote", "votat · rezultatul vine când îl arată gazda": "voted · the host will show the result", "mai multe răspunsuri corecte — alege câte vrei": "several right answers — pick as many as you want", "N-AI RĂSPUNS": "NO ANSWER", "CORECT!": "CORRECT!", "CORECTE": "CORRECT", "GREȘIT": "WRONG", "fiecare răspuns greșit scade unul bun": "each wrong pick cancels a right one", "cele evidente abia te clatină.": "the obvious ones barely move you.", "abandonează": "give up", "SUNT GATA": "I'M READY", "camera ": "room ", "GATA ✓": "READY ✓", "apasă din nou ca să renunți": "tap again to take it back", "așteptăm pe ceilalți": "waiting for the others", " gata": " ready", "toată lumea e gata — așteptăm gazda": "everyone's ready — waiting for the host", "spune când ești gata": "say when you are ready", "se pregătește…": "getting ready…", "ROMÂNĂ": "ROMÂNĂ", "ENGLISH": "ENGLISH"};window.__CO__={"Afganistan": "Afghanistan", "Africa de Sud": "South Africa", "Arabia Saudită": "Saudi Arabia", "Azerbaidjan": "Azerbaijan", "Brazilia": "Brazil", "Cambodgia": "Cambodia", "Camerun": "Cameroon", "Cehia": "Czechia", "Ciad": "Chad", "Cipru": "Cyprus", "Coasta de Fildeș": "Ivory Coast", "Columbia": "Colombia", "Egipt": "Egypt", "Elveția": "Switzerland", "Emiratele Arabe Unite": "United Arab Emirates", "Eritreea": "Eritrea", "Etiopia": "Ethiopia", "Filipine": "Philippines", "Franța": "France", "Guineea": "Guinea", "Guineea Ecuatorială": "Equatorial Guinea", "Guineea-Bissau": "Guinea-Bissau", "Indonezia": "Indonesia", "Insulele Solomon": "Solomon Islands", "Iordania": "Jordan", "Irak": "Iraq", "Irlanda": "Ireland", "Islanda": "Iceland", "Italia": "Italy", "Japonia": "Japan", "Kazahstan": "Kazakhstan", "Kuweit": "Kuwait", "Kârgâzstan": "Kyrgyzstan", "Letonia": "Latvia", "Liban": "Lebanon", "Libia": "Libya", "Lituania": "Lithuania", "Luxemburg": "Luxembourg", "Macedonia de Nord": "North Macedonia", "Malaezia": "Malaysia", "Maroc": "Morocco", "Mauritania": "Mauritania", "Mexic": "Mexico", "Mozambic": "Mozambique", "Noua Zeelandă": "New Zealand", "Papua Noua Guinee": "Papua New Guinea", "Portugalia": "Portugal", "Regatul Unit": "United Kingdom", "Republica Centrafricană": "Central African Republic", "Republica Democrată Congo": "DR Congo", "Republica Dominicană": "Dominican Republic", "România": "Romania", "Rusia": "Russia", "Siria": "Syria", "Slovacia": "Slovakia", "Spania": "Spain", "Statele Unite": "United States", "Sudanul de Sud": "South Sudan", "Surinam": "Suriname", "Tadjikistan": "Tajikistan", "Thailanda": "Thailand", "Timorul de Est": "East Timor", "Trinidad și Tobago": "Trinidad and Tobago", "Turcia": "Turkey", "Ucraina": "Ukraine", "Ungaria": "Hungary", "Albania": "Albania", "Bosnia": "Bosnia", "Bulgaria": "Bulgaria", "Coreea de Nord": "North Korea", "Coreea de Sud": "South Korea", "Croația": "Croatia", "Danemarca": "Denmark", "Finlanda": "Finland", "Germania": "Germany", "Grecia": "Greece", "Groenlanda": "Greenland", "Muntenegru": "Montenegro", "Norvegia": "Norway", "Olanda": "Netherlands", "Polonia": "Poland", "Slovenia": "Slovenia", "Suedia": "Sweden", "Belgia": "Belgium", "Canada": "Canada", "Maldive": "Maldives", "Seychelles": "Seychelles", "Comore": "Comoros", "Mauritius": "Mauritius", "Capul Verde": "Cape Verde", "Malta": "Malta", "Sao Tome și Principe": "Sao Tome and Principe", "Singapore": "Singapore", "Bahrain": "Bahrain", "Barbados": "Barbados", "Belize": "Belize", "Bolivia": "Bolivia", "Kosovo": "Kosovo", "Palestina": "Palestine"};</script>
 <div class="wrap">
 
   <div id="pJoin">
@@ -1824,7 +1832,7 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
      does not know today's rounds. The host names the build; if it is not
      this one, fetch the right page under a new address and walk back in
      under the same name and id, once per build so it can never loop. */
-  const VERS = '4f716567';
+  const VERS = 'b18d8265';
   function stale(v) {
     if (!v || v === VERS) return false;
     try {
@@ -1841,7 +1849,6 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
     if (ev === 'st' && stale(p.v)) return;
     if (ev === 'st') return render(p);
     if (ev === 'rv') return reveal(p);
-    if (ev === 'lv') { if (p.rid === S.rid && S.phase === 'play') { S.live = p.n; viu(); } return; }
   }
 
   let endsAt = 0, tick = null;
@@ -1984,9 +1991,8 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
 
     const fresh = (r.id !== S.rid) || (p.ph !== lastPh);
     S.rid = r.id; lastPh = p.ph; lobbyBuilt = false;
-    if (r.live) S.live = r.live;
     if (fresh) {
-      S.sent = null; S.pend = null; S.need = 0; if (!r.live) S.live = null;
+      S.sent = null; S.pend = null;
       S.list = r.list || [];
       S.alias = r.alias || {};
       // display only: the key stays Romanian, so scoring is untouched
@@ -1996,7 +2002,7 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
          that chart away a moment before the verdict arrived, which is why
          the call had nothing to stand on. */
       if (p.ph !== 'reveal') buildBody(p.ph, r);
-    } else if (r.live) viu();
+    }
     // p.t is milliseconds remaining, measured by the host. Turning it into a
     // local deadline here means the bar is right whatever this phone thinks
     // the time is; the host's 3s heartbeat re-syncs it as the round runs.
@@ -2142,10 +2148,7 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
         if (S.sent != null) return;
         row.classList.add('sel'); box.classList.add('votat');
         submit(i, o, true);
-        // your own vote counts at once; the host's next count takes over
-        const n = (S.live || opts.map(() => 0)).slice(); n[i]++;
-        S.live = n; S.need = n.reduce((a, x) => a + x, 0); S.needT = Date.now() + 4000;
-        viu();
+        box.querySelector('.spread-cap').textContent = T('votat · rezultatul vine când îl arată gazda');
       }));
       return;
     }
@@ -2743,16 +2746,6 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
       if (e.key === 'Enter') { e.preventDefault(); if (!go.disabled) attempt(); }
     });
     go.onclick = attempt;
-  }
-
-  /* The poll as it stands, on the phone of somebody who has voted. Before
-     that the bars stay shut: you say what you think, then see the room. */
-  function viu() {
-    const box = document.querySelector('#pBody .panou'), n = S.live;
-    if (!box || !n || S.sent == null) return;
-    const v = n.reduce((a, x) => a + x, 0);
-    if (v < S.need && Date.now() < S.needT) return;       // counted before your vote arrived
-    pollLive(box, n, Number(S.sent), (S.lang === 'en' ? 'live · votes: ' : 'live · voturi: ') + v);
   }
 
   // keep: leave the body alone and let the round show its own confirmation.
