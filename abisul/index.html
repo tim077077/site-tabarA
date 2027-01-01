@@ -288,7 +288,12 @@ label.auto select{font-family:var(--px);font-size:var(--s1);background:var(--fun
 label.auto select:focus{outline:none;border-color:var(--cyan)}label.auto .muted{font-size:var(--s0)}
 .tier.treapta{opacity:.5;transform:translateY(3px)}.tier.treapta.on{opacity:1;transform:none;animation:treapta .14s steps(2,end)}@keyframes treapta{from{opacity:.35;transform:translateY(4px)}to{opacity:1;transform:none}}
 .sug .oferta{display:flex;flex-wrap:wrap;align-items:baseline;gap:7px;padding:9px 10px;border:1px solid var(--cyan);border-radius:3px;cursor:pointer;background:var(--fisa)}.sug .oferta b{font:400 var(--s2)/1.2 var(--px);color:var(--cyan);letter-spacing:.02em}.sug .oferta .q,.sug .oferta .hint{font:400 var(--s0)/1.3 var(--px);color:var(--scrum)}.sug .oferta .hint{flex-basis:100%}
-.sug .nulist{color:var(--miss);font:400 var(--s1)/1.4 var(--px);cursor:default;opacity:.9}
+/* A refusal has to be seen. It was painted --miss navy, which is the
+   quietest colour in the set and sat on a dark panel; Krillion uses orange
+   and it catches your eye across a room. The word you typed stays in
+   italics so you can see exactly what it could not hear. */
+.sug .nulist{color:var(--chihlimbar);font:400 var(--s1)/1.4 var(--px);cursor:default}
+.sug .nulist i{font-style:italic;color:var(--chihlimbar)}
 .zoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}
 .zoom button{width:40px;height:40px;padding:0;line-height:1;display:block;
  font:400 var(--s2)/1 var(--px);color:var(--cer);background:var(--fisa);
@@ -581,6 +586,45 @@ body[data-rev="pariu"] #pStage{margin:0;flex:0 0 auto}
 /* The zoom buttons sat live on top of the verdict, on a map that is no
    longer yours to move. */
 body[data-rev="harta"] .zoom,body[data-rev="harta"] .harta button{opacity:0;pointer-events:none}
+
+/* YOUR ANSWER, SINKING. It is the only thing on screen while the water
+   scrolls past it, so it has to read as an object in the ocean rather than
+   a label on the page: a slab with a little glow, lit in the colour of
+   wherever it is about to land. */
+.pilula{display:inline-block;margin:26px auto 0;padding:9px 16px;
+  font:400 var(--s2)/1 var(--px);letter-spacing:var(--tr1);
+  color:var(--spuma);position:relative;
+  background:color-mix(in srgb,var(--abis) 78%,transparent);
+  border:1px solid color-mix(in srgb,var(--c,var(--cyan)) 55%,transparent);
+  box-shadow:0 0 22px color-mix(in srgb,var(--c,var(--cyan)) 26%,transparent);
+  opacity:0;transform:translateY(-14px);
+  transition:opacity .45s ease,transform .7s cubic-bezier(.3,0,.5,1),
+             border-color .4s ease,box-shadow .4s ease}
+.pilula.on{opacity:1;transform:none}
+.pilula.asezat{border-color:var(--c,var(--cyan));
+  box-shadow:0 0 34px color-mix(in srgb,var(--c,var(--cyan)) 44%,transparent)}
+body[data-rtype="rezultat"] .pilula{margin-top:8px}
+
+/* WHAT THE ROOM SAID — the Kahoot beat. It lives in the space under the
+   verdict that every round type was leaving empty. */
+/* The ocean writes its own text at every depth, and the bars were being
+   crossed by it. A breath of the background behind the block lifts it off
+   the water without turning it into a panel. */
+.spread{width:100%;max-width:340px;margin:12px auto 0;padding:8px 10px 6px;
+  background:color-mix(in srgb,var(--abis) 62%,transparent);opacity:0;
+  transform:translateY(8px);transition:opacity .34s ease,transform .34s ease}
+.spread.on{opacity:1;transform:none}
+.spread-cap{font:400 var(--s0)/1 var(--px);letter-spacing:var(--tr2);
+  color:color-mix(in srgb,var(--spuma) 62%,transparent);
+  text-align:center;margin-bottom:7px}
+.spread-row{display:flex;align-items:center;gap:7px;margin:0 0 4px}
+.spread-name{flex:0 0 33%;font:400 var(--s0)/1.25 var(--px);color:var(--spuma);
+  text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.spread-track{flex:1 1 auto;height:12px;
+  background:color-mix(in srgb,var(--spuma) 19%,transparent)}
+.spread-bar{width:0;height:100%;transition:width .5s cubic-bezier(.3,0,.2,1)}
+.spread-n{flex:0 0 2.2em;font:400 var(--s0)/1 var(--px);
+  color:color-mix(in srgb,var(--spuma) 72%,transparent);text-align:left}
 
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 </style>
@@ -1280,7 +1324,7 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
   window.SCARA = { VEC: VEC, dimOf: dimOf, thing: thing, aspect: aspect };
 })();
 </script>
-<script>window.__UI__={"nu e pe listă — poți trimite oricum": "not on the list — you can send it anyway", "apă — atinge o țară": "water — tap a country", "atinge o țară": "tap a country", "RATAT": "MISS", "FIXEAZĂ": "LOCK IT IN", "FIXAT · ": "LOCKED · ", "FIXAT · ×": "LOCKED · ×", "TRIMITE": "SEND", "INTRĂ ÎN APĂ": "DIVE IN", "PARIU": "WAGER", "NIMIC": "NOTHING", "TOT": "ALL IN", "runda ": "round ", "așteaptă gazda…": "waiting for the host…", "mă conectez…": "connecting…", "conexiune pierdută — reîncerc…": "connection lost — retrying…", "scrie un nume": "type a name", "codul are 4-5 caractere": "the code is 4-5 characters", "scrie răspunsul…": "type your answer…", "n-ai trimis nimic": "you sent nothing", "locul ": "place ", "metri": "metres", "gata. ai ajuns la ": "done. you reached ", "trimis. nu se mai schimbă.": "sent. it cannot be changed.", "atinge o țară · + și − ca să mărești · trage ca să muți": "tap a country · + and - to zoom · drag to move", "trage în orice direcție ca să potrivești mărimea": "drag in any direction to set the size", "urmează o întrebare despre ": "a question is coming about ", "cultură generală": "general knowledge", "Nu vezi încă întrebarea — doar subiectul. ": "You cannot see the question yet — only the subject. ", "Alegi cât riști. Răspuns corect: câștigi atât. ": "You choose how much to risk. Right answer: you win it. ", "cât riști?": "how much do you risk?", "cât riști din cei ": "how much of your ", "nu ai ce risca — ești la suprafață": "nothing to risk — you are at the surface", "PRUDENT": "CAUTIOUS", "NORMAL": "NORMAL", "TOT PE-O CARTE": "ALL IN", "Greșit: pierzi atât.": "Wrong: you lose it.", "cât pariezi din cei ": "how much of your ", " m?": " m do you wager?", "nu ai adâncime încă — poți risca până la ": "no depth yet — you may risk up to ", "pariu trimis: ": "wager sent: ", "de câte ori?": "how many times?", " din ": " of ", " m": " m", "= ?": "= ?", "scufundarea de revelion": "new year's eve dive", "codul camerei": "room code", "numele tău": "your name", "cum îți zic prietenii": "what your friends call you", "răspunsurile rare te duc mai adânc.": "rare answers take you deeper.", "cele evidente abia te clatină.": "the obvious ones barely move you.", "abandonează": "give up", "SUNT GATA": "I'M READY", "camera ": "room ", "GATA ✓": "READY ✓", "apasă din nou ca să renunți": "tap again to take it back", "așteptăm pe ceilalți": "waiting for the others", " gata": " ready", "toată lumea e gata — începem": "everyone's ready — here we go", "spune când ești gata": "say when you are ready", "se pregătește…": "getting ready…", "ROMÂNĂ": "ROMÂNĂ", "ENGLISH": "ENGLISH"};window.__CO__={"Afganistan": "Afghanistan", "Africa de Sud": "South Africa", "Arabia Saudită": "Saudi Arabia", "Azerbaidjan": "Azerbaijan", "Brazilia": "Brazil", "Cambodgia": "Cambodia", "Camerun": "Cameroon", "Cehia": "Czechia", "Ciad": "Chad", "Cipru": "Cyprus", "Coasta de Fildeș": "Ivory Coast", "Columbia": "Colombia", "Egipt": "Egypt", "Elveția": "Switzerland", "Emiratele Arabe Unite": "United Arab Emirates", "Eritreea": "Eritrea", "Etiopia": "Ethiopia", "Filipine": "Philippines", "Franța": "France", "Guineea": "Guinea", "Guineea Ecuatorială": "Equatorial Guinea", "Guineea-Bissau": "Guinea-Bissau", "Indonezia": "Indonesia", "Insulele Solomon": "Solomon Islands", "Iordania": "Jordan", "Irak": "Iraq", "Irlanda": "Ireland", "Islanda": "Iceland", "Italia": "Italy", "Japonia": "Japan", "Kazahstan": "Kazakhstan", "Kuweit": "Kuwait", "Kârgâzstan": "Kyrgyzstan", "Letonia": "Latvia", "Liban": "Lebanon", "Libia": "Libya", "Lituania": "Lithuania", "Luxemburg": "Luxembourg", "Macedonia de Nord": "North Macedonia", "Malaezia": "Malaysia", "Maroc": "Morocco", "Mauritania": "Mauritania", "Mexic": "Mexico", "Mozambic": "Mozambique", "Noua Zeelandă": "New Zealand", "Papua Noua Guinee": "Papua New Guinea", "Portugalia": "Portugal", "Regatul Unit": "United Kingdom", "Republica Centrafricană": "Central African Republic", "Republica Democrată Congo": "DR Congo", "Republica Dominicană": "Dominican Republic", "România": "Romania", "Rusia": "Russia", "Siria": "Syria", "Slovacia": "Slovakia", "Spania": "Spain", "Statele Unite": "United States", "Sudanul de Sud": "South Sudan", "Surinam": "Suriname", "Tadjikistan": "Tajikistan", "Thailanda": "Thailand", "Timorul de Est": "East Timor", "Trinidad și Tobago": "Trinidad and Tobago", "Turcia": "Turkey", "Ucraina": "Ukraine", "Ungaria": "Hungary", "Albania": "Albania", "Bosnia": "Bosnia", "Bulgaria": "Bulgaria", "Coreea de Nord": "North Korea", "Coreea de Sud": "South Korea", "Croația": "Croatia", "Danemarca": "Denmark", "Finlanda": "Finland", "Germania": "Germany", "Grecia": "Greece", "Groenlanda": "Greenland", "Muntenegru": "Montenegro", "Norvegia": "Norway", "Olanda": "Netherlands", "Polonia": "Poland", "Slovenia": "Slovenia", "Suedia": "Sweden", "Belgia": "Belgium", "Canada": "Canada", "Maldive": "Maldives", "Seychelles": "Seychelles", "Comore": "Comoros", "Mauritius": "Mauritius", "Capul Verde": "Cape Verde", "Malta": "Malta", "Sao Tome și Principe": "Sao Tome and Principe", "Singapore": "Singapore", "Bahrain": "Bahrain", "Barbados": "Barbados", "Belize": "Belize", "Bolivia": "Bolivia", "Kosovo": "Kosovo", "Palestina": "Palestine"};</script>
+<script>window.__UI__={"niciun ecou. mai încearcă": "no echo. try again", "apă — atinge o țară": "water — tap a country", "atinge o țară": "tap a country", "RATAT": "MISS", "FIXEAZĂ": "LOCK IT IN", "FIXAT · ": "LOCKED · ", "FIXAT · ×": "LOCKED · ×", "TRIMITE": "SEND", "INTRĂ ÎN APĂ": "DIVE IN", "PARIU": "WAGER", "NIMIC": "NOTHING", "TOT": "ALL IN", "runda ": "round ", "așteaptă gazda…": "waiting for the host…", "mă conectez…": "connecting…", "conexiune pierdută — reîncerc…": "connection lost — retrying…", "scrie un nume": "type a name", "codul are 4-5 caractere": "the code is 4-5 characters", "scrie răspunsul…": "type your answer…", "n-ai trimis nimic": "you sent nothing", "locul ": "place ", "metri": "metres", "gata. ai ajuns la ": "done. you reached ", "trimis. nu se mai schimbă.": "sent. it cannot be changed.", "atinge o țară · + și − ca să mărești · trage ca să muți": "tap a country · + and - to zoom · drag to move", "trage în orice direcție ca să potrivești mărimea": "drag in any direction to set the size", "urmează o întrebare despre ": "a question is coming about ", "cultură generală": "general knowledge", "Nu vezi încă întrebarea — doar subiectul. ": "You cannot see the question yet — only the subject. ", "Alegi cât riști. Răspuns corect: câștigi atât. ": "You choose how much to risk. Right answer: you win it. ", "cât riști?": "how much do you risk?", "cât riști din cei ": "how much of your ", "nu ai ce risca — ești la suprafață": "nothing to risk — you are at the surface", "PRUDENT": "CAUTIOUS", "NORMAL": "NORMAL", "TOT PE-O CARTE": "ALL IN", "Greșit: pierzi atât.": "Wrong: you lose it.", "cât pariezi din cei ": "how much of your ", " m?": " m do you wager?", "nu ai adâncime încă — poți risca până la ": "no depth yet — you may risk up to ", "pariu trimis: ": "wager sent: ", "de câte ori?": "how many times?", " din ": " of ", " m": " m", "= ?": "= ?", "scufundarea de revelion": "new year's eve dive", "codul camerei": "room code", "numele tău": "your name", "cum îți zic prietenii": "what your friends call you", "răspunsurile rare te duc mai adânc.": "rare answers take you deeper.", "cele evidente abia te clatină.": "the obvious ones barely move you.", "abandonează": "give up", "SUNT GATA": "I'M READY", "camera ": "room ", "GATA ✓": "READY ✓", "apasă din nou ca să renunți": "tap again to take it back", "așteptăm pe ceilalți": "waiting for the others", " gata": " ready", "toată lumea e gata — începem": "everyone's ready — here we go", "spune când ești gata": "say when you are ready", "se pregătește…": "getting ready…", "ROMÂNĂ": "ROMÂNĂ", "ENGLISH": "ENGLISH"};window.__CO__={"Afganistan": "Afghanistan", "Africa de Sud": "South Africa", "Arabia Saudită": "Saudi Arabia", "Azerbaidjan": "Azerbaijan", "Brazilia": "Brazil", "Cambodgia": "Cambodia", "Camerun": "Cameroon", "Cehia": "Czechia", "Ciad": "Chad", "Cipru": "Cyprus", "Coasta de Fildeș": "Ivory Coast", "Columbia": "Colombia", "Egipt": "Egypt", "Elveția": "Switzerland", "Emiratele Arabe Unite": "United Arab Emirates", "Eritreea": "Eritrea", "Etiopia": "Ethiopia", "Filipine": "Philippines", "Franța": "France", "Guineea": "Guinea", "Guineea Ecuatorială": "Equatorial Guinea", "Guineea-Bissau": "Guinea-Bissau", "Indonezia": "Indonesia", "Insulele Solomon": "Solomon Islands", "Iordania": "Jordan", "Irak": "Iraq", "Irlanda": "Ireland", "Islanda": "Iceland", "Italia": "Italy", "Japonia": "Japan", "Kazahstan": "Kazakhstan", "Kuweit": "Kuwait", "Kârgâzstan": "Kyrgyzstan", "Letonia": "Latvia", "Liban": "Lebanon", "Libia": "Libya", "Lituania": "Lithuania", "Luxemburg": "Luxembourg", "Macedonia de Nord": "North Macedonia", "Malaezia": "Malaysia", "Maroc": "Morocco", "Mauritania": "Mauritania", "Mexic": "Mexico", "Mozambic": "Mozambique", "Noua Zeelandă": "New Zealand", "Papua Noua Guinee": "Papua New Guinea", "Portugalia": "Portugal", "Regatul Unit": "United Kingdom", "Republica Centrafricană": "Central African Republic", "Republica Democrată Congo": "DR Congo", "Republica Dominicană": "Dominican Republic", "România": "Romania", "Rusia": "Russia", "Siria": "Syria", "Slovacia": "Slovakia", "Spania": "Spain", "Statele Unite": "United States", "Sudanul de Sud": "South Sudan", "Surinam": "Suriname", "Tadjikistan": "Tajikistan", "Thailanda": "Thailand", "Timorul de Est": "East Timor", "Trinidad și Tobago": "Trinidad and Tobago", "Turcia": "Turkey", "Ucraina": "Ukraine", "Ungaria": "Hungary", "Albania": "Albania", "Bosnia": "Bosnia", "Bulgaria": "Bulgaria", "Coreea de Nord": "North Korea", "Coreea de Sud": "South Korea", "Croația": "Croatia", "Danemarca": "Denmark", "Finlanda": "Finland", "Germania": "Germany", "Grecia": "Greece", "Groenlanda": "Greenland", "Muntenegru": "Montenegro", "Norvegia": "Norway", "Olanda": "Netherlands", "Polonia": "Poland", "Slovenia": "Slovenia", "Suedia": "Sweden", "Belgia": "Belgium", "Canada": "Canada", "Maldive": "Maldives", "Seychelles": "Seychelles", "Comore": "Comoros", "Mauritius": "Mauritius", "Capul Verde": "Cape Verde", "Malta": "Malta", "Sao Tome și Principe": "Sao Tome and Principe", "Singapore": "Singapore", "Bahrain": "Bahrain", "Barbados": "Barbados", "Belize": "Belize", "Bolivia": "Bolivia", "Kosovo": "Kosovo", "Palestina": "Palestine"};</script>
 <div class="wrap">
 
   <div id="pJoin">
@@ -1444,7 +1488,7 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
       // pays sinks the whole scene, and a round worth nothing leaves it
       // hanging exactly where it was
       if (window.ADANC) ADANC(me);
-      $('#pDepth').textContent = NUM(me);
+      if (!S.rolling) $('#pDepth').textContent = NUM(me);
       $('#sonda').classList.remove('hide');
       $('#sondaMe').style.top = Math.min(97, me / 12000 * 100) + '%';
       const all = Object.values(p.scores || {}).sort((a, b) => b - a);
@@ -2194,8 +2238,7 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
     };
 
     let offer = null;     // the answer being proposed, awaiting a second enter
-    let loose = false;    // or: send what was typed, unknown as it is
-    const clearState = () => { offer = null; loose = false; sug.innerHTML = ''; sug.style.display = 'none'; };
+    const clearState = () => { offer = null; sug.innerHTML = ''; sug.style.display = 'none'; };
 
     const seenName = item => (S.show && S.show[item]) || item;
 
@@ -2205,7 +2248,6 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
       const q = norm(raw);
 
       if (offer) { submit(offer, seenName(offer)); return; }
-      if (loose) { submit(raw, raw); return; }
 
       const hit = exact(q);
       if (hit) { submit(hit, seenName(hit)); return; }
@@ -2235,12 +2277,22 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
         return;
       }
 
-      loose = true;
+      /* Krillion refuses it: "totem of undying": no echo. try again -- in
+         orange, above the box, with your word still in it and the clock
+         still running. Nothing is sent.
+
+         I had built a send-anyway hatch instead, and it is worse: it spends
+         your one answer of the round on a word guaranteed to score nothing,
+         and you do not find out until the verdict. A refusal hands the time
+         back to you. */
       sug.innerHTML = '';
-      const warn = el('div', 'nulist', T('nu e pe listă — apasă din nou ca să trimiți oricum'));
-      warn.onclick = () => submit(raw, raw);
+      const warn = el('div', 'nulist');
+      warn.appendChild(el('i', '', '„' + raw + '”'));
+      warn.appendChild(el('span', '', ': ' + T('niciun ecou. mai încearcă')));
       sug.appendChild(warn);
       sug.style.display = '';
+      inp.focus();
+      inp.select();
     };
 
     // typing again withdraws whatever was being proposed
@@ -2293,7 +2345,11 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
 
      Every beat below is the one measured off the game this answers.
      ============================================================ */
-  const BEAT = { fly: 940, name: 520, tail: 180, rung: 150, slam: 150, count: 880 };
+  /* Slowed across the board. Everything here was tuned by watching it on a
+     desktop where you already know what is coming; on a phone, in a room,
+     with people talking, you get one look at it. A rung every 150ms is a
+     flicker, not a climb. */
+  const BEAT = { fly: 1320, name: 760, tail: 300, rung: 270, slam: 260, count: 1150 };
 
   /* THE SCALE ROUND'S OWN VERDICT.
      Every other round answers in words. This one answers by moving the
@@ -2320,7 +2376,7 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
     const at = (ms, fn2) => timers.push(setTimeout(fn2, ms));
 
     const reduced = matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const WALK = 1150;
+    const WALK = 1850;
 
     const settle = () => {
       sc.set(to);
@@ -2334,6 +2390,7 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
       gain.style.color = readable(col);
       why.textContent = p.answer || '';
       if (navigator.vibrate) { try { navigator.vibrate(miss ? 6 : 18); } catch (e) {} }
+      showSpread(p, 700);
     };
 
     if (reduced || Math.abs(to - from) < 0.001) { settle(); return; }
@@ -2357,6 +2414,48 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
      near-white plankton to the miss's dark navy. A fixed ink colour cannot
      read on both: black on navy is what AI PIERDUT came out as. Choose the
      ink from how light the slab actually is. */
+  /* WHAT THE ROOM SAID.
+     A bar for every answer people gave, longest first, each painted the
+     colour of the rung it scored -- so you see at a glance that forty of you
+     wrote the same obvious word and two of you found the gem. It goes in the
+     space under the verdict, which was sitting empty on every round type.
+     No names: only the answers and how many chose each. */
+  function showSpread(p, delay) {
+    const sp = p && p.spread;
+    if (!sp || !sp.rows || !sp.rows.length) return;
+    const host = document.querySelector('#pBody');
+    if (!host || host.querySelector('.spread')) return;
+    const later = (ms, f) => { const t = setTimeout(f, ms);
+      const list = S.callTimers || S.cardTimers;
+      if (list) list.push(t); return t; };
+
+    const mk = (cls, txt) => { const n = document.createElement('div');
+      n.className = cls; if (txt != null) n.textContent = txt; return n; };
+
+    const box = mk('spread');
+    box.appendChild(mk('spread-cap',
+      (S.lang === 'en' ? 'what the room said · ' : 'ce a răspuns sala · ') + sp.total));
+
+    const shown = sp.rows.slice(0, 6);
+    const max = Math.max.apply(null, shown.map(r => r.n)) || 1;
+    shown.forEach((r, i) => {
+      const row = mk('spread-row');
+      row.appendChild(mk('spread-name',
+        (S.lang === 'en' && r.labelEn) ? r.labelEn : r.label));
+      const track = mk('spread-track'), bar = mk('spread-bar');
+      bar.style.background = r.color || 'var(--miss)';
+      track.appendChild(bar);
+      row.appendChild(track);
+      row.appendChild(mk('spread-n', r.n));
+      box.appendChild(row);
+      later((delay || 0) + 160 + i * 110,
+        () => { bar.style.width = Math.max(5, Math.round(r.n / max * 100)) + '%'; });
+    });
+
+    later(delay || 0, () => { host.appendChild(box);
+      requestAnimationFrame(() => box.classList.add('on')); });
+  }
+
   function inkOn(col) {
     const t = String(col || '').trim();
     let hex = t;
@@ -2379,6 +2478,14 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
     return L > 0.38 ? DARK_INK : LIGHT_INK;
   }
   const DARK_INK = '#11161f', LIGHT_INK = '#f2f6ff';
+
+  /* A real colour from a token, for canvas, which cannot read var(). */
+  function cssColor(c) {
+    const t = String(c || '').trim();
+    if (!t.startsWith('var(')) return t || null;
+    const nm = t.slice(4, t.indexOf(')')).split(',')[0].trim();
+    return getComputedStyle(document.documentElement).getPropertyValue(nm).trim() || null;
+  }
 
   /* Perceived lightness of a colour, 0..1, resolving a custom property. */
   function lum(col) {
@@ -2443,6 +2550,7 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
       card.style.setProperty('--ci', inkOn(col));
       why.textContent = p.answer || '';
       card.classList.add('on');
+      showSpread(p, 600);
       return;
     }
 
@@ -2461,6 +2569,7 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
       why.textContent = p.answer || '';
       if (navigator.vibrate) { try { navigator.vibrate(won ? [18, 50, 30] : 8); } catch (e) {} }
     });
+    showSpread(p, 2000);
   }
 
   function callOnChart(p, mine) {
@@ -2575,6 +2684,7 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
       if (mine && mine.why) at(BEAT.slam + BEAT.count, () => {
         $('#pNote').textContent = [mine.why, p.answer].filter(Boolean).join('  ·  ');
       });
+      showSpread(p, BEAT.slam + BEAT.count + 600);
     };
 
     if (reduced) { land(); return; }
@@ -2675,66 +2785,119 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
 
          A miss climbs the WHOLE ladder before it falls, so the length of
          the animation never tells you the answer early. */
-      const holder = el('div'); holder.style.position = 'relative';
-      const tierWord = (S.lang === 'en' && mine.tierEn) ? mine.tierEn : (mine.tier || '');
-      const t = el('div', 'tier');
-      holder.appendChild(t);
-      b.appendChild(holder);
-      const num = el('div', 'depthnum');
-      b.appendChild(num);
-      const whyBox = el('div', 'muted'); whyBox.style.opacity = '0';
-      if (mine.why) b.appendChild(whyBox);
-
+      /* THE DESCENT.
+         Krillion never announces your tier: it drops you. The answer sinks,
+         the depth rolls up with it, and every rung is drawn as a line across
+         the ocean at the depth it would have put you -- so you watch
+         yourself fall past the one you beat and stop short of the one you
+         did not. Where you stop IS the verdict. Nothing is named until you
+         have landed, which is what makes the fall worth watching. */
       const lad = (S.lang === 'en' && p.ladderEn) ? p.ladderEn : (p.ladder || []);
+      const fla = (S.lang === 'en' && p.flavourEn) ? p.flavourEn : (p.flavour || []);
       const cols = p.colors || [];
       const miss = !mine.tier || mine.rung == null || mine.rung < 0;
-      const rungs = miss ? lad.length : Math.min(lad.length, mine.rung + 1);
-      const STEP = 165, SETTLE = 210;
+      const tierWord = (S.lang === 'en' && mine.tierEn) ? mine.tierEn : (mine.tier || '');
+      const after = S.depth, before = Math.max(0, after - (mine.gain || 0));
+
+      if (window.REPERE) REPERE((p.rungM || []).map((m, i) => ({
+        m: before + m, name: (lad[i] || '').toUpperCase(),
+        color: cssColor(cols[i]), hit: !miss && mine.rung === i
+      })));
+
+      /* Your own answer, sinking through the water -- unless there isn't
+         one. A player who let the clock run out was being shown an empty
+         pair of quotes with an arrow under it, sinking nowhere. */
+      const quiet = !mine.given;
+      const pil = el('div', 'pilula');
+      if (!quiet) {
+        pil.textContent = '„' + mine.given + '”  ▼';
+        pil.style.setProperty('--c', mine.color || 'var(--miss)');
+        b.appendChild(pil);
+        requestAnimationFrame(() => pil.classList.add('on'));
+      }
+
       S.cardTimers = [];
       const at = (ms, fn) => S.cardTimers.push(setTimeout(fn, ms));
+      const dep = $('#pDepth');
+      let done = false;
+      /* render() had already written the NEW depth into the pill before the
+         verdict began, so the first frame of the fall showed the number you
+         were about to reach. Put it back to where you were standing. */
+      S.rolling = true;
+      dep.textContent = NUM(before);
 
-      for (let i = 0; i < rungs; i++) {
-        at(i * STEP, () => {
-          t.textContent = lad[i];
-          t.style.color = cols[i] || 'var(--spuma)';
-          t.className = 'tier treapta';
-          void t.offsetWidth;
-          t.className = 'tier treapta on';
-        });
-      }
-      at(rungs * STEP + SETTLE, () => {
-        /* Every tier has a creature except a miss, whose emoji is a black
-           square -- and a black square at this size is not a symbol, it is
-           a grey box sitting above the word. The word in the miss colour
-           says it on its own. */
+      /* The gem line belongs to the verdict, not to the fall -- it was
+         sitting under the sinking answer the whole way down. */
+      const note = $('#pNote'); const noteTxt = note.textContent;
+      note.textContent = '';
+
+      const land = () => {
+        if (done) return;
+        done = true; S.rolling = false;
+        dep.textContent = NUM(after);
+        pil.classList.add('asezat');
+
+        const t = el('div', 'tier');
         t.textContent = miss ? T('RATAT') : ((mine.emoji || '') + ' ' + tierWord);
         t.style.color = miss ? 'var(--miss)' : (mine.color || 'var(--spuma)');
         t.className = 'tier lovit' + (mine.gem ? ' foil' : '') + (miss ? ' scutura' : '');
-        if (mine.gain > 0) {
+        b.appendChild(t);
+
+        const num = el('div', 'depthnum');
+        num.textContent = (mine.gain < 0 ? '-' : '+') + '0 m';
+        b.appendChild(num);
+        countTo(num, mine.gain);
+
+        const line = quiet ? T('n-ai trimis nimic')
+                   : miss ? (mine.why || T('nu e pe listă'))
+                          : (fla[mine.rung] || mine.why || '');
+        if (line) { const f = el('div', 'muted urca', line); b.appendChild(f); }
+        at(260, () => { note.textContent = noteTxt; });
+
+        if (mine.gain > 0 && !quiet) {
           const ring = el('div', 'inel');
           ring.style.borderColor = mine.color || 'var(--t-krillion)';
-          holder.appendChild(ring);
+          pil.appendChild(ring);
           setTimeout(() => ring.remove(), 900);
         }
-        countTo(num, mine.gain);
-        if (mine.why) { whyBox.textContent = mine.why; whyBox.className = 'muted urca'; whyBox.style.opacity = ''; }
         if (navigator.vibrate) {
           try { navigator.vibrate(mine.gain > 600 ? [18, 50, 30] : mine.gain > 0 ? 18 : 6); } catch (e) {}
         }
-      });
+        // the rungs have done their job; put them away before the next round
+        at(2600, () => { if (window.REPERE) REPERE([]); });
+        showSpread(p, 1100);
+      };
+
+      /* The number follows the CAMERA, not a clock, so the digits and the
+         water are always telling you the same thing. */
+      const roll = () => {
+        if (done) return;
+        const now = window.ADANC_ACUM ? ADANC_ACUM() : after;
+        dep.textContent = NUM(Math.round(now));
+        if (Math.abs(now - after) < Math.max(1.2, after * 0.005)) { land(); return; }
+        requestAnimationFrame(roll);
+      };
+
+      /* A beat to read your own answer before it starts to fall, and a
+         floor under a round that moved you nowhere: a miss would otherwise
+         land the instant it appeared. */
+      at(600, () => requestAnimationFrame(roll));
+      at(mine.gain ? 560 : 1900, () => { if (!mine.gain) land(); });
+      at(6000, land);
     }
+
     if (p.answer) $('#pNote').textContent = p.answer;
   }
 
   function countTo(node, target) {
     const sign = target < 0 ? '-' : '+', abs = Math.abs(target);
     if (!abs) { node.textContent = '+0 m'; return; }
-    const steps = 14; let i = 0;
+    const steps = 18; let i = 0;
     const go = () => {
       i++;
       const v = Math.round(abs * (i / steps));
       node.textContent = sign + NUM(v) + ' m';
-      if (i < steps) setTimeout(go, 34);
+      if (i < steps) setTimeout(go, 48);
     };
     go();
   }
@@ -2944,6 +3107,30 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
      of sunlight and six thousand of trench each read as one stretch, which
      is how a cross-section in a book draws it, and it means the first
      hundred-metre answer visibly moves you. */
+  /* THE WATER HAS TO MEAN SOMETHING.
+     Krillion writes real facts into the ocean at the depth they happen --
+     "deepest scuba dive ever - 332m" -- and it is the single thing that
+     turns a number into a distance you can feel. Every one of these is
+     true; people at a party will check. */
+  const FAPTE = [
+    { m:    40, ro: 'limita scufundării cu tub',        en: 'limit of recreational scuba' },
+    { m:    93, ro: 'Statuia Libertății, cu tot cu soclu', en: 'Statue of Liberty, base to torch' },
+    { m:   200, ro: 'aici se termină lumina soarelui',  en: 'sunlight ends here' },
+    { m:   332, ro: 'cea mai adâncă scufundare autonomă', en: 'deepest scuba dive ever' },
+    { m:   564, ro: 'un pinguin imperial a ajuns aici', en: 'an emperor penguin got this deep' },
+    { m:   828, ro: 'Burj Khalifa, dacă ar sta pe tine', en: 'Burj Khalifa, stood on top of you' },
+    { m:  1000, ro: 'cașaloții vânează pe aici',        en: 'sperm whales hunt around here' },
+    { m:  2000, ro: 'nicio rază de soare n-a ajuns vreodată', en: 'no sunlight has ever reached' },
+    { m:  3800, ro: 'epava Titanicului',                en: 'the wreck of the Titanic' },
+    { m:  6000, ro: 'sub aici începe zona hadală',      en: 'the hadal zone starts below' },
+    { m: 10935, ro: 'fundul Gropii Marianelor',         en: 'the floor of the Mariana Trench' },
+  ];
+
+  /* Where the rungs would have put you. Only during a verdict: you watch
+     yourself fall past the one you beat and stop short of the one you did
+     not, which is the whole tension and is free to draw. */
+  let repere = [];
+
   const BAND = 430;             // pixels per zone
   const HEAD = 170;             // sky kept above the surface at the start
 
@@ -3066,8 +3253,15 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
 
   function drawMare(t) {
     // ease towards the score, so every answer is a visible drop
-    depthNow += (depthTarget - depthNow) * 0.035;
-    if (Math.abs(depthTarget - depthNow) < 0.6) depthNow = depthTarget;
+    /* Krillion's descent runs about three and a half seconds. At fourteen
+       frames a second, 0.035 took six; 0.05 lands it in about three and a
+       half, which is the feel we are after. */
+    depthNow += (depthTarget - depthNow) * 0.085;
+    /* An absolute snap meant a three hundred metre fall spent its last
+       second creeping the final few metres. Close enough is a fraction of
+       the distance travelled, not a fixed number of metres. */
+    if (Math.abs(depthTarget - depthNow) < Math.max(0.6, Math.abs(depthTarget) * 0.004))
+      depthNow = depthTarget;
     const cam = pxOf(depthNow) - HEAD;        // pixel at the top of the sheet
     const yOf = m => pxOf(m) - cam;
     // what depth a given line of the sheet is at, by walking back through
@@ -3217,10 +3411,23 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
     // ---- how deep you are, written faintly on the water
     //      Not before the dive: on the join screen there is no depth to
     //      report, and the labels only crowded the title.
+    /* Everything written on the water -- zone names, real depths, the rungs
+       -- is drawn at whatever y its metres land on, and they collided: the
+       twilight zone's label ran straight through "sunlight ends here", and
+       HĂUL through the Burj Khalifa. Each line claims its row; later ones
+       stand down. Zones first, because they are the map; then the rungs,
+       which only exist during a verdict; then the facts, which are colour. */
+    const taken = [];
+    const free = (y, gap) => {
+      for (const u of taken) if (Math.abs(u - y) < (gap || 13)) return false;
+      taken.push(y); return true;
+    };
+
     g.fillStyle = P.motif;
     for (const q of (depthTarget > 0 || document.body.dataset.joined === '1' ? ZONE : [])) {
       const y = yOf(q.m);
       if (y < 10 || y > H - 10) continue;
+      free(y, 16);
       g.globalAlpha = 0.18;
       for (let x = 0; x < W; x += 6) g.fillRect(x, Math.round(y), 3, 1);
       const nm = (ZNAME[q.key] || ['', ''])[document.documentElement.lang === 'en' ? 1 : 0];
@@ -3233,7 +3440,46 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
         g.globalAlpha = 0.22;
       }
     }
+    // ---- the rungs, during a verdict only
+    for (const r of repere) {
+      const y = yOf(r.m);
+      if (y < 12 || y > H - 12) continue;
+      taken.push(y);
+      g.globalAlpha = r.hit ? 0.85 : 0.38;
+      g.fillStyle = r.color || P.motif;
+      for (let x = 0; x < W; x += 5) g.fillRect(x, Math.round(y), 2, 1);
+      g.font = '10px ' + (getComputedStyle(document.documentElement)
+        .getPropertyValue('--px').trim() || 'monospace');
+      g.textBaseline = 'bottom';
+      const lbl = '◆ ' + r.name;
+      g.fillText(lbl, W - 10 - g.measureText(lbl).width, Math.round(y) - 3);
+    }
     g.globalAlpha = 1;
+
+    // ---- real depths, written where they actually are
+    if (depthTarget > 0 || document.body.dataset.joined === '1') {
+      const en = document.documentElement.lang === 'en';
+      g.font = '9px ' + (getComputedStyle(document.documentElement)
+        .getPropertyValue('--px').trim() || 'monospace');
+      g.textBaseline = 'middle';
+      g.fillStyle = P.motif;
+      /* During a verdict the page is busy -- a tier word, the metres, a
+         flavour line and a bar chart all sit over the water -- and the
+         facts were being drawn straight through them. The rungs matter
+         then; the facts are scenery, so they step back. */
+      const busy = repere.length > 0;
+      let room = busy ? 2 : 3;     // three is plenty; more reads as noise
+      for (const f of FAPTE) {
+        const y = yOf(f.m);
+        if (y < 16 || y > H - 16) continue;
+        if (room <= 0 || !free(y, 15)) continue;
+        room--;
+        const txt = (en ? f.en : f.ro) + '  ·  ' + NUMF(f.m) + ' m';
+        g.globalAlpha = busy ? 0.10 : 0.26;
+        g.fillText(txt, Math.max(8, (W - g.measureText(txt).width) / 2), Math.round(y));
+      }
+      g.globalAlpha = 1;
+    }
 
     kelpie(t, yOf);
     rigla(t, yOf, mAt);
@@ -3442,6 +3688,10 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
   }
   window.TEMA = setTema;
   window.ADANC = setAdanc;
+  // the rungs to draw in the water for this verdict; [] puts them away
+  window.REPERE = (list) => { repere = Array.isArray(list) ? list : []; };
+  // where the camera has actually got to, so the depth pill can roll with it
+  window.ADANC_ACUM = () => depthNow;
 
   let last = 0;
   function loop(t) {
