@@ -1116,10 +1116,11 @@ const tile = (tag, i, text, cls) =>
    its own moment, so seventy do not ask at once. No scores in it. */
 const BANCA = (() => {
   const got = {};
-  const base = location.protocol === 'file:' ? (window.__LIVE__ || '') : /\/gazda\//.test(location.pathname) ? '../' : '';
+  // read when needed: the backup file defines __LIVE__ after this runs
+  const base = () => location.protocol === 'file:' ? (window.__LIVE__ || '') : /\/gazda\//.test(location.pathname) ? '../' : '';
   return { get: id => got[id] || (got[id] = (async () => {
     for (let i = 0; i < 4; i++) {
-      try { const r = await fetch(base + 'b/' + id + '.json'); if (r.ok) return await r.json(); } catch (e) {}
+      try { const r = await fetch(base() + 'b/' + id + '.json'); if (r.ok) return await r.json(); } catch (e) {}
       await new Promise(f => setTimeout(f, 500 * (i + 1) + Math.random() * 500));
     }
     delete got[id]; return null;
@@ -1862,7 +1863,7 @@ LUME.load({"q":50,"arcs":[[1564,-1120,-10,5,-31,-1,-40,9,-15,-3],[1468,-1110,-13
      does not know today's rounds. The host names the build; if it is not
      this one, fetch the right page under a new address and walk back in
      under the same name and id, once per build so it can never loop. */
-  const VERS = 'b1da42d4';
+  const VERS = '5264d18f';
   function stale(v) {
     if (!v || v === VERS) return false;
     try {
