@@ -281,7 +281,10 @@ tr.top td{color:var(--t-krillion)}
 
 /* ---- player chrome ---------------------------------------------- */
 #pGame{flex:1;display:flex;flex-direction:column;gap:11px;min-height:0}
-#pStage{flex:0 1 auto;margin:auto 0;max-height:100%;overflow-y:auto}
+/* the card's stacked edge hangs 7px below it, which drew a scrollbar on
+   every desktop browser */
+#pStage{flex:0 1 auto;margin:auto 0;max-height:100%;overflow-y:auto;scrollbar-width:none}
+#pStage::-webkit-scrollbar{display:none}
 .hud{display:flex;align-items:flex-end;gap:10px}
 .hud .nm{flex:1;color:var(--cyan);font-size:var(--s1);letter-spacing:var(--tr2)}
 .hud .rk{display:block;color:var(--scrum);font-size:var(--s0);letter-spacing:var(--tr2)}
@@ -695,7 +698,7 @@ body[data-rtype="rezultat"] .pilula{margin-top:8px}
 #pStage .eticheta,#pStage .big{padding-right:46px}
 body[data-rtype="rezultat"] #pStage .big,body[data-rtype="lobby"] #pStage .big,
 body[data-rtype="final"] #pStage .big,body[data-rtype="rar"] #pStage .big{padding-right:0}
-body[data-rtype="rar"] #pCeas{position:fixed;left:13px;right:auto;top:auto;width:58px;height:58px;
+body[data-rtype="rar"] #pCeas{position:fixed;left:max(13px,calc(50vw - 266px));right:auto;top:auto;width:58px;height:58px;
   bottom:calc(13px + env(safe-area-inset-bottom))}
 body[data-rtype="rar"] #pCeas b{font-size:var(--s3)}
 body[data-rtype="miza"] #pBody{padding-bottom:0}
@@ -739,6 +742,8 @@ html[data-tema="lumea"] .host,html[data-tema="scara"] .host{--t-krillion:#8a5a00
 /* ===== THE ANSWERS: solid blocks in the round's own colours, centred,
    the chosen one filled. Each world keeps its own look. */
 .opt.kh{display:block;background:var(--fund);border:2px solid var(--cyan);color:var(--cyan);padding:14px}
+/* under the mouse is not the same as chosen */
+@media (hover:hover){button.opt:hover:not(:disabled):not(.sel){background:color-mix(in srgb,var(--cyan) 16%,var(--fund));color:var(--cyan)}}
 button.opt.kh.sel{background:var(--cyan);color:var(--pe)}
 .grid.raspuns .opt.kh,.rasp .opt.kh{position:relative;padding:11px 40px;text-align:center;
   border-color:var(--linie);color:var(--spuma);background:color-mix(in srgb,var(--fund) 82%,transparent)}
@@ -779,6 +784,13 @@ body[data-joc="sondaj"] #pBody>label{color:#40202e}
 #hNote:empty,#hAutoNote:empty{display:none}#hGame{gap:10px}
 body[data-phase="reveal"] .ceasg{display:none}body[data-phase="reveal"] #hNote{display:none}
 body[data-rev="scara"] #pNote:empty{display:none}body[data-rev="scara"] .verdict-scara .muted{line-height:1.2}
+
+.mut{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;
+  width:min(360px,calc(100vw - 28px));padding:16px;text-align:center;background:#0a1526;color:#fff;border:2px solid #ff5d8f}
+.mut b{font-weight:400;font-size:var(--s2)}.mut button{margin-top:12px}
+
+/* nothing to count until the room has answered */
+body[data-joined="1"]:not([data-rtype]) #pCeas{display:none}
 
 /* podium */
 .podium{display:flex;align-items:flex-end;justify-content:center;gap:12px;height:min(56vh,620px);margin-top:10px}
@@ -1497,7 +1509,7 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
   window.SCARA = { VEC: VEC, dimOf: dimOf, thing: thing, aspect: aspect };
 })();
 </script>
-<script>window.__UI__={"răspunde repede — viteza contează": "answer fast — speed counts", "corect și repede — amândouă": "right and quick — both", "răspunsurile rare te duc mai adânc": "rare answers take you deeper", "6 jocuri · cine ajunge cel mai adânc?": "6 games · who gets the deepest?", "adâncime": "depth", "scor": "place", " au trimis": " sent", " au mizat": " staked", "nu e pe listă": "not on the list", "SONDAJ": "POLL", "BIBLIC": "BIBLE", "RAR": "RARE", "LUMEA": "WORLD", "SCARA": "SCALE", "perla rundei: ": "the rarest: ", "ai greșit de ": "you were off by ", "răspuns corect: ": "right answer: ", "niciun ecou. mai încearcă": "no echo. try again", "apă — atinge o țară": "water — tap a country", "atinge o țară": "tap a country", "RATAT": "MISS", "S-A DUS": "GONE", "AI CÂȘTIGAT": "YOU WON", "AI PIERDUT": "YOU LOST", "FIXEAZĂ": "LOCK IT IN", "FIXAT · ": "LOCKED · ", "FIXAT · ×": "LOCKED · ×", "TRIMITE": "SEND", "INTRĂ ÎN APĂ": "DIVE IN", "PARIU": "WAGER", "NIMIC": "NOTHING", "TOT": "ALL IN", "runda ": "round ", "așteaptă gazda…": "waiting for the host…", "mă conectez…": "connecting…", "conexiune pierdută — reîncerc…": "connection lost — retrying…", "scrie un nume": "type a name", "codul are 4-5 caractere": "the code is 4-5 characters", "scrie răspunsul…": "type your answer…", "n-ai trimis nimic": "you sent nothing", "locul ": "place ", "metri": "metres", "gata. ai ajuns la ": "done. you reached ", "trimis. nu se mai schimbă.": "sent. it cannot be changed.", "atinge o țară · + și − ca să mărești · trage ca să muți": "tap a country · + and - to zoom · drag to move", "trage în orice direcție ca să potrivești mărimea": "drag in any direction to set the size", "urmează o întrebare despre ": "a question is coming about ", "cultură generală": "general knowledge", "Nu vezi încă întrebarea — doar subiectul. ": "You cannot see the question yet — only the subject. ", "Alegi cât riști. Răspuns corect: câștigi atât. ": "You choose how much to risk. Right answer: you win it. ", "cât riști?": "how much do you risk?", "cât riști din cei ": "how much of your ", "nu ai ce risca — ești la suprafață": "nothing to risk — you are at the surface", "PRUDENT": "CAUTIOUS", "NORMAL": "NORMAL", "TOT PE-O CARTE": "ALL IN", "Greșit: pierzi atât.": "Wrong: you lose it.", "cât pariezi din cei ": "how much of your ", " m?": " m do you wager?", "nu ai adâncime încă — poți risca până la ": "no depth yet — you may risk up to ", "pariu trimis: ": "wager sent: ", "de câte ori?": "how many times?", " din ": " of ", " m": " m", "= ?": "= ?", "scufundarea de revelion": "new year's eve dive", "codul camerei": "room code", "numele tău": "your name", "cum îți zic prietenii": "what your friends call you", "răspunsurile rare te duc mai adânc.": "rare answers take you deeper.", "țările la care nu se gândește nimeni": "the countries nobody thinks of", "cât de mare, de fapt?": "how big, really?", "mizezi înainte să vezi întrebarea": "you stake before you see the question", "fără puncte · doar ce crede sala": "no points · just what the room thinks", "nu se dau puncte — spune ce crezi": "no points — say what you think", "ai ales ": "you chose ", "n-ai votat": "you did not vote", "cele evidente abia te clatină.": "the obvious ones barely move you.", "abandonează": "give up", "SUNT GATA": "I'M READY", "camera ": "room ", "GATA ✓": "READY ✓", "apasă din nou ca să renunți": "tap again to take it back", "așteptăm pe ceilalți": "waiting for the others", " gata": " ready", "toată lumea e gata — începem": "everyone's ready — here we go", "spune când ești gata": "say when you are ready", "se pregătește…": "getting ready…", "ROMÂNĂ": "ROMÂNĂ", "ENGLISH": "ENGLISH"};window.__CO__={"Afganistan": "Afghanistan", "Africa de Sud": "South Africa", "Arabia Saudită": "Saudi Arabia", "Azerbaidjan": "Azerbaijan", "Brazilia": "Brazil", "Cambodgia": "Cambodia", "Camerun": "Cameroon", "Cehia": "Czechia", "Ciad": "Chad", "Cipru": "Cyprus", "Coasta de Fildeș": "Ivory Coast", "Columbia": "Colombia", "Egipt": "Egypt", "Elveția": "Switzerland", "Emiratele Arabe Unite": "United Arab Emirates", "Eritreea": "Eritrea", "Etiopia": "Ethiopia", "Filipine": "Philippines", "Franța": "France", "Guineea": "Guinea", "Guineea Ecuatorială": "Equatorial Guinea", "Guineea-Bissau": "Guinea-Bissau", "Indonezia": "Indonesia", "Insulele Solomon": "Solomon Islands", "Iordania": "Jordan", "Irak": "Iraq", "Irlanda": "Ireland", "Islanda": "Iceland", "Italia": "Italy", "Japonia": "Japan", "Kazahstan": "Kazakhstan", "Kuweit": "Kuwait", "Kârgâzstan": "Kyrgyzstan", "Letonia": "Latvia", "Liban": "Lebanon", "Libia": "Libya", "Lituania": "Lithuania", "Luxemburg": "Luxembourg", "Macedonia de Nord": "North Macedonia", "Malaezia": "Malaysia", "Maroc": "Morocco", "Mauritania": "Mauritania", "Mexic": "Mexico", "Mozambic": "Mozambique", "Noua Zeelandă": "New Zealand", "Papua Noua Guinee": "Papua New Guinea", "Portugalia": "Portugal", "Regatul Unit": "United Kingdom", "Republica Centrafricană": "Central African Republic", "Republica Democrată Congo": "DR Congo", "Republica Dominicană": "Dominican Republic", "România": "Romania", "Rusia": "Russia", "Siria": "Syria", "Slovacia": "Slovakia", "Spania": "Spain", "Statele Unite": "United States", "Sudanul de Sud": "South Sudan", "Surinam": "Suriname", "Tadjikistan": "Tajikistan", "Thailanda": "Thailand", "Timorul de Est": "East Timor", "Trinidad și Tobago": "Trinidad and Tobago", "Turcia": "Turkey", "Ucraina": "Ukraine", "Ungaria": "Hungary", "Albania": "Albania", "Bosnia": "Bosnia", "Bulgaria": "Bulgaria", "Coreea de Nord": "North Korea", "Coreea de Sud": "South Korea", "Croația": "Croatia", "Danemarca": "Denmark", "Finlanda": "Finland", "Germania": "Germany", "Grecia": "Greece", "Groenlanda": "Greenland", "Muntenegru": "Montenegro", "Norvegia": "Norway", "Olanda": "Netherlands", "Polonia": "Poland", "Slovenia": "Slovenia", "Suedia": "Sweden", "Belgia": "Belgium", "Canada": "Canada", "Maldive": "Maldives", "Seychelles": "Seychelles", "Comore": "Comoros", "Mauritius": "Mauritius", "Capul Verde": "Cape Verde", "Malta": "Malta", "Sao Tome și Principe": "Sao Tome and Principe", "Singapore": "Singapore", "Bahrain": "Bahrain", "Barbados": "Barbados", "Belize": "Belize", "Bolivia": "Bolivia", "Kosovo": "Kosovo", "Palestina": "Palestine"};</script>
+<script>window.__UI__={"răspunde repede — viteza contează": "answer fast — speed counts", "corect și repede — amândouă": "right and quick — both", "răspunsurile rare te duc mai adânc": "rare answers take you deeper", "6 jocuri · cine ajunge cel mai adânc?": "6 games · who gets the deepest?", "adâncime": "depth", "scor": "place", " au trimis": " sent", " au mizat": " staked", "nu e pe listă": "not on the list", "SONDAJ": "POLL", "BIBLIC": "BIBLE", "RAR": "RARE", "LUMEA": "WORLD", "SCARA": "SCALE", "perla rundei: ": "the rarest: ", "ai greșit de ": "you were off by ", "răspuns corect: ": "right answer: ", "niciun ecou. mai încearcă": "no echo. try again", "apă — atinge o țară": "water — tap a country", "atinge o țară": "tap a country", "RATAT": "MISS", " nu răspunde": " is not answering", "verifică codul de pe ecranul mare": "check the code on the big screen", "ALT COD": "ANOTHER CODE", "S-A DUS": "GONE", "AI CÂȘTIGAT": "YOU WON", "AI PIERDUT": "YOU LOST", "FIXEAZĂ": "LOCK IT IN", "FIXAT · ": "LOCKED · ", "FIXAT · ×": "LOCKED · ×", "TRIMITE": "SEND", "INTRĂ ÎN APĂ": "DIVE IN", "PARIU": "WAGER", "NIMIC": "NOTHING", "TOT": "ALL IN", "runda ": "round ", "așteaptă gazda…": "waiting for the host…", "mă conectez…": "connecting…", "conexiune pierdută — reîncerc…": "connection lost — retrying…", "scrie un nume": "type a name", "codul are 4-5 caractere": "the code is 4-5 characters", "scrie răspunsul…": "type your answer…", "n-ai trimis nimic": "you sent nothing", "locul ": "place ", "metri": "metres", "gata. ai ajuns la ": "done. you reached ", "trimis. nu se mai schimbă.": "sent. it cannot be changed.", "atinge o țară · + și − ca să mărești · trage ca să muți": "tap a country · + and - to zoom · drag to move", "trage în orice direcție ca să potrivești mărimea": "drag in any direction to set the size", "urmează o întrebare despre ": "a question is coming about ", "cultură generală": "general knowledge", "Nu vezi încă întrebarea — doar subiectul. ": "You cannot see the question yet — only the subject. ", "Alegi cât riști. Răspuns corect: câștigi atât. ": "You choose how much to risk. Right answer: you win it. ", "cât riști?": "how much do you risk?", "cât riști din cei ": "how much of your ", "nu ai ce risca — ești la suprafață": "nothing to risk — you are at the surface", "PRUDENT": "CAUTIOUS", "NORMAL": "NORMAL", "TOT PE-O CARTE": "ALL IN", "Greșit: pierzi atât.": "Wrong: you lose it.", "cât pariezi din cei ": "how much of your ", " m?": " m do you wager?", "nu ai adâncime încă — poți risca până la ": "no depth yet — you may risk up to ", "pariu trimis: ": "wager sent: ", "de câte ori?": "how many times?", " din ": " of ", " m": " m", "= ?": "= ?", "scufundarea de revelion": "new year's eve dive", "codul camerei": "room code", "numele tău": "your name", "cum îți zic prietenii": "what your friends call you", "răspunsurile rare te duc mai adânc.": "rare answers take you deeper.", "țările la care nu se gândește nimeni": "the countries nobody thinks of", "cât de mare, de fapt?": "how big, really?", "mizezi înainte să vezi întrebarea": "you stake before you see the question", "fără puncte · doar ce crede sala": "no points · just what the room thinks", "nu se dau puncte — spune ce crezi": "no points — say what you think", "ai ales ": "you chose ", "n-ai votat": "you did not vote", "cele evidente abia te clatină.": "the obvious ones barely move you.", "abandonează": "give up", "SUNT GATA": "I'M READY", "camera ": "room ", "GATA ✓": "READY ✓", "apasă din nou ca să renunți": "tap again to take it back", "așteptăm pe ceilalți": "waiting for the others", " gata": " ready", "toată lumea e gata — începem": "everyone's ready — here we go", "spune când ești gata": "say when you are ready", "se pregătește…": "getting ready…", "ROMÂNĂ": "ROMÂNĂ", "ENGLISH": "ENGLISH"};window.__CO__={"Afganistan": "Afghanistan", "Africa de Sud": "South Africa", "Arabia Saudită": "Saudi Arabia", "Azerbaidjan": "Azerbaijan", "Brazilia": "Brazil", "Cambodgia": "Cambodia", "Camerun": "Cameroon", "Cehia": "Czechia", "Ciad": "Chad", "Cipru": "Cyprus", "Coasta de Fildeș": "Ivory Coast", "Columbia": "Colombia", "Egipt": "Egypt", "Elveția": "Switzerland", "Emiratele Arabe Unite": "United Arab Emirates", "Eritreea": "Eritrea", "Etiopia": "Ethiopia", "Filipine": "Philippines", "Franța": "France", "Guineea": "Guinea", "Guineea Ecuatorială": "Equatorial Guinea", "Guineea-Bissau": "Guinea-Bissau", "Indonezia": "Indonesia", "Insulele Solomon": "Solomon Islands", "Iordania": "Jordan", "Irak": "Iraq", "Irlanda": "Ireland", "Islanda": "Iceland", "Italia": "Italy", "Japonia": "Japan", "Kazahstan": "Kazakhstan", "Kuweit": "Kuwait", "Kârgâzstan": "Kyrgyzstan", "Letonia": "Latvia", "Liban": "Lebanon", "Libia": "Libya", "Lituania": "Lithuania", "Luxemburg": "Luxembourg", "Macedonia de Nord": "North Macedonia", "Malaezia": "Malaysia", "Maroc": "Morocco", "Mauritania": "Mauritania", "Mexic": "Mexico", "Mozambic": "Mozambique", "Noua Zeelandă": "New Zealand", "Papua Noua Guinee": "Papua New Guinea", "Portugalia": "Portugal", "Regatul Unit": "United Kingdom", "Republica Centrafricană": "Central African Republic", "Republica Democrată Congo": "DR Congo", "Republica Dominicană": "Dominican Republic", "România": "Romania", "Rusia": "Russia", "Siria": "Syria", "Slovacia": "Slovakia", "Spania": "Spain", "Statele Unite": "United States", "Sudanul de Sud": "South Sudan", "Surinam": "Suriname", "Tadjikistan": "Tajikistan", "Thailanda": "Thailand", "Timorul de Est": "East Timor", "Trinidad și Tobago": "Trinidad and Tobago", "Turcia": "Turkey", "Ucraina": "Ukraine", "Ungaria": "Hungary", "Albania": "Albania", "Bosnia": "Bosnia", "Bulgaria": "Bulgaria", "Coreea de Nord": "North Korea", "Coreea de Sud": "South Korea", "Croația": "Croatia", "Danemarca": "Denmark", "Finlanda": "Finland", "Germania": "Germany", "Grecia": "Greece", "Groenlanda": "Greenland", "Muntenegru": "Montenegro", "Norvegia": "Norway", "Olanda": "Netherlands", "Polonia": "Poland", "Slovenia": "Slovenia", "Suedia": "Sweden", "Belgia": "Belgium", "Canada": "Canada", "Maldive": "Maldives", "Seychelles": "Seychelles", "Comore": "Comoros", "Mauritius": "Mauritius", "Capul Verde": "Cape Verde", "Malta": "Malta", "Sao Tome și Principe": "Sao Tome and Principe", "Singapore": "Singapore", "Bahrain": "Bahrain", "Barbados": "Barbados", "Belize": "Belize", "Bolivia": "Bolivia", "Kosovo": "Kosovo", "Palestina": "Palestine"};</script>
 <div class="wrap">
 
   <div id="pJoin">
@@ -1650,7 +1662,22 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
       else err(T('conexiune pierdută — reîncerc…'));
     });
     $('#pWho').textContent = name;
+    /* A room whose host is gone looked exactly like one about to start:
+       "se pregătește…" for ever. Say so, and give the way back. */
+    heard = Date.now(); clearInterval(watch);
+    watch = setInterval(() => {
+      const quiet = Date.now() - heard > 9000;
+      if (quiet === !!document.querySelector('#pMut')) return;
+      if (!quiet) { $('#pMut').remove(); return; }
+      const m = el('div', 'mut'); m.id = 'pMut';
+      m.appendChild(el('b', '', T('camera ') + S.code + T(' nu răspunde')));
+      m.appendChild(el('div', '', T('verifică codul de pe ecranul mare')));
+      const b = el('button', 'go', T('ALT COD'));
+      b.onclick = () => location.replace(location.pathname);
+      m.appendChild(b); document.body.appendChild(m);
+    }, 1000);
   };
+  let heard = 0, watch = null;
   function err(m) { $('#pErr').textContent = m; }
   try {
     if (S.name && sessionStorage.getItem('adanc.intra') === $('#pCode').value) {
@@ -1672,7 +1699,7 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
      does not know today's rounds. The host names the build; if it is not
      this one, fetch the right page under a new address and walk back in
      under the same name and id, once per build so it can never loop. */
-  const VERS = 'c2cb3eb1';
+  const VERS = '8c3f2663';
   function stale(v) {
     if (!v || v === VERS) return false;
     try {
@@ -1685,6 +1712,7 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
   }
 
   function onState(ev, p) {
+    heard = Date.now();
     if (ev === 'st' && stale(p.v)) return;
     if (ev === 'st') return render(p);
     if (ev === 'rv') return reveal(p);
@@ -2904,7 +2932,8 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
 
     // where the stamp sits: above the land it is about, kept on the sheet
     const place = () => {
-      if (!iso) { call.style.transform = 'translate(-50%,-50%) rotate(var(--tilt))'; return; }
+      // nobody pinned anything: the middle of the sheet, not its corner
+      if (!iso) { call.style.transform = 'translate(' + cv.width / 2 + 'px,' + cv.height / 2 + 'px) translate(-50%,-50%) rotate(var(--tilt))'; return; }
       const b2 = LUME.box(iso); if (!b2) return;
       const xy = LUME.toXY(ch.v, (b2[0] + b2[2]) / 2, (b2[1] + b2[3]) / 2);
       const x = Math.max(cv.width * 0.3, Math.min(cv.width * 0.7, xy[0]));
@@ -3406,16 +3435,20 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
   };
 
   let tema = 'rar', P = TEME.rar;
-  let W = 0, H = 0, HOR = 0, seed = 1;
+  let W = 0, H = 0, HOR = 0, WIDE = 1, seed = 1;
   const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
   let clouds = [], bubbles = [], fish = [], rays = [];
 
   function layout() {
     const vw = innerWidth, vh = innerHeight;
-    W = 210;
-    H = Math.max(120, Math.round(W * vh / vw));
+    /* A phone fixes the width. A wide window fixes the HEIGHT instead: at
+       210 across, a desktop showed a 108-pixel slit of ocean blown up nine
+       times, with the sky, the sun and the kelp all outside it. */
+    if (vh >= vw) { W = 210; H = Math.round(W * vh / vw); }
+    else { H = 440; W = Math.round(H * vw / vh); }
+    const wide = WIDE = Math.max(1, W / 210);
     cv.width = W; cv.height = H;
-    HOR = Math.round(H * (vh > vw ? 0.165 : 0.125));
+    HOR = Math.round(H * 0.165);
 
     seed = 7;
     clouds = [];
@@ -3424,7 +3457,7 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
        a rectangle read as a cloud. `up` is how far above the waterline it
        sits, as a fraction of the sky, so a cloud is never pinned to a band
        that can fall off the top of a tall phone. */
-    for (let i = 0; i < 9; i++) {
+    for (let i = 0; i < 9 * wide; i++) {
       const w = 26 + rnd() * 46;
       clouds.push({ x: rnd() * (W + 80) - 40,
                     up: 0.12 + rnd() * 0.82,
@@ -3434,17 +3467,17 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
                     v: 0.03 + rnd() * 0.055 });
     }
     bubbles = [];
-    for (let i = 0; i < 40; i++) {
+    for (let i = 0; i < 40 * wide; i++) {
       bubbles.push({ x: rnd() * W, y: HOR + rnd() * (H - HOR), r: rnd() < 0.72 ? 1 : 2,
                      v: 0.1 + rnd() * 0.22, w: rnd() * 6.28 });
     }
     fish = [];
-    for (let i = 0; i < 7; i++) {
+    for (let i = 0; i < 7 * wide; i++) {
       fish.push({ x: rnd() * W, y: HOR + 14 + rnd() * (H - HOR - 20), d: rnd() < 0.5 ? 1 : -1,
                   v: 0.12 + rnd() * 0.2, w: rnd() * 6.28, big: rnd() < 0.3 });
     }
     rays = [];
-    for (let i = 0; i < 4; i++) rays.push({ x: rnd() * W, w: 9 + rnd() * 16, p: rnd() * 6.28 });
+    for (let i = 0; i < 4 * wide; i++) rays.push({ x: rnd() * W, w: 9 + rnd() * 16, p: rnd() * 6.28 });
     seedDeep();
   }
 
@@ -3605,21 +3638,22 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
        Seeded over three hundred, thirteen of the fourteen fronds had their
        roots below the bottom edge and the bed was one lonely plant. Both
        numbers here are measured against the canvas, not guessed. */
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < 12 * WIDE; i++) {
       const left = i % 2 === 0;
       kelp.push({ m: 18 + rnd() * 150,
-                  x: left ? 0.06 + rnd() * 0.15 : 0.79 + rnd() * 0.15,
+                  // on a wide sea the bed runs in from each edge up to the column
+                  x: (left ? 0.06 : WIDE > 1.6 ? 0.66 : 0.79) + rnd() * (WIDE > 1.6 ? 0.28 : 0.15),
                   h: 58 + rnd() * 86,
                   leaves: 0,
                   lean: (rnd() - 0.5) * 0.5,
                   ph: rnd() * 6.283 });
     }
-    for (let i = 0; i < 90; i++) {
+    for (let i = 0; i < 90 * WIDE; i++) {
       snow.push({ x: rnd() * W, y: rnd() * H * 3, r: rnd() < 0.78 ? 1 : 2,
                   v: 0.10 + rnd() * 0.34, w: rnd() * 6.283 });
     }
     // every creature owns a depth, so you meet it on the way past
-    for (let i = 0; i < 26; i++) {
+    for (let i = 0; i < 26 * WIDE; i++) {
       const m = rnd() * 14000;
       critters.push({ m: m, x: rnd() * W, v: 0.10 + rnd() * 0.42,
                       d: rnd() < 0.5 ? -1 : 1, w: rnd() * 6.283,
@@ -3726,7 +3760,7 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
       if (P.sun && ySurf > 40) {
         /* A disc, not a dot: built from rows so the edge steps the way a
            low-resolution circle has to, then a soft corona over it. */
-        const R = 13, cx = W - 44, cy = skyTop + Math.round(sky * 0.62);
+        const R = 13, cx = WIDE > 1.6 ? Math.round(W * 0.8) : W - 44, cy = skyTop + Math.round(sky * 0.62);
         g.fillStyle = '#ffffff22';
         for (let r = R + 7; r > R; r--) {
           const dy = r;
@@ -4004,7 +4038,7 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
      --------------------------------------------------------------- */
   function scafandru(t) {
     const y = Math.round(H * 0.62 + Math.sin(t * 0.0016) * 4);
-    const x = Math.round(W * 0.17);
+    const x = Math.round(Math.max(W * 0.17, W / 2 - 160));   // beside the column, not lost at the edge
     const moving = Math.abs(depthTarget - depthNow) > 25;
     const kick = moving ? Math.sin(t * 0.012) * 2 : Math.sin(t * 0.003) * 1;
 
