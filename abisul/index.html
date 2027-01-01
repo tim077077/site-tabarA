@@ -617,7 +617,13 @@ body[data-rtype="rezultat"] .pilula{margin-top:8px}
 .spread-cap{font:400 var(--s0)/1 var(--px);letter-spacing:var(--tr2);
   color:color-mix(in srgb,var(--spuma) 62%,transparent);
   text-align:center;margin-bottom:7px}
-.spread-row{display:flex;align-items:center;gap:7px;margin:0 0 4px}
+.spread-row{display:flex;align-items:center;gap:7px;margin:0 0 4px;
+  padding:1px 4px;margin-left:-4px;margin-right:-4px}
+/* Your own rung. A chart of other people is trivia; finding yourself on it
+   is the part worth looking at. */
+.spread-row.eu{background:color-mix(in srgb,var(--spuma) 12%,transparent)}
+.spread-row.eu .spread-name{color:var(--cyan)}
+.spread-row.eu .spread-n{color:var(--cyan)}
 .spread-name{flex:0 0 33%;font:400 var(--s0)/1.25 var(--px);color:var(--spuma);
   text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .spread-track{flex:1 1 auto;height:12px;
@@ -2432,14 +2438,26 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
     const mk = (cls, txt) => { const n = document.createElement('div');
       n.className = cls; if (txt != null) n.textContent = txt; return n; };
 
+    const mine = p.me && p.me[S.id];
+    /* Which row is yours. On a rung chart that is the tier you landed on;
+       on the wager it is the option you picked. Finding yourself in the
+       room is the part that matters -- a chart of other people is trivia. */
+    let myKey = null;
+    if (sp.kind === 'optiuni') myKey = mine && mine.given ? String(mine.given) : '-';
+    else if (mine) myKey = (mine.rung != null && mine.rung >= 0 && p.ladderKeys)
+      ? p.ladderKeys[mine.rung] : 'ratat';
+
     const box = mk('spread');
     box.appendChild(mk('spread-cap',
-      (S.lang === 'en' ? 'what the room said · ' : 'ce a răspuns sala · ') + sp.total));
+      (S.lang === 'en' ? 'the room · ' : 'sala · ') + sp.total));
 
-    const shown = sp.rows.slice(0, 6);
+    /* No second slice here. The host sends the whole chart already capped;
+       slicing again to six cut off exactly the two rows that carry the
+       people nobody else accounted for. */
+    const shown = sp.rows;
     const max = Math.max.apply(null, shown.map(r => r.n)) || 1;
     shown.forEach((r, i) => {
-      const row = mk('spread-row');
+      const row = mk('spread-row' + (r.key === myKey ? ' eu' : ''));
       row.appendChild(mk('spread-name',
         (S.lang === 'en' && r.labelEn) ? r.labelEn : r.label));
       const track = mk('spread-track'), bar = mk('spread-bar');
@@ -2448,8 +2466,8 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
       row.appendChild(track);
       row.appendChild(mk('spread-n', r.n));
       box.appendChild(row);
-      later((delay || 0) + 160 + i * 110,
-        () => { bar.style.width = Math.max(5, Math.round(r.n / max * 100)) + '%'; });
+      later((delay || 0) + 160 + i * 90,
+        () => { bar.style.width = Math.max(4, Math.round(r.n / max * 100)) + '%'; });
     });
 
     later(delay || 0, () => { host.appendChild(box);
@@ -2816,8 +2834,14 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
         requestAnimationFrame(() => pil.classList.add('on'));
       }
 
+      /* The fall is a requestAnimationFrame loop, not a timer, so clearing
+         the round's timers does not stop it: it kept running into the next
+         round and then wrote to a list that had been put away. The array's
+         identity is the round -- if it is no longer ours, we are history. */
       S.cardTimers = [];
-      const at = (ms, fn) => S.cardTimers.push(setTimeout(fn, ms));
+      const mineTimers = S.cardTimers;
+      const alive = () => S.cardTimers === mineTimers;
+      const at = (ms, fn) => { if (alive()) mineTimers.push(setTimeout(fn, ms)); };
       const dep = $('#pDepth');
       let done = false;
       /* render() had already written the NEW depth into the pill before the
@@ -2832,7 +2856,7 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
       note.textContent = '';
 
       const land = () => {
-        if (done) return;
+        if (done || !alive()) return;
         done = true; S.rolling = false;
         dep.textContent = NUM(after);
         pil.classList.add('asezat');
@@ -2871,7 +2895,7 @@ LUME.load({"FJI":{"r":[[1800,-161,0,-5,-6,-2,-7,-2,-1,4,5,2,3,0,6,3],[1781,-175,
       /* The number follows the CAMERA, not a clock, so the digits and the
          water are always telling you the same thing. */
       const roll = () => {
-        if (done) return;
+        if (done || !alive()) { S.rolling = false; return; }
         const now = window.ADANC_ACUM ? ADANC_ACUM() : after;
         dep.textContent = NUM(Math.round(now));
         if (Math.abs(now - after) < Math.max(1.2, after * 0.005)) { land(); return; }
